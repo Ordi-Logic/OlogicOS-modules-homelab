@@ -156,6 +156,23 @@
       "dependencies": []
     },
     {
+      "id": "netbird",
+      "name": {
+        "fr": "NetBird",
+        "en": "NetBird"
+      },
+      "description": {
+        "fr": "VPN maillé WireGuard : déploiement, configuration, surveillance et satellites",
+        "en": "WireGuard mesh VPN: deployment, configuration, monitoring and satellites"
+      },
+      "version": "1.0.0",
+      "category": "network",
+      "minCoreVersion": null,
+      "singleton": false,
+      "interactions": [],
+      "dependencies": []
+    },
+    {
       "id": "network-scanner",
       "name": {
         "fr": "Découverte réseau & scanner de ports",

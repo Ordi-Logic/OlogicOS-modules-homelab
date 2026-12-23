@@ -1,0 +1,747 @@
+{
+  "id": "netbird",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "collections": [
+    {
+      "name": "actions",
+      "timeField": "ts",
+      "ttlDays": 90
+    }
+  ],
+  "name": "module.name",
+  "description": "module.description",
+  "icon": "network",
+  "category": "network",
+  "connectors": [
+    "rest",
+    "ssh",
+    "docker",
+    "winrm"
+  ],
+  "permissions": [
+    "ssh:federate",
+    "docker:federate",
+    "instances:manage"
+  ],
+  "instanceConfig": {
+    "autoGenerateFromSchema": false,
+    "credentialSlots": [
+      {
+        "id": "api",
+        "label": {
+          "fr": "Jeton d'accès NetBird",
+          "en": "NetBird access token"
+        },
+        "accepts": [
+          {
+            "type": "api_token",
+            "map": {
+              "token": "apiToken"
+            }
+          }
+        ]
+      }
+    ],
+    "schema": [
+      {
+        "key": "instanceName",
+        "type": "string",
+        "label": "module.fields.instanceName",
+        "required": true
+      },
+      {
+        "key": "mode",
+        "type": "select",
+        "label": "module.fields.mode",
+        "options": [
+          "existing",
+          "deploy"
+        ],
+        "default": "existing"
+      },
+      {
+        "key": "serverUrl",
+        "type": "string",
+        "label": "module.fields.serverUrl"
+      },
+      {
+        "key": "apiToken",
+        "type": "secret",
+        "label": "module.fields.apiToken",
+        "encrypted": true
+      },
+      {
+        "key": "tokenExpiresAt",
+        "type": "string",
+        "label": "module.fields.tokenExpiresAt"
+      },
+      {
+        "key": "hostKind",
+        "type": "select",
+        "label": "module.fields.hostKind",
+        "options": [
+          "ssh",
+          "docker"
+        ],
+        "default": "ssh",
+        "target": true
+      },
+      {
+        "key": "hostRef",
+        "type": "string",
+        "label": "module.fields.hostRef",
+        "target": true,
+        "instanceRef": [
+          "ssh",
+          "docker"
+        ]
+      },
+      {
+        "key": "watchPeers",
+        "type": "string",
+        "label": "module.fields.watchPeers"
+      },
+      {
+        "key": "stack",
+        "type": "string",
+        "label": "module.fields.stack"
+      },
+      {
+        "key": "stackSecrets",
+        "type": "secret",
+        "label": "module.fields.stackSecrets",
+        "encrypted": true
+      }
+    ]
+  },
+  "jobs": [
+    {
+      "id": "collect",
+      "handler": "collect",
+      "defaultInterval": "60s",
+      "configurable": true
+    }
+  ],
+  "alertDefinitions": [
+    {
+      "eventKey": "netbird.down",
+      "label": {
+        "fr": "Serveur NetBird injoignable ou jeton refusé",
+        "en": "NetBird server unreachable or token rejected"
+      },
+      "description": {
+        "fr": "L'API NetBird ne répond plus ou refuse le jeton.",
+        "en": "The NetBird API stopped responding or rejects the token."
+      },
+      "defaultEnabled": true,
+      "defaultSeverity": "critical",
+      "defaultConsecutiveCount": 1
+    },
+    {
+      "eventKey": "netbird.gateway.offline",
+      "label": {
+        "fr": "Passerelle NetBird hors ligne",
+        "en": "NetBird routing peer offline"
+      },
+      "description": {
+        "fr": "Un pair qui route un réseau n'est plus connecté.",
+        "en": "A peer routing a network is no longer connected."
+      },
+      "defaultEnabled": true,
+      "defaultSeverity": "critical",
+      "defaultConsecutiveCount": 1
+    },
+    {
+      "eventKey": "netbird.peer.offline",
+      "label": {
+        "fr": "Pair surveillé hors ligne",
+        "en": "Watched peer offline"
+      },
+      "description": {
+        "fr": "Un pair surveillé s'est déconnecté.",
+        "en": "A watched peer disconnected."
+      },
+      "defaultEnabled": true,
+      "defaultSeverity": "warning",
+      "defaultConsecutiveCount": 1
+    },
+    {
+      "eventKey": "netbird.peer.approval-required",
+      "label": {
+        "fr": "Pair en attente d'approbation",
+        "en": "Peer awaiting approval"
+      },
+      "description": {
+        "fr": "Un nouveau pair attend une approbation.",
+        "en": "A new peer is waiting for approval."
+      },
+      "defaultEnabled": true,
+      "defaultSeverity": "warning",
+      "defaultConsecutiveCount": 1
+    },
+    {
+      "eventKey": "netbird.setup-key.expiring",
+      "label": {
+        "fr": "Clé de configuration bientôt expirée",
+        "en": "Setup key expiring"
+      },
+      "description": {
+        "fr": "Une clé réutilisable expire dans moins de 7 jours.",
+        "en": "A reusable key expires within 7 days."
+      },
+      "defaultEnabled": true,
+      "defaultSeverity": "warning",
+      "defaultConsecutiveCount": 1
+    },
+    {
+      "eventKey": "netbird.token.expiring",
+      "label": {
+        "fr": "Jeton API bientôt expiré",
+        "en": "API token expiring"
+      },
+      "description": {
+        "fr": "Le jeton d'accès NetBird expire dans moins de 7 jours.",
+        "en": "The NetBird access token expires within 7 days."
+      },
+      "defaultEnabled": true,
+      "defaultSeverity": "warning",
+      "defaultConsecutiveCount": 1
+    },
+    {
+      "eventKey": "netbird.deploy.failed",
+      "label": {
+        "fr": "Échec du déploiement NetBird",
+        "en": "NetBird deployment failed"
+      },
+      "description": {
+        "fr": "Le déploiement du serveur a échoué.",
+        "en": "The server deployment failed."
+      },
+      "defaultEnabled": true,
+      "defaultSeverity": "warning",
+      "defaultConsecutiveCount": 1
+    }
+  ],
+  "events": [
+    "netbird.metrics",
+    "netbird.down",
+    "netbird.recovered",
+    "netbird.gateway.offline",
+    "netbird.gateway.online",
+    "netbird.peer.offline",
+    "netbird.peer.online",
+    "netbird.peer.added",
+    "netbird.peer.approval-required",
+    "netbird.setup-key.expiring",
+    "netbird.token.expiring",
+    "netbird.token.recovered",
+    "netbird.deploy.completed",
+    "netbird.deploy.failed",
+    "netbird.action"
+  ],
+  "mcp": {
+    "tools": [
+      {
+        "name": "netbird_get_status",
+        "description": "État d'un réseau NetBird : serveur, pairs en ligne, passerelles, politique ouverte.",
+        "handler": "getStatus",
+        "readOnly": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "netbird_list",
+        "description": "Liste des pairs, groupes, clés (masquées), politiques, réseaux, ressources et routeurs d'un réseau (`parent`), DNS et contrôles de posture.",
+        "handler": "list",
+        "readOnly": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "resource": {
+              "type": "string",
+              "enum": [
+                "peers",
+                "groups",
+                "setup-keys",
+                "policies",
+                "networks",
+                "resources",
+                "routers",
+                "nameservers",
+                "dns-settings",
+                "posture-checks"
+              ]
+            },
+            "parent": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "Id du réseau (ressources `resources` et `routers`)"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "resource"
+          ]
+        }
+      },
+      {
+        "name": "netbird_save",
+        "description": "Crée (sans `id`) ou modifie (avec `id`) un objet NetBird. `data` suit le corps de l'API NetBird. La valeur d'une clé de configuration n'est jamais renvoyée : utiliser `netbird_enroll_peer`.",
+        "handler": "save",
+        "destructive": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "resource": {
+              "type": "string",
+              "enum": [
+                "peers",
+                "groups",
+                "setup-keys",
+                "policies",
+                "networks",
+                "resources",
+                "routers",
+                "nameservers",
+                "dns-settings",
+                "posture-checks"
+              ]
+            },
+            "parent": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "Id du réseau (ressources `resources` et `routers`)"
+            },
+            "id": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "data": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "resource",
+            "data"
+          ]
+        }
+      },
+      {
+        "name": "netbird_delete",
+        "description": "Supprime un objet NetBird (pair, groupe, clé, politique, réseau…).",
+        "handler": "remove",
+        "destructive": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "resource": {
+              "type": "string",
+              "enum": [
+                "peers",
+                "groups",
+                "setup-keys",
+                "policies",
+                "networks",
+                "resources",
+                "routers",
+                "nameservers",
+                "dns-settings",
+                "posture-checks"
+              ]
+            },
+            "parent": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "Id du réseau (ressources `resources` et `routers`)"
+            },
+            "id": {
+              "type": "string",
+              "maxLength": 64
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "resource",
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "netbird_list_users",
+        "description": "Comptes, invitations, jetons d'un compte (`parent`) et journal d'audit NetBird.",
+        "handler": "listUsers",
+        "readOnly": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "resource": {
+              "type": "string",
+              "enum": [
+                "users",
+                "invites",
+                "tokens",
+                "events"
+              ]
+            },
+            "parent": {
+              "type": "string",
+              "maxLength": 64
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "resource"
+          ]
+        },
+        "adminOnly": true
+      },
+      {
+        "name": "netbird_save_user",
+        "description": "Gère les comptes, invitations et jetons NetBird (`remove: true` pour supprimer). Les secrets produits ne sont jamais renvoyés.",
+        "handler": "saveUser",
+        "destructive": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "resource": {
+              "type": "string",
+              "enum": [
+                "users",
+                "invites",
+                "tokens"
+              ]
+            },
+            "parent": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "id": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "data": {
+              "type": "object"
+            },
+            "remove": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "resource"
+          ]
+        },
+        "adminOnly": true
+      },
+      {
+        "name": "netbird_list_hosts",
+        "description": "Machines Linux et hôtes Docker déjà déclarés dans OlogicOS (sans secret).",
+        "handler": "getHosts",
+        "readOnly": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "adminOnly": true
+      },
+      {
+        "name": "netbird_enroll_peer",
+        "description": "Installe le client NetBird et enrôle une machine avec une clé à usage unique : `ssh` / `docker` (`hostRef` de netbird_list_hosts) ou `windows` (mot de passe saisi par l'humain sur la carte d'approbation).",
+        "handler": "enrollPeer",
+        "destructive": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "enum": [
+                "ssh",
+                "docker",
+                "windows"
+              ]
+            },
+            "hostRef": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "hostname": {
+              "type": "string",
+              "maxLength": 63
+            },
+            "groups": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "string",
+                "maxLength": 64
+              }
+            },
+            "windowsHost": {
+              "type": "string",
+              "maxLength": 253
+            },
+            "windowsUsername": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "windowsPassword": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "windowsPort": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535
+            },
+            "windowsUseSsl": {
+              "type": "boolean"
+            },
+            "windowsAllowInsecureCert": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "method"
+          ]
+        },
+        "adminOnly": true,
+        "approvalSecrets": {
+          "fields": [
+            "windowsPassword"
+          ],
+          "bind": [
+            "method",
+            "windowsHost",
+            "windowsUsername",
+            "windowsPort",
+            "windowsUseSsl",
+            "windowsAllowInsecureCert"
+          ]
+        }
+      },
+      {
+        "name": "netbird_prepare_master_access",
+        "description": "Satellites → OlogicOS : crée les groupes et la politique TCP vers le maître, puis donne les URL à saisir dans Satellites → Nouveau jeton.",
+        "handler": "masterAccess",
+        "destructive": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535
+            }
+          },
+          "additionalProperties": false
+        },
+        "adminOnly": true
+      },
+      {
+        "name": "netbird_create_site_gateway",
+        "description": "OlogicOS → LAN d'un site : réseau, ressource CIDR, passerelle (pair du site) et politique depuis le maître.",
+        "handler": "siteGateway",
+        "destructive": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "peerId": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "cidr": {
+              "type": "string",
+              "maxLength": 18
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "peerId",
+            "cidr"
+          ]
+        },
+        "adminOnly": true
+      },
+      {
+        "name": "netbird_get_server",
+        "description": "Serveur auto-hébergé : conteneurs, versions et avancement du déploiement.",
+        "handler": "serverStatus",
+        "readOnly": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "adminOnly": true
+      },
+      {
+        "name": "netbird_deploy_server",
+        "description": "Déploie le serveur NetBird sur la machine Linux ou l'hôte Docker de l'instance (`hostRef`). Domaine public obligatoire. Mot de passe du premier compte saisi par l'humain.",
+        "handler": "deployServer",
+        "destructive": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "domain": {
+              "type": "string",
+              "maxLength": 253
+            },
+            "email": {
+              "type": "string",
+              "maxLength": 254
+            },
+            "tls": {
+              "type": "string",
+              "enum": [
+                "traefik",
+                "external"
+              ]
+            },
+            "trustedProxy": {
+              "type": "string",
+              "maxLength": 45
+            },
+            "bind": {
+              "type": "string",
+              "enum": [
+                "127.0.0.1",
+                "0.0.0.0"
+              ]
+            },
+            "ownerName": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "ownerEmail": {
+              "type": "string",
+              "maxLength": 254
+            },
+            "ownerPassword": {
+              "type": "string",
+              "maxLength": 72
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "domain",
+            "email",
+            "ownerEmail"
+          ]
+        },
+        "adminOnly": true,
+        "approvalSecrets": {
+          "fields": [
+            "ownerPassword"
+          ],
+          "bind": [
+            "domain",
+            "ownerEmail"
+          ]
+        }
+      }
+    ]
+  },
+  "copilot": {
+    "aliases": [
+      "netbird",
+      "vpn",
+      "wireguard",
+      "reseau mesh",
+      "zero trust",
+      "acces distant"
+    ],
+    "recipes": [
+      {
+        "id": "netbird-enroll",
+        "description": "Add a machine to the NetBird network",
+        "triggers": [
+          "ajouter une machine au vpn",
+          "installer netbird",
+          "enrôler un pair",
+          "install netbird",
+          "add a peer",
+          "join the vpn"
+        ],
+        "tools": [
+          "netbird_get_status",
+          "netbird_list_hosts",
+          "netbird_list",
+          "netbird_enroll_peer"
+        ],
+        "steps": [
+          "`netbird_get_status` to check the server answers.",
+          "`netbird_list_hosts` to find the declared machine; `netbird_list` resource `groups` to pick the groups.",
+          "`netbird_enroll_peer` (human approval).",
+          "`netbird_list` resource `peers` and confirm the machine is connected."
+        ]
+      },
+      {
+        "id": "netbird-access",
+        "description": "Review or change who can reach what",
+        "triggers": [
+          "règle d'accès vpn",
+          "qui peut accéder",
+          "politique netbird",
+          "vpn access policy",
+          "netbird acl"
+        ],
+        "tools": [
+          "netbird_list",
+          "netbird_save",
+          "netbird_delete",
+          "netbird_get_status"
+        ],
+        "steps": [
+          "`netbird_list` resources `groups` and `policies`.",
+          "Point out the default All ↔ All policy if `netbird_get_status` reports `openPolicy`.",
+          "Propose the change, then `netbird_save` / `netbird_delete` after approval.",
+          "List the policies again."
+        ]
+      },
+      {
+        "id": "netbird-satellite",
+        "description": "Connect an OlogicOS satellite site through NetBird",
+        "triggers": [
+          "satellite netbird",
+          "relier un site",
+          "satellite derrière un nat",
+          "connect a satellite over vpn",
+          "reach the remote lan"
+        ],
+        "tools": [
+          "netbird_prepare_master_access",
+          "netbird_enroll_peer",
+          "netbird_list",
+          "netbird_create_site_gateway"
+        ],
+        "steps": [
+          "`netbird_prepare_master_access`, then enroll the OlogicOS host in group ologicos-master with `netbird_enroll_peer`.",
+          "Enroll the site machine in group ologicos-satellites.",
+          "Tell the user to create a new satellite token with the given master URL (manual step).",
+          "To reach the site LAN: `netbird_create_site_gateway` with the site peer and CIDR."
+        ]
+      }
+    ]
+  },
+  "ui": {
+    "widget": {
+      "supportsAggregate": true,
+      "defaultMultiInstanceMode": "auto",
+      "minStackedHeight": 3
+    },
+    "workspace": {},
+    "settings": {}
+  }
+}
