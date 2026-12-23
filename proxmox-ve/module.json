@@ -1,6 +1,6 @@
 {
   "id": "proxmox-ve",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "apiVersion": 1,
   "collections": [{ "name": "samples", "timeField": "ts" }],
   "name": "module.name",
@@ -356,6 +356,7 @@
         "name": "proxmox_ve_get_topology_facts",
         "description": "Faits de topologie (contrat factsVersion 1) pour le module network-topology. Lecture seule.",
         "handler": "getTopologyFacts",
+        "internal": true,
         "readOnly": true,
         "inputSchema": {
           "type": "object",

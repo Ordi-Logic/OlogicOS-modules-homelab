@@ -288,10 +288,10 @@ test('MCP : outils, clés lecture seule, validation, ssh protégé, audit', asyn
   const { port, world } = await fakeTn();
   const { mk, client, app, admin, repos } = await setup();
   const inst = await mk('M', port);
-  const all = ['truenas_create_zfs_snapshot', 'truenas_get_storage_health', 'truenas_get_topology_facts', 'truenas_list_alerts', 'truenas_list_datasets_and_snapshots', 'truenas_manage_scrub', 'truenas_manage_service'];
+  const all = ['truenas_create_zfs_snapshot', 'truenas_get_storage_health', 'truenas_list_alerts', 'truenas_list_datasets_and_snapshots', 'truenas_manage_scrub', 'truenas_manage_service'];
   assert.deepEqual((await (await client()).listTools()).tools.map((t) => t.name).filter((n) => n.startsWith('truenas_')).sort(), all);
   const ro = (await app.inject({ method: 'POST', url: '/api/mcp-keys', headers: admin, payload: { name: 'ro' } })).json().key;
-  assert.deepEqual((await (await client(ro)).listTools()).tools.map((t) => t.name).filter((n) => n.startsWith('truenas_')).sort(), ['truenas_get_storage_health', 'truenas_get_topology_facts', 'truenas_list_alerts', 'truenas_list_datasets_and_snapshots']);
+  assert.deepEqual((await (await client(ro)).listTools()).tools.map((t) => t.name).filter((n) => n.startsWith('truenas_')).sort(), ['truenas_get_storage_health', 'truenas_list_alerts', 'truenas_list_datasets_and_snapshots']);
 
   const c = await client();
   const h = out(await c.callTool({ name: 'truenas_get_storage_health', arguments: { instanceId: inst.id } }));

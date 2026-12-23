@@ -1,6 +1,6 @@
 {
   "id": "network-scanner",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "apiVersion": 1,
   "name": "module.name",
   "description": "module.description",
@@ -260,6 +260,7 @@
         "name": "network_scanner_get_topology_facts",
         "description": "Faits de topologie (contrat factsVersion 1) pour le module network-topology. Lecture seule.",
         "handler": "getTopologyFacts",
+        "internal": true,
         "readOnly": true,
         "inputSchema": {
           "type": "object",

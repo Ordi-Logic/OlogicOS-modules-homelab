@@ -182,7 +182,7 @@
         "fr": "Inventaire des hôtes, scan de ports, identification de services et détection de dérive par segment réseau.",
         "en": "Host inventory, port scan, service identification and drift detection per network segment."
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "network",
       "minCoreVersion": null,
       "singleton": false,
@@ -199,7 +199,7 @@
         "fr": "Supervision et configuration de pare-feux OPNsense via l'API REST",
         "en": "Monitoring and configuration of OPNsense firewalls through the REST API"
       },
-      "version": "1.1.0",
+      "version": "1.1.1",
       "category": "network",
       "minCoreVersion": null,
       "singleton": false,
@@ -258,7 +258,7 @@
         "fr": "Supervision et impression sur imprimantes réseau (SNMP Printer-MIB, IPP/IPPS, JetDirect) : consommables, bacs, compteurs, alertes et impression de rapports PDF",
         "en": "Network printer monitoring and printing (SNMP Printer-MIB, IPP/IPPS, JetDirect): supplies, trays, counters, alerts and PDF report printing"
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "network",
       "minCoreVersion": null,
       "singleton": false,
@@ -275,7 +275,7 @@
         "fr": "Supervision et administration de serveurs et clusters Proxmox VE via l'API REST",
         "en": "Monitoring and administration of Proxmox VE servers and clusters through the REST API"
       },
-      "version": "1.1.0",
+      "version": "1.1.1",
       "category": "virtualization",
       "minCoreVersion": null,
       "singleton": false,
@@ -334,7 +334,7 @@
         "fr": "Supervision et administration de serveurs TrueNAS Scale / Core : pools ZFS, datasets, disques, snapshots, services et alertes",
         "en": "Monitoring and administration of TrueNAS Scale / Core servers: ZFS pools, datasets, disks, snapshots, services and alerts"
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "storage",
       "minCoreVersion": null,
       "singleton": false,
