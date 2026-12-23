@@ -1,6 +1,6 @@
 {
   "id": "printers",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "apiVersion": 1,
   "collections": [
     {
@@ -377,6 +377,7 @@
         "name": "printers_submit_document",
         "description": "USAGE INTERNE (report-builder) : envoie un PDF en base64 (≤ 8 Mo) à l'imprimante `instanceId`. Ne pas appeler depuis le Co-Pilote : utiliser printers_print_report.",
         "handler": "submitDocument",
+        "internal": true,
         "readOnly": false,
         "destructive": true,
         "inputSchema": {
