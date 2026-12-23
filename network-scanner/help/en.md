@@ -1,0 +1,41 @@
+## What this module is for
+**Network discovery & port scanner** inventories a segment's hosts, identifies services and reports changes (new host, open port, risky port).
+
+## Getting started
+1. Add one instance per segment with its IP ranges.
+2. **Test range**, save, then **Scan now**.
+
+Only scan networks you are allowed to test; public ranges are refused.
+
+## Features
+### Host inventory
+Filters (online, untrusted, risky ports), host detail: MAC and vendor, DHCP lease, history, custom name, notes, **Mark as trusted**.
+
+### Ports & services, By detected services
+Open port matrix; recognized services can be configured as a module instance or ignored.
+
+### Change log
+Hosts appearing or gone, ports opened or closed, services changed.
+
+### Ad-hoc scan
+One private target, with no instance created and nothing stored.
+
+### Widget
+Online hosts, open ports and alerts.
+
+## Configuration
+| Field | Purpose |
+| --- | --- |
+| IP ranges, IPs to exclude | CIDR, start-end or IP; /16 at most. |
+| Scan engine | Native TCP, or nmap if installed. |
+| Port profile | Quick homelab, Top 100, 1-1024 or custom (2000 ports max). |
+| Concurrency, Probe timeout | 50 and 800 ms. |
+| Alerts (host, port, risky port) | Enabled by default. |
+| Missed scans before “offline” | 2. |
+| Scan interval (s) | 900. |
+
+## Troubleshooting
+- **MAC not visible**: the host is on another segment (VLAN, router, bridged container) or did not answer ARP.
+- **No UDP**: the native engine does not scan it.
+- **nmap unavailable**: install it or choose the native engine.
+- **A scan is already running**: wait for it to finish.

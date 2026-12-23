@@ -1,0 +1,41 @@
+## À quoi sert ce module
+**Découverte réseau & scanner de ports** inventorie les hôtes d'un segment, identifie les services et signale les changements (nouvel hôte, port ouvert, port à risque).
+
+## Mise en route
+1. Ajoutez une instance par segment avec ses plages IP.
+2. **Tester la plage**, enregistrez, puis **Scanner maintenant**.
+
+Ne scannez que des réseaux que vous êtes autorisé à tester ; les plages publiques sont refusées.
+
+## Fonctionnalités
+### Inventaire des hôtes
+Filtres (en ligne, non approuvés, ports à risque), détail d'un hôte : MAC et constructeur, bail DHCP, historique, nom personnalisé, notes, **Marquer comme approuvé**.
+
+### Ports & services, Par services détectés
+Matrice des ports ouverts ; les services reconnus peuvent être configurés comme instance d'un module ou ignorés.
+
+### Journal des changements
+Hôtes apparus ou disparus, ports ouverts ou fermés, services modifiés.
+
+### Scan ad hoc
+Une cible privée, sans créer d'instance ni enregistrer le résultat.
+
+### Widget
+Hôtes en ligne, ports ouverts et alertes.
+
+## Configuration
+| Champ | Rôle |
+| --- | --- |
+| Plages IP, IP à exclure | CIDR, début-fin ou IP ; /16 au maximum. |
+| Moteur de scan | TCP natif, ou nmap s'il est installé. |
+| Profil de ports | Homelab rapide, Top 100, 1-1024 ou personnalisé (2000 ports max). |
+| Parallélisme, Délai par sonde | 50 et 800 ms. |
+| Alertes (hôte, port, port à risque) | Activées par défaut. |
+| Scans manqués avant « hors ligne » | 2. |
+| Intervalle de scan (s) | 900. |
+
+## Dépannage
+- **MAC non visible** : l'hôte est sur un autre segment (VLAN, routeur, conteneur en bridge) ou n'a pas répondu à ARP.
+- **UDP absent** : le moteur natif ne le scanne pas.
+- **nmap indisponible** : installez-le ou choisissez le moteur natif.
+- **Un scan est déjà en cours** : attendez la fin.

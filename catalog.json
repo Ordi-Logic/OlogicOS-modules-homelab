@@ -11,7 +11,7 @@
         "fr": "Supervision et administration d'instances AdGuard Home : DNS, journal des requêtes, réécritures locales, listes de filtrage",
         "en": "Monitoring and administration of AdGuard Home instances: DNS, query log, local rewrites, filter lists"
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "network",
       "minCoreVersion": null,
       "singleton": false,
@@ -36,7 +36,7 @@
         "fr": "Gestion des zones et enregistrements DNS Cloudflare, DNS dynamique (DDNS), cache, sécurité de zone, tunnels et journal d'audit via l'API Cloudflare",
         "en": "Manage Cloudflare DNS zones and records, dynamic DNS (DDNS), cache, zone security, tunnels and the audit log through the Cloudflare API"
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "network",
       "minCoreVersion": null,
       "singleton": false,
@@ -53,7 +53,7 @@
         "fr": "Serveur FTP (mode passif) avec FTPS explicite : une racine et des sous-dossiers montés depuis les sources du gestionnaire de fichiers, chacun avec ses droits. Public ou protégé par comptes.",
         "en": "FTP server (passive mode) with explicit FTPS: a root and sub-folders mounted from file manager sources, each with its own rights. Public or protected by accounts."
       },
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "server",
       "minCoreVersion": null,
       "singleton": false,
@@ -72,7 +72,7 @@
         "fr": "Domotique, énergie et environnement en temps réel : capteurs, prises connectées, thermostats, ouvrants, caméras, scènes et scripts d'instances Home Assistant via WebSocket persistant (sans polling)",
         "en": "Real-time home automation, energy and environment: sensors, smart plugs, thermostats, covers, cameras, scenes and scripts from Home Assistant instances over a persistent WebSocket (no polling)"
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "iot",
       "minCoreVersion": null,
       "singleton": false,
@@ -89,7 +89,7 @@
         "fr": "Photothèque Immich : supervision, albums, utilisateurs, bibliothèques externes et files de traitement.",
         "en": "Immich photo library: monitoring, albums, users, external libraries and processing queues."
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "media",
       "minCoreVersion": null,
       "singleton": false,
@@ -114,7 +114,7 @@
         "fr": "Utilitaires réseau, sécurité et développement, sans aucun service tiers",
         "en": "Network, security and developer utilities, with no third-party service"
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "tools",
       "minCoreVersion": null,
       "singleton": true,
@@ -140,7 +140,7 @@
         "fr": "Supervision des lectures en direct, du transcodage, des bibliothèques et des tâches planifiées de serveurs Jellyfin",
         "en": "Monitoring of live playback, transcoding, libraries and scheduled tasks on Jellyfin servers"
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "media",
       "minCoreVersion": null,
       "singleton": false,
@@ -165,7 +165,7 @@
         "fr": "VPN maillé WireGuard : déploiement, configuration, surveillance et satellites",
         "en": "WireGuard mesh VPN: deployment, configuration, monitoring and satellites"
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "network",
       "minCoreVersion": null,
       "singleton": false,
@@ -182,7 +182,7 @@
         "fr": "Inventaire des hôtes, scan de ports, identification de services et détection de dérive par segment réseau.",
         "en": "Host inventory, port scan, service identification and drift detection per network segment."
       },
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "network",
       "minCoreVersion": null,
       "singleton": false,
@@ -199,7 +199,7 @@
         "fr": "Supervision et configuration de pare-feux OPNsense via l'API REST",
         "en": "Monitoring and configuration of OPNsense firewalls through the REST API"
       },
-      "version": "1.1.1",
+      "version": "1.1.2",
       "category": "network",
       "minCoreVersion": null,
       "singleton": false,
@@ -216,7 +216,7 @@
         "fr": "Disponibilité et latence de cibles HTTP(S), TCP et ICMP",
         "en": "Availability and latency of HTTP(S), TCP and ICMP targets"
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "network",
       "minCoreVersion": null,
       "singleton": false,
@@ -233,7 +233,7 @@
         "fr": "Supervision des lectures en direct, du transcodage, des bibliothèques et de la maintenance de serveurs Plex Media Server",
         "en": "Live playback, transcoding, library and maintenance monitoring for Plex Media Server instances"
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "media",
       "minCoreVersion": null,
       "singleton": false,
@@ -258,7 +258,7 @@
         "fr": "Supervision et impression sur imprimantes réseau (SNMP Printer-MIB, IPP/IPPS, JetDirect) : consommables, bacs, compteurs, alertes et impression de rapports PDF",
         "en": "Network printer monitoring and printing (SNMP Printer-MIB, IPP/IPPS, JetDirect): supplies, trays, counters, alerts and PDF report printing"
       },
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "network",
       "minCoreVersion": null,
       "singleton": false,
@@ -275,7 +275,7 @@
         "fr": "Supervision et administration de serveurs et clusters Proxmox VE via l'API REST",
         "en": "Monitoring and administration of Proxmox VE servers and clusters through the REST API"
       },
-      "version": "1.1.1",
+      "version": "1.1.2",
       "category": "virtualization",
       "minCoreVersion": null,
       "singleton": false,
@@ -292,7 +292,7 @@
         "fr": "Supervision et pilotage de clients qBittorrent (WebUI API v2) : débits, torrents, mode vitesse alternative, ajout et contrôle",
         "en": "Monitor and control qBittorrent clients (WebUI API v2): speeds, torrents, alternative speed mode, adding and managing downloads"
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "media",
       "minCoreVersion": null,
       "singleton": false,
@@ -317,7 +317,7 @@
         "fr": "Stockage objet distribué : supervision, identités S3, buckets, volumes et installation Docker ou native.",
         "en": "Distributed object storage: monitoring, S3 identities, buckets, volumes and Docker or native install."
       },
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "storage",
       "minCoreVersion": null,
       "singleton": false,
@@ -334,7 +334,7 @@
         "fr": "Supervision et administration de serveurs TrueNAS Scale / Core : pools ZFS, datasets, disques, snapshots, services et alertes",
         "en": "Monitoring and administration of TrueNAS Scale / Core servers: ZFS pools, datasets, disks, snapshots, services and alerts"
       },
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "storage",
       "minCoreVersion": null,
       "singleton": false,
@@ -351,7 +351,7 @@
         "fr": "Téléphonie IP et passerelle SMS : solde, sous-comptes SIP, numéros DID, appels, messagerie vocale",
         "en": "IP telephony and SMS gateway: balance, SIP sub-accounts, DID numbers, calls, voicemail"
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "telephony",
       "minCoreVersion": null,
       "singleton": false,
@@ -368,7 +368,7 @@
         "fr": "Publie en HTTP/HTTPS les fichiers d'une source du gestionnaire de fichiers : FQDN, ports, certificats, authentification et statistiques.",
         "en": "Publishes the files of a file-manager source over HTTP/HTTPS: FQDN, ports, certificates, authentication and statistics."
       },
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "server",
       "minCoreVersion": null,
       "singleton": false,
@@ -396,7 +396,7 @@
         "fr": "Gérez et surveillez des sites WordPress via leur API REST native : articles, brouillons, commentaires, extensions, santé et latence.",
         "en": "Manage and monitor WordPress sites through their native REST API: posts, drafts, comments, plugins, health and latency."
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "operations",
       "minCoreVersion": null,
       "singleton": false,
