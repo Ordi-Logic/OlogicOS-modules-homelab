@@ -2,6 +2,7 @@
 // Toute entrée est validée (validate.js) avant le moindre appel réseau.
 import { ProxError } from './client.js';
 import * as C from './collectors.js';
+import { parseHardware } from './hardware.js';
 import * as V from './validate.js';
 
 const enc = encodeURIComponent;
@@ -33,7 +34,9 @@ export async function deleteSnapshot(api, node, type, vmid, name) {
 }
 
 export async function getConfig(api, node, type, vmid) {
-  return C.normConfig(V.checkType(type), await api.get(`${V.guestPath(node, type, vmid)}/config`));
+  const path = V.guestPath(node, type, vmid);
+  const [raw, pending] = await Promise.all([api.get(`${path}/config`), api.get(`${path}/pending`).catch(() => [])]);
+  return { ...C.normConfig(type, raw), ...parseHardware(type, raw), pending: C.normPending(pending) };
 }
 
 export async function setConfig(api, node, type, vmid, input) {

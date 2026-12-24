@@ -168,6 +168,22 @@
     "snapdelete": {
       "title": "Supprimer le snapshot ?",
       "warning": "Le snapshot « {{name}} » sera supprimé définitivement."
+    },
+    "detach": {
+      "title": "Détacher le disque ?",
+      "warning": "{{key}} sera détaché ; le volume est conservé (unused)."
+    },
+    "purge": {
+      "title": "Supprimer le volume ?",
+      "warning": "Les données de {{key}} seront détruites définitivement."
+    },
+    "nic": {
+      "title": "Retirer la carte ?",
+      "warning": "{{key}} sera retirée : la machine peut perdre le réseau."
+    },
+    "delete": {
+      "title": "Supprimer la machine ?",
+      "warning": "{{name}} (#{{vmid}}) et tous ses disques seront détruits définitivement. Les tâches de sauvegarde et de réplication la concernant sont retirées."
     }
   },
   "drawer": {
@@ -179,7 +195,9 @@
     "tags": "Tags (séparés par « ; »)",
     "description": "Notes",
     "restartHint": "Certains changements (cœurs, mémoire) ne s'appliquent qu'au prochain redémarrage.",
-    "saved": "Configuration enregistrée."
+    "saved": "Configuration enregistrée.",
+    "sockets": "Sockets CPU",
+    "pending": "Redémarrage nécessaire pour appliquer : {{keys}}"
   },
   "snapshot": {
     "title": "Snapshots",
@@ -246,7 +264,16 @@
     "NO_SYSTEMD": "systemd-run est introuvable sur le nœud",
     "START_FAILED": "Impossible de lancer la mise à jour sur le nœud",
     "NO_NODE_ADDRESS": "Adresse IP du nœud inconnue du cluster",
-    "update_in_progress": "Une mise à jour est déjà en cours sur ce nœud"
+    "update_in_progress": "Une mise à jour est déjà en cours sur ce nœud",
+    "credentials_required": "Indiquez un mot de passe ou une clé SSH",
+    "vmid_taken": "Ce VMID est déjà utilisé",
+    "guest_running": "La machine doit être arrêtée",
+    "guest_is_template": "Un modèle ne peut pas être supprimé ici",
+    "name_mismatch": "Le nom saisi ne correspond pas",
+    "boot_disk": "Le disque de démarrage ne peut pas être détaché",
+    "mount_in_use": "Ce point de montage est déjà utilisé",
+    "no_free_slot": "Plus d'emplacement libre pour ce périphérique",
+    "no_cloudinit_drive": "La source n'a pas de lecteur cloud-init"
   },
   "events": {
     "metrics": "Collecte",
@@ -339,5 +366,91 @@
     "updates.refresh": "Recherche de mises à jour sur {{target}}",
     "updates.install": "Installation des mises à jour sur {{target}}",
     "ssh.forget-host-key": "Oubli de la clé d'hôte SSH de {{target}}"
+  },
+  "create": {
+    "open": "Créer ou cloner",
+    "title": "Nouvelle machine",
+    "kind": "Type de création",
+    "kinds": {
+      "lxc": "Conteneur LXC",
+      "qemu": "Machine virtuelle",
+      "clone": "Cloner"
+    },
+    "server": "Serveur",
+    "source": "Machine ou modèle à cloner",
+    "choose": "Choisir…",
+    "template": "modèle",
+    "vmid": "VMID (vide = automatique)",
+    "hostname": "Nom d'hôte",
+    "ostemplate": "Modèle OS",
+    "iso": "Image ISO",
+    "noIso": "Aucune",
+    "ostype": "Système invité",
+    "ostypes": {
+      "l26": "Linux 2.6 et plus",
+      "l24": "Linux 2.4",
+      "win11": "Windows 11 / 2022 / 2025",
+      "win10": "Windows 10 / 2016 / 2019",
+      "win8": "Windows 8 / 2012",
+      "win7": "Windows 7 / 2008 R2",
+      "solaris": "Solaris",
+      "other": "Autre"
+    },
+    "storage": "Stockage",
+    "sameStorage": "Identique à la source",
+    "diskGiB": "Taille du disque (Gio)",
+    "bridge": "Pont réseau",
+    "vlan": "VLAN (facultatif)",
+    "ip": "Adresse IP",
+    "static": "Statique",
+    "address": "Adresse IPv4/masque",
+    "addressHint": "dhcp ou 192.168.1.10/24",
+    "gw": "Passerelle",
+    "password": "Mot de passe (5 caractères min.)",
+    "sshKeys": "Clés SSH publiques (une par ligne)",
+    "unprivileged": "Non privilégié",
+    "nesting": "Imbrication (Docker)",
+    "bus": "Bus du disque",
+    "nicModel": "Modèle de carte",
+    "bios": "BIOS",
+    "agent": "Agent QEMU",
+    "full": "Clone complet",
+    "target": "Nœud cible",
+    "cloudInit": "Cloud-init",
+    "ciuser": "Utilisateur",
+    "firewall": "Pare-feu",
+    "start": "Démarrer après création",
+    "submit": "Créer",
+    "clone": "Cloner",
+    "launched": "Demande envoyée pour la machine #{{vmid}}.",
+    "followUp": "Cloud-init et démarrage seront appliqués à la fin du clonage ; le résultat figure dans le journal d'événements.",
+    "task": {
+      "running": "Tâche en cours…",
+      "ok": "Tâche terminée avec succès.",
+      "error": "La tâche a échoué",
+      "unknown": "État de la tâche inconnu : voir les tâches récentes."
+    }
+  },
+  "hardware": {
+    "disks": "Disques",
+    "network": "Cartes réseau",
+    "boot": "démarrage",
+    "grow": "Agrandir",
+    "addGiB": "Gio à ajouter à {{key}}",
+    "detach": "Détacher",
+    "purge": "Supprimer le volume",
+    "remove": "Retirer",
+    "add": "Ajouter",
+    "addDisk": "Ajouter un disque",
+    "addNic": "Nouvelle carte",
+    "path": "Point de montage",
+    "insert": "Appliquer l'ISO"
+  },
+  "delete": {
+    "title": "Suppression",
+    "hint": "Saisissez « {{name}} » pour activer la suppression.",
+    "mustStop": "Arrêtez la machine avant de la supprimer.",
+    "confirmName": "Nom de confirmation",
+    "action": "Supprimer la machine"
   }
 }

@@ -3,6 +3,7 @@
 
 ## Getting started
 1. In Proxmox, create an API token (`user@realm!token`). Grant it rights: without them (privilege separation), no resource is visible.
+   To create, edit or delete machines, the token also needs `VM.Allocate`, `VM.Clone`, `VM.Config.*`, `Datastore.AllocateSpace`, `Datastore.Audit` and `SDN.Use` (the `PVEAdmin` role, for example).
 2. Add an instance: host, token ID and secret.
 3. **Test connection**: version, nodes and machines are shown.
 4. Optional: SSH access, needed only to install updates.
@@ -13,6 +14,24 @@ CPU, memory, root disk, load and active alerts (node offline, service down, stor
 
 ### Virtual machines & LXC
 Search and filters (node, state, tag). **Start**, **Shutdown**, **Reboot**, **Force stop**. A machine's drawer lets you edit its configuration, manage snapshots (create, roll back, delete) and run a backup.
+
+### Create or clone
+The **Create or clone** button offers:
+- **LXC container**: OS template, storage, size, CPU, memory, bridge, VLAN, DHCP or static address, password and/or SSH keys.
+- **Virtual machine**: blank disk, ISO image, guest OS, SeaBIOS or OVMF (UEFI) BIOS, TPM 2.0, QEMU agent. To install Windows without the virtio drivers: disk bus `sata` and card `e1000`.
+- **Clone**: a machine or template, as a full or linked clone. For a VM with a cloud-init drive: user, password, SSH keys and IP address, applied when cloning ends. Restarting OlogicOS during the clone cancels that last step: redo it from the machine's drawer.
+
+### Edit
+A machine's drawer changes name, CPU, memory, automatic start, notes, and:
+- **Disks**: **Add disk**, **Grow** (shrinking is impossible), **Detach** (the volume is kept), then **Delete volume** to destroy it. The boot disk cannot be detached.
+- **Network cards**: add, edit (the MAC address is kept) or remove.
+- **ISO** of a VM: insert or eject.
+- **Cloud-init**: settings of the cloud-init drive. They apply at the next boot.
+
+Growing a disk does not grow the partition inside a VM.
+
+### Delete
+Administrators only: the machine must be stopped and its name typed. Disks are destroyed, with no way back. Templates cannot be deleted here.
 
 ### Storage & tasks
 Storage usage and recent tasks with their status.
@@ -40,4 +59,7 @@ Online nodes, running machines, alerts and updates.
 | Cannot read updates | Add the `Sys.Modify` privilege on `/nodes`. |
 | The node's SSH host key changed | Check it is your server, then **Forget the stored host key**. |
 | An update is already running | Wait for it to finish. |
+| Insufficient rights when creating or editing | Add the privileges listed under **Getting started** to the token. |
+| Empty storage, bridge or template lists | The token cannot see them, or no template / ISO has been uploaded to Proxmox. |
+| Restart required | Proxmox will apply the setting at the machine's next restart. |
 | apt update reported an error | A repository is probably unreachable: check the tasks. |

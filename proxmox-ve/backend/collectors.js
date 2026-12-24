@@ -91,8 +91,14 @@ export function normConfig(type, c) {
   const o = c && typeof c === 'object' ? c : {};
   return {
     name: o.name ?? o.hostname ?? null, cores: num(o.cores), sockets: num(o.sockets), memory: num(o.memory), ...(type === 'lxc' ? { swap: num(o.swap) } : {}),
+    ...(type === 'qemu' ? { ciuser: o.ciuser ? String(o.ciuser) : null, ipconfig0: o.ipconfig0 ? String(o.ipconfig0) : null } : {}),
     onboot: Number(o.onboot) === 1, tags: list(o.tags), description: typeof o.description === 'string' ? o.description : '', ostype: o.ostype ? String(o.ostype) : null,
   };
+}
+
+/** /…/pending → noms des réglages qui n'attendent qu'un redémarrage (jamais les valeurs). */
+export function normPending(rows) {
+  return arr(rows).filter((r) => r.pending !== undefined || r.delete).map((r) => String(r.key));
 }
 
 /** /nodes/{n}/storage?content=backup */

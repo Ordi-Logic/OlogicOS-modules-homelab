@@ -50,6 +50,6 @@ export function createClient(cfg, ctx, { timeoutMs = 10_000, signal } = {}) {
     get: (path, query) => call('GET', path, undefined, query),
     post: (path, body = {}) => call('POST', path, body),
     put: (path, body = {}) => call('PUT', path, body),
-    del: (path) => call('DELETE', path),
+    del: (path, query) => call('DELETE', path, undefined, query),
   };
 }
