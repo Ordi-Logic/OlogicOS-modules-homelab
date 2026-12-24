@@ -70,6 +70,8 @@ export function readBody(req, max) {
 /** Compte du portail admis sur ce site : identifiant listé ou rôle listé (un compte suspendu n'est jamais retourné par le cœur). */
 export const ssoAllowed = (cfg, who) => !!who && (cfg.ssoUserIds.includes(String(who.id)) || cfg.ssoRoles.includes(who.role) || cfg.ssoGroups.some((g) => (who.groupIds ?? []).includes(g)));
 
+export const HEALTH_PATH = '/.well-known/ologicos-health';
+
 export function createSiteHandler(deps) {
   const { stats, log } = deps;
 
@@ -80,6 +82,11 @@ export function createSiteHandler(deps) {
   async function handle(req, res, info) {
     const started = performance.now();
     const cfg = deps.cfg();
+    // Contrôle de santé d'un répartiteur de charge : avant redirection, filtrage, authentification et statistiques ; ne révèle rien.
+    if (req.url === HEALTH_PATH && (req.method === 'GET' || req.method === 'HEAD')) {
+      res.writeHead(204, { 'cache-control': 'no-store' });
+      return res.end();
+    }
     const rec = { status: 0, bytes: 0, secure: info.secure, tls: info.secure ? req.socket.getProtocol?.() ?? null : null, path: '', ip: info.clientIp, user: null, file: null };
     stats.start();
     let recorded = false;

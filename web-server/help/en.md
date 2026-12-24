@@ -25,6 +25,9 @@ Declared endpoints over a database (list, read, create, update, delete), with Op
 ### Widget
 Requests per minute, errors and certificate expiry.
 
+### Load balancing
+A site replicated on several nodes and exposed through Traefik is balanced automatically. Each node answers `204` on `/.well-known/ologicos-health`, without authentication, for a load balancer health check.
+
 ## Configuration
 | Section | Fields |
 | --- | --- |
