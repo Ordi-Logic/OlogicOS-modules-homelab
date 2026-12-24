@@ -21,6 +21,16 @@ The **Create or clone** button offers:
 - **Virtual machine**: blank disk, ISO image, guest OS, SeaBIOS or OVMF (UEFI) BIOS, TPM 2.0, QEMU agent. To install Windows without the virtio drivers: disk bus `sata` and card `e1000`.
 - **Clone**: a machine or template, as a full or linked clone. For a VM with a cloud-init drive: user, password, SSH keys and IP address, applied when cloning ends. Restarting OlogicOS during the clone cancels that last step: redo it from the machine's drawer.
 
+### Deploy an application in a new LXC
+In **Instances**, on a module offering **Deploy** (AdGuard, MySQL, PostgreSQL…), choose the **Proxmox — new LXC** target. OlogicOS creates an unprivileged container (with `nesting`), installs the application (distribution packages, otherwise Docker inside the container) and adds the instance.
+
+You need:
+- a Debian or Ubuntu template downloaded on the node;
+- a container reachable over SSH from the OlogicOS server;
+- a token with `VM.Allocate`, `VM.Audit`, `VM.PowerMgmt`, `Datastore.AllocateSpace`, `Datastore.Audit` and `SDN.Use`.
+
+The `root` password you type is for the Proxmox console; the generated SSH key is stored in your vault (`LXC <VMID> — <name>`). After a failure, **Clean up** destroys the created container and its key.
+
 ### Edit
 The drawer sections start collapsed: click a title to open it.
 
