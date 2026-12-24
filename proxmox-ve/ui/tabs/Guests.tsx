@@ -32,12 +32,15 @@ export default function Guests({ view, multi, canAct, onOpen, onChanged }: { vie
 
   return (
     <HudPanel title={t('guest.title', { count: rows.length })}>
-      <div className="flex flex-wrap gap-2 p-3">
-        <input className={`${inputClass} w-48`} placeholder={t('guest.search')} aria-label={t('guest.search')} value={q} onChange={(e) => setQ(e.target.value)} />
-        <select className={inputClass} aria-label={t('guest.node')} value={node} onChange={(e) => setNode(e.target.value)}><option value="">{t('guest.allNodes')}</option>{nodes.map((n) => <option key={n}>{n}</option>)}</select>
-        <select className={inputClass} aria-label={t('guest.status')} value={status} onChange={(e) => setStatus(e.target.value)}><option value="">{t('guest.allStatus')}</option>{['running', 'stopped', 'paused'].map((s) => <option key={s} value={s}>{t(`status.${s}`)}</option>)}</select>
-        <select className={inputClass} aria-label={t('guest.tag')} value={tag} onChange={(e) => setTag(e.target.value)}><option value="">{t('guest.allTags')}</option>{tags.map((x) => <option key={x}>{x}</option>)}</select>
-        <Button className="ml-auto" variant="primary" disabled={!canAct || view.nodes.length === 0} onClick={() => setCreating(true)}>{t('create.open')}</Button>
+      {/* Requête de conteneur : la place disponible est celle de la fenêtre, pas de l’écran. */}
+      <div className="@container">
+        <div className="flex flex-col gap-2 p-3 @min-[44rem]:flex-row @min-[44rem]:flex-wrap @min-[44rem]:items-center">
+          <div className="@min-[44rem]:w-40"><input className={inputClass} placeholder={t('guest.search')} aria-label={t('guest.search')} value={q} onChange={(e) => setQ(e.target.value)} /></div>
+          <div className="@min-[44rem]:w-40"><select className={inputClass} aria-label={t('guest.node')} value={node} onChange={(e) => setNode(e.target.value)}><option value="">{t('guest.allNodes')}</option>{nodes.map((n) => <option key={n}>{n}</option>)}</select></div>
+          <div className="@min-[44rem]:w-40"><select className={inputClass} aria-label={t('guest.status')} value={status} onChange={(e) => setStatus(e.target.value)}><option value="">{t('guest.allStatus')}</option>{['running', 'stopped', 'paused'].map((s) => <option key={s} value={s}>{t(`status.${s}`)}</option>)}</select></div>
+          <div className="@min-[44rem]:w-40"><select className={inputClass} aria-label={t('guest.tag')} value={tag} onChange={(e) => setTag(e.target.value)}><option value="">{t('guest.allTags')}</option>{tags.map((x) => <option key={x}>{x}</option>)}</select></div>
+          <Button className="@min-[44rem]:ml-auto" variant="primary" disabled={!canAct || view.nodes.length === 0} onClick={() => setCreating(true)}>{t('create.open')}</Button>
+        </div>
       </div>
       {error && <p role="alert" className="px-3 pb-2 text-sm text-hud-danger">{t('actionError', { code: errText(t, error) })}</p>}
       <div className="overflow-auto">
