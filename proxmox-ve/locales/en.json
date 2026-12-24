@@ -168,6 +168,22 @@
     "snapdelete": {
       "title": "Delete snapshot?",
       "warning": "Snapshot “{{name}}” will be permanently deleted."
+    },
+    "detach": {
+      "title": "Detach the disk?",
+      "warning": "{{key}} will be detached; the volume is kept (unused)."
+    },
+    "purge": {
+      "title": "Delete the volume?",
+      "warning": "The data on {{key}} will be permanently destroyed."
+    },
+    "nic": {
+      "title": "Remove the card?",
+      "warning": "{{key}} will be removed: the machine may lose network access."
+    },
+    "delete": {
+      "title": "Delete the machine?",
+      "warning": "{{name}} (#{{vmid}}) and all its disks will be permanently destroyed. Backup and replication jobs for it are removed."
     }
   },
   "drawer": {
@@ -179,7 +195,9 @@
     "tags": "Tags (separated by “;”)",
     "description": "Notes",
     "restartHint": "Some changes (cores, memory) only apply after the next restart.",
-    "saved": "Configuration saved."
+    "saved": "Configuration saved.",
+    "sockets": "CPU sockets",
+    "pending": "Restart required to apply: {{keys}}"
   },
   "snapshot": {
     "title": "Snapshots",
@@ -246,7 +264,16 @@
     "NO_SYSTEMD": "systemd-run was not found on the node",
     "START_FAILED": "Could not start the update on the node",
     "NO_NODE_ADDRESS": "The cluster does not report an IP address for this node",
-    "update_in_progress": "An update is already running on this node"
+    "update_in_progress": "An update is already running on this node",
+    "credentials_required": "Provide a password or an SSH key",
+    "vmid_taken": "This VMID is already in use",
+    "guest_running": "The machine must be stopped",
+    "guest_is_template": "A template cannot be deleted here",
+    "name_mismatch": "The typed name does not match",
+    "boot_disk": "The boot disk cannot be detached",
+    "mount_in_use": "This mount point is already in use",
+    "no_free_slot": "No free slot left for this device",
+    "no_cloudinit_drive": "The source has no cloud-init drive"
   },
   "events": {
     "metrics": "Metrics",
@@ -339,5 +366,91 @@
     "updates.refresh": "Update check on {{target}}",
     "updates.install": "Update installation on {{target}}",
     "ssh.forget-host-key": "Forgot SSH host key of {{target}}"
+  },
+  "create": {
+    "open": "Create or clone",
+    "title": "New machine",
+    "kind": "Creation type",
+    "kinds": {
+      "lxc": "LXC container",
+      "qemu": "Virtual machine",
+      "clone": "Clone"
+    },
+    "server": "Server",
+    "source": "Machine or template to clone",
+    "choose": "Choose…",
+    "template": "template",
+    "vmid": "VMID (empty = automatic)",
+    "hostname": "Hostname",
+    "ostemplate": "OS template",
+    "iso": "ISO image",
+    "noIso": "None",
+    "ostype": "Guest OS",
+    "ostypes": {
+      "l26": "Linux 2.6 or later",
+      "l24": "Linux 2.4",
+      "win11": "Windows 11 / 2022 / 2025",
+      "win10": "Windows 10 / 2016 / 2019",
+      "win8": "Windows 8 / 2012",
+      "win7": "Windows 7 / 2008 R2",
+      "solaris": "Solaris",
+      "other": "Other"
+    },
+    "storage": "Storage",
+    "sameStorage": "Same as source",
+    "diskGiB": "Disk size (GiB)",
+    "bridge": "Network bridge",
+    "vlan": "VLAN (optional)",
+    "ip": "IP address",
+    "static": "Static",
+    "address": "IPv4 address/mask",
+    "addressHint": "dhcp or 192.168.1.10/24",
+    "gw": "Gateway",
+    "password": "Password (5 characters min.)",
+    "sshKeys": "SSH public keys (one per line)",
+    "unprivileged": "Unprivileged",
+    "nesting": "Nesting (Docker)",
+    "bus": "Disk bus",
+    "nicModel": "Card model",
+    "bios": "BIOS",
+    "agent": "QEMU agent",
+    "full": "Full clone",
+    "target": "Target node",
+    "cloudInit": "Cloud-init",
+    "ciuser": "User",
+    "firewall": "Firewall",
+    "start": "Start after creation",
+    "submit": "Create",
+    "clone": "Clone",
+    "launched": "Request sent for machine #{{vmid}}.",
+    "followUp": "Cloud-init and start will be applied when cloning ends; the result appears in the event log.",
+    "task": {
+      "running": "Task running…",
+      "ok": "Task completed successfully.",
+      "error": "The task failed",
+      "unknown": "Unknown task state: check recent tasks."
+    }
+  },
+  "hardware": {
+    "disks": "Disks",
+    "network": "Network cards",
+    "boot": "boot",
+    "grow": "Grow",
+    "addGiB": "GiB to add to {{key}}",
+    "detach": "Detach",
+    "purge": "Delete volume",
+    "remove": "Remove",
+    "add": "Add",
+    "addDisk": "Add disk",
+    "addNic": "New card",
+    "path": "Mount point",
+    "insert": "Apply ISO"
+  },
+  "delete": {
+    "title": "Deletion",
+    "hint": "Type “{{name}}” to enable deletion.",
+    "mustStop": "Stop the machine before deleting it.",
+    "confirmName": "Confirmation name",
+    "action": "Delete machine"
   }
 }

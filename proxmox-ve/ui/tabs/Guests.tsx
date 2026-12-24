@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, HudPanel, inputClass, Meter } from '@ologicos/sdk';
-import { errText, fmtBytes, fmtUptime, guestText, guestUrl, post, useAction, type Guest, type View } from '../useProxmox';
+import { base, errText, fmtBytes, fmtUptime, guestText, guestUrl, post, useAction, type Guest, type View } from '../useProxmox';
+import CreateGuestDialog from '../components/CreateGuestDialog';
 import ConfirmDialog from '../components/ConfirmDialog';
 
 export type GuestRow = View['guests'][number];
@@ -13,6 +14,8 @@ export default function Guests({ view, multi, canAct, onOpen, onChanged }: { vie
   const [q, setQ] = useState(''); const [node, setNode] = useState(''); const [status, setStatus] = useState(''); const [tag, setTag] = useState('');
   const [confirm, setConfirm] = useState<{ g: GuestRow; a: Act } | null>(null);
   const { run, busy, error } = useAction();
+  const [creating, setCreating] = useState(false);
+  const created = async (instanceId: string) => { await post(`${base(instanceId)}/refresh`).catch(() => undefined); onChanged(); };
 
   const tags = useMemo(() => [...new Set(view.guests.flatMap((g) => g.tags))].sort(), [view.guests]);
   const nodes = useMemo(() => [...new Set(view.nodes.map((n) => n.name))].sort(), [view.nodes]);
@@ -34,6 +37,7 @@ export default function Guests({ view, multi, canAct, onOpen, onChanged }: { vie
         <select className={inputClass} aria-label={t('guest.node')} value={node} onChange={(e) => setNode(e.target.value)}><option value="">{t('guest.allNodes')}</option>{nodes.map((n) => <option key={n}>{n}</option>)}</select>
         <select className={inputClass} aria-label={t('guest.status')} value={status} onChange={(e) => setStatus(e.target.value)}><option value="">{t('guest.allStatus')}</option>{['running', 'stopped', 'paused'].map((s) => <option key={s} value={s}>{t(`status.${s}`)}</option>)}</select>
         <select className={inputClass} aria-label={t('guest.tag')} value={tag} onChange={(e) => setTag(e.target.value)}><option value="">{t('guest.allTags')}</option>{tags.map((x) => <option key={x}>{x}</option>)}</select>
+        <Button className="ml-auto" variant="primary" disabled={!canAct || view.nodes.length === 0} onClick={() => setCreating(true)}>{t('create.open')}</Button>
       </div>
       {error && <p role="alert" className="px-3 pb-2 text-sm text-hud-danger">{t('actionError', { code: errText(t, error) })}</p>}
       <div className="overflow-auto">
@@ -57,6 +61,7 @@ export default function Guests({ view, multi, canAct, onOpen, onChanged }: { vie
           </tbody>
         </table>
       </div>
+      {creating && <CreateGuestDialog view={view} onClose={() => setCreating(false)} onDone={(id) => void created(id)} />}
       {confirm && <ConfirmDialog title={t(`confirm.${confirm.a}.title`)} warning={t(`confirm.${confirm.a}.warning`, { name: confirm.g.name, vmid: confirm.g.vmid })} confirmLabel={t(`actions.${confirm.a}`)} busy={busy} onConfirm={() => void exec(confirm.g, confirm.a)} onCancel={() => setConfirm(null)} />}
     </HudPanel>
   );

@@ -5,6 +5,8 @@ import * as A from './actions.js';
 import * as C from './collectors.js';
 import * as U from './updates.js';
 import * as G from './upgrade.js';
+import * as H from './hardware.js';
+import * as P from './provision.js';
 import { checkNode } from './validate.js';
 
 const MASK = '********';
@@ -16,8 +18,8 @@ const guestParams = mk({ node: 1, type: 1, vmid: 1 });
 
 // Traduit une erreur en réponse HTTP : code seulement, jamais le message brut ni de secret.
 function toHttp(e) {
-  const bad = ['invalid_input', 'invalid_target', 'invalid_token', 'invalid_request'];
-  const conflict = ['update_in_progress', 'SSH_NOT_CONFIGURED'];
+  const bad = ['invalid_input', 'invalid_target', 'invalid_token', 'invalid_request', 'credentials_required'];
+  const conflict = ['update_in_progress', 'SSH_NOT_CONFIGURED', 'vmid_taken', 'guest_running', 'guest_is_template', 'name_mismatch', 'boot_disk', 'mount_in_use', 'no_free_slot', 'no_cloudinit_drive'];
   const statusCode = bad.includes(e.code) ? 400 : conflict.includes(e.code) ? 409 : e.code === 'NOT_FOUND' ? 404 : e.code === 'FORBIDDEN' ? 403 : 502;
   return Object.assign(new Error(e.code ?? 'error'), { statusCode });
 }
@@ -77,8 +79,41 @@ export async function createRoutes(ctx) {
     doAction('snapshot.rollback', (api, req) => A.rollbackSnapshot(api, ...g(req), req.params.name), (req) => `${tgt(req)}:${req.params.name}`, vm));
   router.delete(`${base}/snapshots/:name`, { schema: { params: mk({ node: 1, type: 1, vmid: 1, name: 1 }) }, ...act },
     doAction('snapshot.delete', (api, req) => A.deleteSnapshot(api, ...g(req), req.params.name), (req) => `${tgt(req)}:${req.params.name}`));
-  router.put(`${base}/config`, { schema: { params: guestParams, body: { type: 'object', additionalProperties: false, properties: { cores: { type: 'integer' }, memory: { type: 'integer' }, swap: { type: 'integer' }, onboot: { type: 'boolean' }, tags: { type: 'array', maxItems: 20, items: str(32) }, description: str(2048) } } }, ...act },
-    doAction('config.update', (api, req) => A.setConfig(api, ...g(req), req.body), (req) => `${tgt(req)}:${Object.keys(req.body).join(',')}`));
+  // Corps libres ici : la liste blanche stricte est dans validate.js (aucune coercition silencieuse par le schéma).
+  const anyBody = { type: 'object', maxProperties: 30 };
+  const keys = (req) => Object.keys(req.body ?? {}).join(',');
+  router.put(`${base}/config`, { schema: { params: guestParams, body: anyBody }, ...act },
+    doAction('config.update', (api, req) => A.setConfig(api, ...g(req), req.body), (req) => `${tgt(req)}:${keys(req)}`));
+
+  // ── Création, clonage, suppression ──────────────────────────────────────────────────────────
+  const onNode = mk({ node: 1 });
+  router.get('/instances/:id/nodes/:node/create-options', { schema: { params: onNode }, ...act }, run((api, req) => P.createOptions(api, req.params.node)));
+  router.post('/instances/:id/nodes/:node/lxc', { schema: { params: onNode, body: anyBody }, ...act },
+    doAction('lxc.create', (api, req) => P.createContainer(api, req.params.node, req.body), (req) => `${req.params.node}:${req.body.hostname}`));
+  router.post('/instances/:id/nodes/:node/qemu', { schema: { params: onNode, body: anyBody }, ...act },
+    doAction('qemu.create', (api, req) => P.createVm(api, req.params.node, req.body), (req) => `${req.params.node}:${req.body.name}`));
+  router.post(`${base}/clone`, { schema: { params: guestParams, body: anyBody }, ...act },
+    doAction('clone', (api, req, inst) => P.cloneGuest(api, ctx, inst, ...g(req), req.body, userOf(req)), (req) => `${tgt(req)}→${req.body.newid ?? req.body.name ?? ''}`));
+  router.delete(base, { schema: { params: guestParams, querystring: { type: 'object', required: ['confirmName'], properties: { confirmName: str(255) } } }, preHandler: router.requireRole('admin') },
+    doAction('guest.delete', (api, req) => P.deleteGuest(api, ...g(req), req.query.confirmName), tgt));
+
+  // ── Matériel ────────────────────────────────────────────────────────────────────────────────
+  const keyParams = mk({ node: 1, type: 1, vmid: 1, key: 1 });
+  const onKey = (req) => `${tgt(req)}:${req.params.key}`;
+  router.post(`${base}/disks`, { schema: { params: guestParams, body: anyBody }, ...act },
+    doAction('disk.add', (api, req) => H.addDisk(api, ...g(req), req.body), tgt));
+  router.put(`${base}/disks/:key`, { schema: { params: keyParams, body: anyBody }, ...act },
+    doAction('disk.resize', (api, req) => H.resizeDisk(api, ...g(req), req.params.key, req.body), onKey));
+  router.delete(`${base}/disks/:key`, { schema: { params: keyParams }, ...act },
+    doAction('disk.remove', (api, req) => (req.params.key.startsWith('unused') ? H.purgeDisk : H.detachDisk)(api, ...g(req), req.params.key), onKey));
+  router.post(`${base}/net`, { schema: { params: guestParams, body: anyBody }, ...act },
+    doAction('net.add', (api, req) => H.setNic(api, ...g(req), null, req.body), tgt));
+  router.put(`${base}/net/:key`, { schema: { params: keyParams, body: anyBody }, ...act },
+    doAction('net.update', (api, req) => H.setNic(api, ...g(req), req.params.key, req.body), onKey));
+  router.delete(`${base}/net/:key`, { schema: { params: keyParams }, ...act },
+    doAction('net.remove', (api, req) => H.removeNic(api, ...g(req), req.params.key), onKey));
+  router.put(`${base}/cdrom`, { schema: { params: guestParams, body: anyBody }, ...act },
+    doAction('cdrom.set', (api, req) => H.setCdrom(api, ...g(req), req.body), tgt));
   router.post(`${base}/backup`, { schema: { params: guestParams, body: { type: 'object', required: ['storage'], additionalProperties: false, properties: { storage: str(64), mode: str(16), compress: str(8) } } }, ...act },
     doAction('backup', (api, req) => A.backup(api, req.params.node, req.params.vmid, req.body), (req) => `${tgt(req)}→${req.body.storage}`));
 

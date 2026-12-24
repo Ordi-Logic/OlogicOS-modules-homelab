@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { apiFetch, Button, HudPanel, inputClass } from '@ologicos/sdk';
+import { apiFetch, Button, HudPanel, inputClass, useAuthRole } from '@ologicos/sdk';
 import { del, errText, guestUrl, post, put, useAction, base, type GuestConfig, type GuestSnap } from '../useProxmox';
 import type { GuestRow } from '../tabs/Guests';
 import ConfirmDialog from './ConfirmDialog';
+import HardwareSection from './HardwareSection';
+
+const ipOf = (v?: string | null) => /(?:^|,)ip=([^,]+)/.exec(v ?? '')?.[1] ?? '';
+const gwOf = (v?: string | null) => /(?:^|,)gw=([^,]+)/.exec(v ?? '')?.[1] ?? '';
 
 /** Panneau latéral : configuration, snapshots et sauvegarde d'une VM / d'un conteneur. */
 export default function GuestDrawer({ guest: g, canAct, onClose, onChanged }: { guest: GuestRow; canAct: boolean; onClose: () => void; onChanged: () => void }) {
@@ -11,7 +15,11 @@ export default function GuestDrawer({ guest: g, canAct, onClose, onChanged }: { 
   const url = guestUrl(g.instanceId, g);
   const { run, busy, error } = useAction();
   const [cfg, setCfg] = useState<GuestConfig | null>(null);
-  const [form, setForm] = useState({ cores: '', memory: '', swap: '', onboot: false, tags: '', description: '' });
+  const [form, setForm] = useState({ name: '', cores: '', sockets: '', memory: '', swap: '', onboot: false, tags: '', description: '' });
+  const [ci, setCi] = useState({ ciuser: '', cipassword: '', sshKeys: '', ip: '', gw: '' });
+  const [confirmName, setConfirmName] = useState('');
+  const [askDelete, setAskDelete] = useState(false);
+  const isAdmin = useAuthRole(['admin']);
   const [snaps, setSnaps] = useState<GuestSnap[]>([]);
   const [snapName, setSnapName] = useState(''); const [snapDesc, setSnapDesc] = useState('');
   const [stores, setStores] = useState<{ storage: string }[]>([]);
@@ -25,7 +33,7 @@ export default function GuestDrawer({ guest: g, canAct, onClose, onChanged }: { 
       apiFetch<{ snapshots: GuestSnap[] }>(`${url}/snapshots`).catch(() => ({ snapshots: [] })),
       apiFetch<{ storages: { storage: string }[] }>(`${base(g.instanceId)}/nodes/${encodeURIComponent(g.node)}/backup-storages`).catch(() => ({ storages: [] })),
     ]);
-    if (c) { setCfg(c); setForm({ cores: String(c.cores ?? ''), memory: String(c.memory ?? ''), swap: String(c.swap ?? ''), onboot: c.onboot, tags: c.tags.join(';'), description: c.description }); }
+    if (c) { setCfg(c); setCi((cur) => ({ ...cur, ciuser: c.ciuser ?? '', ip: ipOf(c.ipconfig0), gw: gwOf(c.ipconfig0) })); setForm({ name: c.name ?? '', sockets: String(c.sockets ?? ''), cores: String(c.cores ?? ''), memory: String(c.memory ?? ''), swap: String(c.swap ?? ''), onboot: c.onboot, tags: c.tags.join(';'), description: c.description }); }
     setSnaps(s.snapshots); setStores(b.storages); setBk((cur) => ({ ...cur, storage: cur.storage || b.storages[0]?.storage || '' }));
   }, [url, g.instanceId, g.node]);
   useEffect(() => { void load(); }, [load]);
@@ -36,7 +44,24 @@ export default function GuestDrawer({ guest: g, canAct, onClose, onChanged }: { 
     e.preventDefault();
     const body: Record<string, unknown> = { cores: Number(form.cores), memory: Number(form.memory), onboot: form.onboot, tags: form.tags.split(/[;,\s]+/).filter(Boolean), description: form.description };
     if (g.type === 'lxc' && form.swap !== '') body.swap = Number(form.swap);
+    if (form.name && form.name !== cfg?.name) body.name = form.name;
+    if (g.type === 'qemu' && form.sockets !== '') body.sockets = Number(form.sockets);
     if (await run(() => put(`${url}/config`, body))) done('drawer.saved');
+  };
+  const saveCloudInit = async (e: FormEvent) => {
+    e.preventDefault();
+    const ipChanged = ci.ip !== ipOf(cfg?.ipconfig0) || ci.gw !== gwOf(cfg?.ipconfig0);
+    const body = {
+      ...(ci.ciuser ? { ciuser: ci.ciuser } : {}), ...(ci.cipassword ? { cipassword: ci.cipassword } : {}),
+      ...(ci.sshKeys.trim() ? { sshKeys: ci.sshKeys.trim() } : {}), ...(ci.ip && ipChanged ? { ip: ci.ip, ...(ci.ip !== 'dhcp' && ci.gw ? { gw: ci.gw } : {}) } : {}),
+    };
+    if (await run(() => put(`${url}/config`, body))) { setCi((c) => ({ ...c, cipassword: '', sshKeys: '' })); done('drawer.saved'); }
+  };
+  const expectedName = cfg?.name || String(g.vmid);
+  const remove = async () => {
+    const ok = await run(() => del(`${url}?confirmName=${encodeURIComponent(confirmName)}`));
+    setAskDelete(false);
+    if (ok !== undefined) { await post(`${base(g.instanceId)}/refresh`).catch(() => undefined); onChanged(); onClose(); }
   };
   const createSnap = async (e: FormEvent) => {
     e.preventDefault();
@@ -63,9 +88,13 @@ export default function GuestDrawer({ guest: g, canAct, onClose, onChanged }: { 
       {error && <p role="alert" className="text-sm text-hud-danger">{t('actionError', { code: errText(t, error) })}</p>}
       {note && <p role="status" className="text-sm text-hud-ok">{note}</p>}
 
+      {!!cfg?.pending.length && <p role="status" className="text-sm text-hud-warn">{t('drawer.pending', { keys: cfg.pending.join(', ') })}</p>}
+
       <HudPanel title={t('drawer.config')}>
         <form onSubmit={(e) => void save(e)} className="flex flex-col gap-2 p-3">
           <div className="grid grid-cols-2 gap-2">
+            {field(t(g.type === 'lxc' ? 'create.hostname' : 'guest.name'), <input className={inputClass} maxLength={63} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} disabled={!canAct || !cfg} />)}
+            {g.type === 'qemu' && field(t('drawer.sockets'), <input className={inputClass} type="number" min={1} max={16} value={form.sockets} placeholder="1" onChange={(e) => setForm({ ...form, sockets: e.target.value })} disabled={!canAct || !cfg} />)}
             {field(t('drawer.cores'), <input className={inputClass} type="number" min={1} value={form.cores} onChange={(e) => setForm({ ...form, cores: e.target.value })} disabled={!canAct || !cfg} />)}
             {field(t('drawer.memory'), <input className={inputClass} type="number" min={16} value={form.memory} onChange={(e) => setForm({ ...form, memory: e.target.value })} disabled={!canAct || !cfg} />)}
             {g.type === 'lxc' && field(t('drawer.swap'), <input className={inputClass} type="number" min={0} value={form.swap} onChange={(e) => setForm({ ...form, swap: e.target.value })} disabled={!canAct || !cfg} />)}
@@ -77,6 +106,21 @@ export default function GuestDrawer({ guest: g, canAct, onClose, onChanged }: { 
           <div className="flex justify-end"><Button type="submit" variant="primary" disabled={!canAct || busy || !cfg || !cfgOk}>{t('save')}</Button></div>
         </form>
       </HudPanel>
+
+      {cfg && <HardwareSection instanceId={g.instanceId} node={g.node} type={g.type} url={url} cfg={cfg} canAct={canAct} onChanged={() => done('drawer.saved')} />}
+
+      {cfg?.cloudInit && <HudPanel title={t('create.cloudInit')}>
+        <form onSubmit={(e) => void saveCloudInit(e)} className="flex flex-col gap-2 p-3">
+          <div className="grid grid-cols-2 gap-2">
+            {field(t('create.ciuser'), <input className={inputClass} value={ci.ciuser} onChange={(e) => setCi({ ...ci, ciuser: e.target.value })} disabled={!canAct} />)}
+            {field(t('create.password'), <input className={inputClass} type="password" autoComplete="new-password" minLength={5} value={ci.cipassword} onChange={(e) => setCi({ ...ci, cipassword: e.target.value })} disabled={!canAct} />)}
+            {field(t('create.address'), <input className={inputClass} value={ci.ip} placeholder={t('create.addressHint')} onChange={(e) => setCi({ ...ci, ip: e.target.value })} disabled={!canAct} />)}
+            {field(t('create.gw'), <input className={inputClass} value={ci.gw} onChange={(e) => setCi({ ...ci, gw: e.target.value })} disabled={!canAct} />)}
+          </div>
+          {field(t('create.sshKeys'), <textarea className={inputClass} rows={2} value={ci.sshKeys} onChange={(e) => setCi({ ...ci, sshKeys: e.target.value })} disabled={!canAct} />)}
+          <div className="flex justify-end"><Button type="submit" variant="primary" disabled={!canAct || busy || !(ci.ciuser || ci.cipassword || ci.sshKeys.trim() || ci.ip)}>{t('save')}</Button></div>
+        </form>
+      </HudPanel>}
 
       <HudPanel title={t('snapshot.title')}>
         <div className="flex flex-col gap-2 p-3">
@@ -106,6 +150,17 @@ export default function GuestDrawer({ guest: g, canAct, onClose, onChanged }: { 
         </div>
       </HudPanel>
 
+      {isAdmin && <HudPanel title={t('delete.title')}>
+        <div className="flex flex-col gap-2 p-3">
+          <p className="text-xs text-hud-muted">{g.status === 'stopped' ? t('delete.hint', { name: expectedName }) : t('delete.mustStop')}</p>
+          <div className="flex flex-wrap items-end gap-2">
+            {field(t('delete.confirmName'), <input className={inputClass} value={confirmName} onChange={(e) => setConfirmName(e.target.value)} disabled={g.status !== 'stopped' || !cfg} />)}
+            <Button disabled={busy || !cfg || g.status !== 'stopped' || confirmName !== expectedName} onClick={() => setAskDelete(true)}>{t('delete.action')}</Button>
+          </div>
+        </div>
+      </HudPanel>}
+
+      {askDelete && <ConfirmDialog title={t('confirm.delete.title')} warning={t('confirm.delete.warning', { name: expectedName, vmid: g.vmid })} confirmLabel={t('delete.action')} busy={busy} onConfirm={() => void remove()} onCancel={() => setAskDelete(false)} />}
       {confirm && <ConfirmDialog title={t(`confirm.snap${confirm.kind}.title`)} warning={t(`confirm.snap${confirm.kind}.warning`, { name: confirm.name })} confirmLabel={t(`snapshot.${confirm.kind}`)} busy={busy} onConfirm={() => void doConfirm()} onCancel={() => setConfirm(null)} />}
     </aside>
   );

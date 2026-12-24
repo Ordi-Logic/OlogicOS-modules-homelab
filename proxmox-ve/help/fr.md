@@ -3,6 +3,7 @@
 
 ## Mise en route
 1. Dans Proxmox, créez un jeton API (`utilisateur@realm!jeton`). Donnez-lui des droits : sans droits (séparation de privilèges), aucune ressource n'est visible.
+   Pour créer, modifier ou supprimer des machines, le jeton doit aussi avoir `VM.Allocate`, `VM.Clone`, `VM.Config.*`, `Datastore.AllocateSpace`, `Datastore.Audit` et `SDN.Use` (rôle `PVEAdmin` par exemple).
 2. Ajoutez une instance : hôte, identifiant et secret du jeton.
 3. **Tester la connexion** : version, nœuds et machines s'affichent.
 4. Facultatif : un accès SSH, nécessaire seulement pour installer les mises à jour.
@@ -13,6 +14,24 @@ CPU, mémoire, disque système, charge et alertes actives (nœud hors ligne, ser
 
 ### Machines virtuelles & LXC
 Recherche et filtres (nœud, état, tag). **Démarrer**, **Éteindre**, **Redémarrer**, **Forcer l'arrêt**. La fiche d'une machine permet de modifier sa configuration, gérer ses snapshots (créer, restaurer, supprimer) et lancer une sauvegarde.
+
+### Créer ou cloner
+Le bouton **Créer ou cloner** propose :
+- **Conteneur LXC** : modèle OS, stockage, taille, CPU, mémoire, pont, VLAN, DHCP ou adresse statique, mot de passe et/ou clés SSH.
+- **Machine virtuelle** : disque vierge, image ISO, système invité, BIOS SeaBIOS ou OVMF (UEFI), TPM 2.0, agent QEMU. Pour installer Windows sans les pilotes virtio : bus de disque `sata` et carte `e1000`.
+- **Cloner** : une machine ou un modèle, en clone complet ou lié. Pour une VM dotée d'un lecteur cloud-init : utilisateur, mot de passe, clés SSH et adresse IP, appliqués à la fin du clonage. Un redémarrage d'OlogicOS pendant le clonage annule cette dernière étape : refaites-la depuis la fiche de la machine.
+
+### Modifier
+La fiche d'une machine permet de changer nom, CPU, mémoire, démarrage automatique, notes, et :
+- **Disques** : **Ajouter un disque**, **Agrandir** (la réduction est impossible), **Détacher** (le volume est conservé), puis **Supprimer le volume** pour le détruire. Le disque de démarrage ne peut pas être détaché.
+- **Cartes réseau** : ajouter, modifier (l'adresse MAC est conservée) ou retirer.
+- **ISO** d'une VM : insérer ou éjecter.
+- **Cloud-init** : réglages du lecteur cloud-init. Ils s'appliquent au démarrage suivant.
+
+Agrandir un disque n'agrandit pas la partition à l'intérieur d'une VM.
+
+### Supprimer
+Réservé aux administrateurs : la machine doit être arrêtée et son nom saisi. Disques détruits, sans retour possible. Les modèles ne sont pas supprimables ici.
 
 ### Stockage & tâches
 Occupation des stockages et tâches récentes avec leur statut.
@@ -40,4 +59,7 @@ Nœuds en ligne, machines actives, alertes et mises à jour.
 | Impossible de lire les mises à jour | Ajoutez le privilège `Sys.Modify` sur `/nodes`. |
 | La clé d'hôte SSH du nœud a changé | Vérifiez qu'il s'agit de votre serveur, puis **Oublier la clé d'hôte**. |
 | Une mise à jour est déjà en cours | Attendez sa fin. |
+| Droits insuffisants à la création ou modification | Ajoutez au jeton les privilèges listés dans **Mise en route**. |
+| Listes de stockages, ponts ou modèles vides | Le jeton ne les voit pas, ou aucun modèle / ISO n'a été téléversé dans Proxmox. |
+| Redémarrage nécessaire | Proxmox appliquera le réglage au prochain redémarrage de la machine. |
 | apt update a signalé une erreur | Un dépôt est probablement inaccessible : voir les tâches. |

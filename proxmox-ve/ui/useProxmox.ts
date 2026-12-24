@@ -23,7 +23,14 @@ export interface Snapshot {
 }
 export interface Sample { ts: string; totals: Totals }
 export interface GuestSnap { name: string; description: string; createdAt: string | null; vmstate: boolean }
-export interface GuestConfig { name: string | null; cores: number | null; memory: number | null; swap?: number | null; onboot: boolean; tags: string[]; description: string }
+export interface Disk { key: string; volume: string; size: string | null; mountPath: string | null; boot: boolean }
+export interface Nic { key: string; model: string | null; mac: string | null; name: string | null; bridge: string | null; vlan: number | null; firewall: boolean; ip: string | null; gw: string | null }
+export interface GuestConfig {
+  name: string | null; cores: number | null; sockets: number | null; memory: number | null; swap?: number | null; onboot: boolean; tags: string[]; description: string; ciuser?: string | null; ipconfig0?: string | null;
+  disks: Disk[]; unused: { key: string; volume: string }[]; nics: Nic[]; cdrom: { key: string; volume: string | null } | null; cloudInit: boolean; pending: string[];
+}
+export interface StorageChoice { storage: string; availB: number | null }
+export interface CreateOptions { nextid: number | null; storages: { images: StorageChoice[]; rootdir: StorageChoice[] }; bridges: string[]; isos: string[]; templates: string[] }
 
 const THROTTLE_MS = 2000;
 
@@ -137,4 +144,51 @@ export function useAllSnapshots(instances: { id: string; name: string }[], enabl
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, enabled]);
   return items;
+}
+
+/** Listes des formulaires de création (VMID libre, stockages, ponts, modèles, ISO) pour un nœud. */
+export function useCreateOptions(instanceId: string, node: string) {
+  const [options, setOptions] = useState<CreateOptions | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    setOptions(null); setError(null);
+    if (!instanceId || !node) return () => { alive = false; };
+    apiFetch<CreateOptions>(`${base(instanceId)}/nodes/${encodeURIComponent(node)}/create-options`)
+      .then((o) => { if (alive) setOptions(o); })
+      .catch((e) => { if (alive) setError(e instanceof ApiError ? e.message : 'error'); });
+    return () => { alive = false; };
+  }, [instanceId, node]);
+  return { options, error };
+}
+
+export type TaskState = 'running' | 'ok' | 'error' | 'unknown';
+/** Suit une tâche Proxmox jusqu'à sa fin (2 s entre deux lectures). */
+export function useTask(instanceId: string, node: string, upid: string | null, onDone?: () => void) {
+  const [state, setState] = useState<{ state: TaskState; exit: string | null }>({ state: 'running', exit: null });
+  const done = useRef(onDone);
+  done.current = onDone;
+  useEffect(() => {
+    if (!upid) return undefined;
+    let alive = true; let timer: ReturnType<typeof setTimeout>; let failures = 0;
+    setState({ state: 'running', exit: null });
+    const poll = async () => {
+      try {
+        const r = await apiFetch<{ status: string; exitstatus: string | null }>(`${base(instanceId)}/tasks/${encodeURIComponent(node)}/${encodeURIComponent(upid)}`);
+        if (!alive) return;
+        failures = 0;
+        if (r.status === 'stopped') {
+          setState({ state: r.exitstatus === 'OK' || r.exitstatus?.startsWith('WARNINGS') ? 'ok' : 'error', exit: r.exitstatus });
+          done.current?.();
+          return;
+        }
+      } catch { failures += 1; }
+      if (!alive) return;
+      if (failures >= 5) setState({ state: 'unknown', exit: null });
+      else timer = setTimeout(() => void poll(), 2000);
+    };
+    void poll();
+    return () => { alive = false; clearTimeout(timer); };
+  }, [instanceId, node, upid]);
+  return state;
 }

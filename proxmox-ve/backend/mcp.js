@@ -6,6 +6,8 @@ import { stateOf, loadLatest, audit, noteAction } from './state.js';
 import * as A from './actions.js';
 import * as U from './updates.js';
 import * as G from './upgrade.js';
+import * as H from './hardware.js';
+import * as P from './provision.js';
 import * as V from './validate.js';
 import { MCP_POWER_ACTIONS } from './validate.js';
 
@@ -118,4 +120,54 @@ export const getTopologyFacts = (_a, ctx) => guard(async () => {
     devices: (s?.nodes ?? []).map((n) => ({ key: `node:${n.name}`, role: 'hypervisor', name: n.name, macs: [], ips: single ? [host] : [], status: st(n.status), meta: { cluster: ctx.instance.name } })),
     guests: (s?.guests ?? []).filter((g) => !g.template).slice(0, 1000).map((g) => ({ hostKey: `node:${g.node}`, vmid: g.vmid, type: g.type, name: g.name, macs: [], ips: [], status: st(g.status) })),
   };
+});
+
+// ── Création, modification, suppression ─────────────────────────────────────────────────────────
+/** Arguments propres à l'action : sans la cible ni les champs ajoutés par le cœur. */
+const fields = (args, ...drop) => Object.fromEntries(Object.entries(args).filter(([k, v]) => v !== undefined && !['instanceId', 'instanceIds', 'node', 'type', 'vmid', ...drop].includes(k)));
+
+const mutation = (action, target, fn) => (args, ctx) => guard(async () => {
+  const label = target(args);
+  try {
+    const r = await fn(api(ctx), args, ctx);
+    await audit(ctx, ctx.instance, action, label, 'ok');
+    return { instanceId: ctx.instance.id, ...r };
+  } catch (e) { await audit(ctx, ctx.instance, action, label, e.code ?? 'error'); throw e; }
+});
+const guestLabel = (a) => `${a.type}/${a.vmid}`;
+
+export const getCreateOptions = (args, ctx) => guard(async () => ({ instanceId: ctx.instance.id, ...await P.createOptions(api(ctx), args.node) }));
+export const getGuestConfig = (args, ctx) => guard(async () => ({ instanceId: ctx.instance.id, vmid: args.vmid, ...await A.getConfig(api(ctx), args.node, args.type, args.vmid) }));
+
+export const createContainer = mutation('mcp.lxc.create', (a) => `${a.node}:${a.hostname}`,
+  (client, args) => P.createContainer(client, args.node, { ...fields(args), ...(args.vmid !== undefined ? { vmid: args.vmid } : {}) }));
+export const createVm = mutation('mcp.qemu.create', (a) => `${a.node}:${a.name}`,
+  (client, args) => P.createVm(client, args.node, { ...fields(args), ...(args.vmid !== undefined ? { vmid: args.vmid } : {}) }));
+export const cloneGuest = mutation('mcp.clone', guestLabel,
+  (client, args, ctx) => P.cloneGuest(client, ctx, ctx.instance, args.node, args.type, args.vmid, fields(args)));
+export const updateGuestConfig = mutation('mcp.config.update', guestLabel,
+  (client, args) => A.setConfig(client, args.node, args.type, args.vmid, fields(args)));
+export const deleteGuest = mutation('mcp.guest.delete', guestLabel, (client, args, ctx) => {
+  noteAction(ctx.instance.id, args.vmid);
+  return P.deleteGuest(client, args.node, args.type, args.vmid, args.confirmName);
+});
+
+export const manageDisk = mutation('mcp.disk', (a) => `${guestLabel(a)}:${a.action}:${a.key ?? ''}`, (client, args) => {
+  const t = [client, args.node, args.type, args.vmid];
+  const rest = fields(args, 'action', 'key');
+  if (args.action === 'add') return H.addDisk(...t, rest);
+  if (args.action === 'resize') return H.resizeDisk(...t, args.key, rest);
+  if (args.action === 'detach') return H.detachDisk(...t, args.key);
+  if (args.action === 'purge') return H.purgeDisk(...t, args.key);
+  if (args.action === 'cdrom') return H.setCdrom(...t, { volume: args.volume ?? null });
+  throw new A.ProxError('invalid_input');
+});
+
+export const manageNetwork = mutation('mcp.net', (a) => `${guestLabel(a)}:${a.action}:${a.key ?? ''}`, (client, args) => {
+  const t = [client, args.node, args.type, args.vmid];
+  const rest = fields(args, 'action', 'key');
+  if (args.action === 'add') return H.setNic(...t, null, rest);
+  if (args.action === 'update' && args.key) return H.setNic(...t, args.key, rest);
+  if (args.action === 'remove') return H.removeNic(...t, args.key);
+  throw new A.ProxError('invalid_input');
 });

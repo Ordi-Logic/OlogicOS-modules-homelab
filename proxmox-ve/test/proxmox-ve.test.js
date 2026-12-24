@@ -58,6 +58,25 @@ async function fakePve({ validToken = TOKEN_ID, world = freshWorld() } = {}) {
       calls.push({ method: req.method, path, body: body ? JSON.parse(body) : null, query: url.search });
       const send = (code, data) => { res.statusCode = code; res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ data })); };
       if (req.headers.authorization !== `PVEAPIToken=${validToken}=${SECRET}`) return send(401, null);
+      const content = url.searchParams.get('content');
+      if (req.method === 'GET' && path === 'cluster/nextid') {
+        const wanted = Number(url.searchParams.get('vmid') ?? 0);
+        return world.guests.some((g) => g.vmid === wanted) ? send(400, null) : send(200, String(wanted || 105));
+      }
+      if (req.method === 'GET' && path === 'nodes/pve1/storage' && !content) return send(200, [{ storage: 'local', content: 'iso,vztmpl,backup', active: 1, enabled: 1, avail: 70 }, { storage: 'local-zfs', content: 'images,rootdir', active: 1, enabled: 1, avail: 600 }]);
+      if (req.method === 'GET' && path === 'nodes/pve1/storage/local/content') return send(200, [{ volid: content === 'iso' ? 'local:iso/debian.iso' : 'local:vztmpl/debian-12.tar.zst' }]);
+      if (req.method === 'GET' && path === 'nodes/pve1/network') return send(200, [{ iface: 'vmbr0' }]);
+      const guest = /^nodes\/pve1\/(qemu|lxc)\/(\d+)(\/.*)?$/.exec(path);
+      if (guest) {
+        const [, , id, rest = ''] = guest;
+        if (req.method === 'GET' && rest === '/status/current') return send(200, { status: world.guests.find((g) => g.vmid === Number(id))?.status ?? 'stopped' });
+        if (req.method === 'GET' && rest === '/pending') return send(200, [{ key: 'cores', value: 2, pending: 4 }, { key: 'name', value: 'web' }]);
+        if (req.method === 'GET' && rest === '/config' && world.configs?.[path.slice('nodes/pve1/'.length, -'/config'.length)]) return send(200, world.configs[`${guest[1]}/${id}`]);
+        if (req.method === 'POST' && rest === '/clone') return send(200, UPID);
+        if (req.method === 'PUT' && rest === '/resize') return send(200, UPID);
+        if (req.method === 'DELETE' && rest === '') return send(200, UPID);
+      }
+      if (req.method === 'POST' && (path === 'nodes/pve1/qemu' || path === 'nodes/pve1/lxc')) return send(200, UPID);
       const R = {
         'version': { version: '8.2.4', release: '8.2' },
         'cluster/resources': [
@@ -96,13 +115,14 @@ async function setup() {
   const pw = await hashPassword('correct-horse');
   await repos.users.create({ email: 'admin@x.io', passwordHash: pw, role: 'admin' });
   await repos.users.create({ email: 'viewer@x.io', passwordHash: pw, role: 'viewer' });
+  await repos.users.create({ email: 'operator@x.io', passwordHash: pw, role: 'operator' });
   const config = loadConfig({ JWT_SECRET: 'x'.repeat(40), LOG_LEVEL: 'silent', MCP_API_KEY: ROOT, SCHEDULER_ENABLED: 'false' });
   const app = await buildServer({ withDb: false, repos, config, crypto: createCrypto({ masterKey: 'e'.repeat(64) }) });
   await app.listen({ host: '127.0.0.1', port: 0 });
   cleanups.push(() => app.close());
   const url = `http://127.0.0.1:${app.server.address().port}`;
   const login = async (email) => ({ authorization: `Bearer ${(await app.inject({ method: 'POST', url: '/api/auth/login', payload: { email, password: 'correct-horse' } })).json().accessToken}` });
-  const admin = await login('admin@x.io'); const viewer = await login('viewer@x.io');
+  const admin = await login('admin@x.io'); const viewer = await login('viewer@x.io'); const operator = await login('operator@x.io');
   const mk = async (name, port, extra = {}) => {
     const r = await app.inject({ method: 'POST', url: '/api/instances', headers: admin, payload: { moduleId: 'proxmox-ve', name, config: { instanceName: name, host: '127.0.0.1', port, apiTokenId: TOKEN_ID, apiTokenSecret: SECRET, ignoreSslErrors: true, pollingIntervalSec: 5, ...extra } } });
     assert.equal(r.statusCode, 201, r.body);
@@ -115,7 +135,7 @@ async function setup() {
     return c;
   };
   const call = (inst, method, path, headers = admin, payload) => app.inject({ method, url: `/api/modules/proxmox-ve/instances/${inst.id}${path}`, headers, payload });
-  return { app, repos, admin, viewer, mk, client, call };
+  return { app, repos, admin, viewer, operator, mk, client, call };
 }
 const out = (r) => JSON.parse(r.content[0].text);
 const G = '/nodes/pve1/qemu/100';
@@ -173,10 +193,10 @@ test('manifeste valide, outils MCP ; une clé lecture seule ne voit que les outi
   const m = (await app.inject({ url: '/api/modules', headers: admin })).json().find((x) => x.id === 'proxmox-ve');
   assert.equal(m?.status, 'loaded', m?.error);
   const names = (await (await client()).listTools()).tools.map((t) => t.name).filter((n) => n.startsWith('proxmox_ve_')).sort();
-  assert.deepEqual(names, ['proxmox_ve_create_snapshot', 'proxmox_ve_delete_snapshot', 'proxmox_ve_get_cluster_summary', 'proxmox_ve_get_update_status', 'proxmox_ve_guest_power', 'proxmox_ve_install_updates', 'proxmox_ve_list_guests', 'proxmox_ve_list_snapshots', 'proxmox_ve_list_tasks', 'proxmox_ve_list_updates', 'proxmox_ve_refresh_updates', 'proxmox_ve_rollback_snapshot']);
+  assert.deepEqual(names, ['proxmox_ve_clone_guest', 'proxmox_ve_create_container', 'proxmox_ve_create_snapshot', 'proxmox_ve_create_vm', 'proxmox_ve_delete_snapshot', 'proxmox_ve_get_cluster_summary', 'proxmox_ve_get_create_options', 'proxmox_ve_get_guest_config', 'proxmox_ve_get_update_status', 'proxmox_ve_guest_power', 'proxmox_ve_install_updates', 'proxmox_ve_list_guests', 'proxmox_ve_list_snapshots', 'proxmox_ve_list_tasks', 'proxmox_ve_list_updates', 'proxmox_ve_manage_disk', 'proxmox_ve_manage_network', 'proxmox_ve_refresh_updates', 'proxmox_ve_rollback_snapshot', 'proxmox_ve_update_guest_config']); // delete_guest : adminOnly, refusé aux clés API
   const ro = (await app.inject({ method: 'POST', url: '/api/mcp-keys', headers: admin, payload: { name: 'ro' } })).json().key;
   const roNames = (await (await client(ro)).listTools()).tools.map((t) => t.name).filter((n) => n.startsWith('proxmox_ve_')).sort();
-  assert.deepEqual(roNames, ['proxmox_ve_get_cluster_summary', 'proxmox_ve_get_update_status', 'proxmox_ve_list_guests', 'proxmox_ve_list_snapshots', 'proxmox_ve_list_tasks', 'proxmox_ve_list_updates', 'proxmox_ve_refresh_updates']);
+  assert.deepEqual(roNames, ['proxmox_ve_get_cluster_summary', 'proxmox_ve_get_create_options', 'proxmox_ve_get_guest_config', 'proxmox_ve_get_update_status', 'proxmox_ve_list_guests', 'proxmox_ve_list_snapshots', 'proxmox_ve_list_tasks', 'proxmox_ve_list_updates', 'proxmox_ve_refresh_updates']);
 });
 
 test('test-connection : succès, jeton erroné, secrets masqués réutilisés ; jamais de secret en réponse', async () => {
@@ -583,4 +603,132 @@ test('MCP : snapshots (liste, restauration, suppression) ; nom inexistant ou inv
   const seen = JSON.stringify(audits);
   for (const s of ['mcp.snapshot.rollback', 'mcp.snapshot.delete', 'NOT_FOUND']) assert.ok(seen.includes(s), s);
   assert.ok(!seen.includes(SECRET));
+});
+
+// ── Création, clonage, matériel, suppression ────────────────────────────────────────────────────
+const QEMU_CFG = {
+  name: 'web', cores: 2, memory: 1024, digest: 'abc123', boot: 'order=scsi0;ide2;net0', cipassword: 'LEAK',
+  scsi0: 'local-zfs:vm-100-disk-0,size=32G', scsi1: 'local-zfs:vm-100-disk-1,size=8G', unused0: 'local-zfs:vm-100-disk-2',
+  ide0: 'local-zfs:vm-100-cloudinit,media=cdrom', ide2: 'local:iso/debian.iso,media=cdrom,size=600M', net0: 'virtio=AA:BB:CC:DD:EE:FF,bridge=vmbr0,tag=5,queues=4',
+};
+const writes = (pve) => pve.calls.filter((c) => c.method !== 'GET');
+
+test('création : corps exacts, VMID, options, rejets d\'injection, aucun mot de passe tracé', async () => {
+  const { repos, operator, viewer, mk, call } = await setup();
+  const pve = await fakePve();
+  const inst = await mk('pve', pve.port);
+  const opts = (await call(inst, 'GET', '/nodes/pve1/create-options', operator)).json();
+  assert.deepEqual(opts, { nextid: 105, storages: { images: [{ storage: 'local-zfs', availB: 600 }], rootdir: [{ storage: 'local-zfs', availB: 600 }] }, bridges: ['vmbr0'], isos: ['local:iso/debian.iso'], templates: ['local:vztmpl/debian-12.tar.zst'] });
+  assert.equal((await call(inst, 'GET', '/nodes/pve1/create-options', viewer)).statusCode, 403);
+
+  const ct = { hostname: 'ct1', ostemplate: 'local:vztmpl/debian-12.tar.zst', storage: 'local-zfs', diskGiB: 8, cores: 1, memory: 512, bridge: 'vmbr0', password: 'S3cret-pass', ip: '192.168.1.10/24', gw: '192.168.1.1', vlan: 7, nesting: true };
+  assert.equal((await call(inst, 'POST', '/nodes/pve1/lxc', viewer, ct)).statusCode, 403);
+  const made = await call(inst, 'POST', '/nodes/pve1/lxc', operator, ct);
+  assert.deepEqual(made.json(), { vmid: 105, upid: UPID });
+  assert.deepEqual(writes(pve).at(-1).body, {
+    vmid: 105, hostname: 'ct1', ostemplate: 'local:vztmpl/debian-12.tar.zst', rootfs: 'local-zfs:8', swap: 512, unprivileged: 1, features: 'nesting=1',
+    net0: 'name=eth0,bridge=vmbr0,ip=192.168.1.10/24,gw=192.168.1.1,tag=7,type=veth', password: 'S3cret-pass', cores: 1, memory: 512, onboot: 0, start: 0,
+  });
+
+  const vm = { name: 'vm1', storage: 'local-zfs', diskGiB: 32, cores: 2, memory: 4096, bridge: 'vmbr0', iso: 'local:iso/debian.iso', bios: 'ovmf', tpm: true, ostype: 'win11', start: true, vmid: 200 };
+  assert.equal((await call(inst, 'POST', '/nodes/pve1/qemu', operator, vm)).statusCode, 200);
+  const b = writes(pve).at(-1).body;
+  assert.equal(b.scsi0, 'local-zfs:32'); assert.equal(b.ide2, 'local:iso/debian.iso,media=cdrom'); assert.equal(b.boot, 'order=scsi0;ide2;net0');
+  assert.equal(b.efidisk0, 'local-zfs:1,efitype=4m,pre-enrolled-keys=1'); assert.equal(b.tpmstate0, 'local-zfs:1,version=v2.0'); assert.equal(b.machine, 'q35'); assert.equal(b.start, 1);
+
+  const before = writes(pve).length;
+  const bad = async (path, body, code, status = 400) => { const r = await call(inst, 'POST', path, operator, body); assert.equal(r.statusCode, status, r.body); assert.match(r.body, new RegExp(code)); };
+  await bad('/nodes/pve1/qemu', { ...vm, vmid: 100 }, 'vmid_taken', 409);
+  await bad('/nodes/pve1/qemu', { ...vm, bridge: 'vmbr0,tag=1' }, 'invalid_input');
+  await bad('/nodes/pve1/qemu', { ...vm, storage: 'local-zfs:0,import-from=/etc/shadow' }, 'invalid_input');
+  await bad('/nodes/pve1/qemu', { ...vm, iso: '/dev/sda' }, 'invalid_input');
+  await bad('/nodes/pve1/qemu', { ...vm, args: '-device x' }, 'invalid_input');
+  await bad('/nodes/pve1/lxc', { ...ct, password: undefined }, 'credentials_required');
+  await bad('/nodes/pve1/lxc', { ...ct, ip: 'dhcp' }, 'invalid_input'); // passerelle sans adresse fixe
+  assert.equal(writes(pve).length, before, 'aucune écriture après un rejet');
+  assert.ok(!JSON.stringify([repos.events._all, made.body]).includes('S3cret-pass'));
+});
+
+test('clonage : cloud-init et démarrage appliqués après la tâche', async () => {
+  const { repos, operator, mk, call } = await setup();
+  const world = { ...freshWorld(), configs: { 'qemu/9000': { name: 'tpl', template: 1, ide2: 'local-zfs:vm-9000-cloudinit,media=cdrom' }, 'qemu/100': { name: 'web' } } };
+  const pve = await fakePve({ world });
+  const inst = await mk('pve', pve.port);
+  const r = await call(inst, 'POST', '/nodes/pve1/qemu/9000/clone', operator, { name: 'app', ciuser: 'deploy', cipassword: 'S3cret-pass', sshKeys: 'ssh-ed25519 AAAAC3Nz me@host', ip: 'dhcp', start: true });
+  assert.deepEqual(r.json(), { vmid: 105, upid: UPID, followUp: true });
+  for (let i = 0; i < 100 && !repos.events._all.some((e) => e.payload?.action === 'clone.finish'); i += 1) await new Promise((res) => setTimeout(res, 20));
+  const [clone, ci, start] = writes(pve);
+  assert.deepEqual(clone.body, { newid: 105, full: 1, name: 'app' });
+  assert.equal(ci.path, 'nodes/pve1/qemu/105/config');
+  assert.deepEqual(ci.body, { ciuser: 'deploy', cipassword: 'S3cret-pass', sshkeys: encodeURIComponent('ssh-ed25519 AAAAC3Nz me@host'), ipconfig0: 'ip=dhcp' });
+  assert.equal(start.path, 'nodes/pve1/qemu/105/status/start');
+  assert.equal(repos.events._all.find((e) => e.payload?.action === 'clone.finish').payload.result, 'ok');
+  assert.ok(!JSON.stringify(repos.events._all).includes('S3cret-pass'));
+  const none = await call(inst, 'POST', `${G}/clone`, operator, { ciuser: 'x' });
+  assert.equal(none.statusCode, 409); assert.match(none.body, /no_cloudinit_drive/);
+});
+
+test('matériel : lecture en liste blanche, fusion (MAC conservée), disques de démarrage protégés', async () => {
+  const { operator, viewer, mk, call } = await setup();
+  const pve = await fakePve({ world: { ...freshWorld(), configs: { 'qemu/100': QEMU_CFG } } });
+  const inst = await mk('pve', pve.port);
+  const res = await call(inst, 'GET', `${G}/config`, viewer);
+  const c = res.json();
+  assert.ok(!res.body.includes('LEAK'));
+  assert.deepEqual(c.disks.map((d) => [d.key, d.boot]), [['scsi0', true], ['scsi1', false]]);
+  assert.deepEqual(c.unused.map((d) => d.key), ['unused0']);
+  assert.deepEqual(c.cdrom, { key: 'ide2', volume: 'local:iso/debian.iso' });
+  assert.equal(c.cloudInit, true); assert.deepEqual(c.pending, ['cores']); assert.equal(c.nics[0].mac, 'AA:BB:CC:DD:EE:FF');
+
+  const last = () => writes(pve).at(-1);
+  const ok = async (method, path, body) => { const r = await call(inst, method, `${G}${path}`, operator, body); assert.equal(r.statusCode, 200, r.body); return last(); };
+  assert.deepEqual((await ok('PUT', '/net/net0', { bridge: 'vmbr1', vlan: null, firewall: true })).body, { net0: 'virtio=AA:BB:CC:DD:EE:FF,bridge=vmbr1,queues=4,firewall=1', digest: 'abc123' });
+  assert.deepEqual((await ok('POST', '/net', { bridge: 'vmbr0', model: 'e1000' })).body, { net1: 'e1000,bridge=vmbr0', digest: 'abc123' });
+  assert.deepEqual((await ok('DELETE', '/net/net0')).body, { delete: 'net0', digest: 'abc123' });
+  assert.deepEqual((await ok('POST', '/disks', { storage: 'local-zfs', sizeGiB: 4 })).body, { scsi2: 'local-zfs:4', digest: 'abc123' });
+  assert.deepEqual((await ok('PUT', '/disks/scsi1', { addGiB: 2 })).body, { disk: 'scsi1', size: '+2G' });
+  assert.deepEqual((await ok('DELETE', '/disks/scsi1')).body, { delete: 'scsi1', digest: 'abc123' });
+  assert.deepEqual((await ok('DELETE', '/disks/unused0')).body, { delete: 'unused0', digest: 'abc123' });
+  assert.deepEqual((await ok('PUT', '/cdrom', { volume: null })).body, { ide2: 'none,media=cdrom', digest: 'abc123' });
+
+  const before = writes(pve).length;
+  assert.match((await call(inst, 'DELETE', `${G}/disks/scsi0`, operator)).body, /boot_disk/);
+  assert.equal((await call(inst, 'DELETE', `${G}/disks/ide0`, operator)).statusCode, 404);
+  assert.equal((await call(inst, 'PUT', `${G}/disks/scsi1`, operator, { addGiB: -1 })).statusCode, 400);
+  assert.equal((await call(inst, 'DELETE', `${G}/net/net0`, viewer)).statusCode, 403);
+  assert.equal(writes(pve).length, before);
+});
+
+test('suppression : admin seul, invité arrêté, nom confirmé ; MCP refusé aux clés API', async () => {
+  const { admin, operator, mk, call, client } = await setup();
+  const world = { ...freshWorld(), configs: { 'qemu/100': { name: 'web' }, 'lxc/101': { hostname: 'dns' }, 'qemu/9000': { name: 'tpl', template: 1 } } };
+  const pve = await fakePve({ world });
+  const inst = await mk('pve', pve.port);
+  const del = (path, name, headers = admin) => call(inst, 'DELETE', `/nodes/pve1/${path}?confirmName=${name}`, headers);
+  assert.equal((await del('lxc/101', 'dns', operator)).statusCode, 403);
+  assert.match((await del('lxc/101', 'autre')).body, /name_mismatch/);
+  assert.match((await del('qemu/100', 'web')).body, /guest_running/);
+  assert.match((await del('qemu/9000', 'tpl')).body, /guest_is_template/);
+  assert.equal(writes(pve).length, 0);
+  assert.equal((await del('lxc/101', 'dns')).statusCode, 200);
+  assert.deepEqual([writes(pve)[0].method, writes(pve)[0].path, writes(pve)[0].query], ['DELETE', 'nodes/pve1/lxc/101', '?purge=1']);
+  await assert.rejects((await client()).callTool({ name: 'proxmox_ve_delete_guest', arguments: { instanceId: inst.id, node: 'pve1', type: 'lxc', vmid: 101, confirmName: 'dns' } }), /Outil inconnu/);
+  assert.equal(writes(pve).length, 1);
+});
+
+test('MCP : création, configuration et cartes réseau', async () => {
+  const { mk, client } = await setup();
+  const pve = await fakePve({ world: { ...freshWorld(), configs: { 'qemu/100': QEMU_CFG } } });
+  const inst = await mk('pve', pve.port);
+  const c = await client();
+  const run = async (name, args) => { const r = await c.callTool({ name: `proxmox_ve_${name}`, arguments: { instanceId: inst.id, node: 'pve1', ...args } }); assert.ok(!r.isError, r.content[0].text); return out(r); };
+  assert.equal((await run('get_create_options', {})).nextid, 105);
+  assert.equal((await run('create_vm', { name: 'ai', storage: 'local-zfs', diskGiB: 8, cores: 1, memory: 1024, bridge: 'vmbr0' })).vmid, 105);
+  assert.equal((await run('create_container', { hostname: 'ai-ct', ostemplate: 'local:vztmpl/debian-12.tar.zst', storage: 'local-zfs', diskGiB: 4, cores: 1, memory: 256, bridge: 'vmbr0', sshKeys: 'ssh-ed25519 AAAAC3Nz a@b' })).vmid, 105);
+  await run('update_guest_config', { type: 'qemu', vmid: 100, cores: 4 });
+  assert.deepEqual(writes(pve).at(-1).body, { cores: 4 });
+  await run('manage_network', { type: 'qemu', vmid: 100, action: 'update', key: 'net0', vlan: null });
+  assert.equal(writes(pve).at(-1).body.net0, 'virtio=AA:BB:CC:DD:EE:FF,bridge=vmbr0,queues=4');
+  await run('manage_disk', { type: 'qemu', vmid: 100, action: 'add', storage: 'local-zfs', sizeGiB: 2, bus: 'sata' });
+  assert.equal(writes(pve).at(-1).body.sata0, 'local-zfs:2');
 });
