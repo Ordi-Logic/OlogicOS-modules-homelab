@@ -110,7 +110,7 @@ const POLL_MS = 2000;
 const CLONE_TIMEOUT_MS = 30 * 60_000;
 const pause = (ms) => new Promise((r) => { setTimeout(r, ms).unref?.(); });
 
-async function waitTask(api, node, upid) {
+export async function waitTask(api, node, upid) {
   const url = `nodes/${enc(node)}/tasks/${enc(upid)}/status`;
   for (const end = Date.now() + CLONE_TIMEOUT_MS; Date.now() < end; await pause(POLL_MS)) {
     const s = await api.get(url);
