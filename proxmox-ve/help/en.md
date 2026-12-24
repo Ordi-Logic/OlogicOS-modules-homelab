@@ -22,6 +22,8 @@ The **Create or clone** button offers:
 - **Clone**: a machine or template, as a full or linked clone. For a VM with a cloud-init drive: user, password, SSH keys and IP address, applied when cloning ends. Restarting OlogicOS during the clone cancels that last step: redo it from the machine's drawer.
 
 ### Edit
+The drawer sections start collapsed: click a title to open it.
+
 A machine's drawer changes name, CPU, memory, automatic start, notes, and:
 - **Disks**: **Add disk**, **Grow** (shrinking is impossible), **Detach** (the volume is kept), then **Delete volume** to destroy it. The boot disk cannot be detached.
 - **Network cards**: add, edit (the MAC address is kept) or remove.

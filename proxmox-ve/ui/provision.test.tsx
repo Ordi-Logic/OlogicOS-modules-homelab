@@ -63,6 +63,9 @@ describe('Proxmox : création et matériel', () => {
     render(<GuestDrawer guest={guest} canAct onClose={() => undefined} onChanged={() => undefined} />);
     await waitFor(() => expect(screen.getByTestId('proxmox-disks').textContent).toContain('scsi0'));
     expect(screen.getByText(/Redémarrage nécessaire/)).toBeTruthy();
+    const sections = screen.getAllByRole('button').filter((b) => b.hasAttribute('aria-expanded'));
+    expect(sections.length).toBeGreaterThanOrEqual(5);
+    expect(sections.every((b) => b.getAttribute('aria-expanded') === 'false')).toBe(true);
     expect(within(screen.getByTestId('proxmox-disks')).queryByRole('button', { name: 'Détacher' })).toBeNull(); // disque de démarrage
     expect(screen.getByTestId('proxmox-nics').textContent).toContain('AA:BB');
     const del = screen.getByRole('button', { name: 'Supprimer la machine' }) as HTMLButtonElement;

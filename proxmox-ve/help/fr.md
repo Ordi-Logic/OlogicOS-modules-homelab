@@ -22,6 +22,8 @@ Le bouton **Créer ou cloner** propose :
 - **Cloner** : une machine ou un modèle, en clone complet ou lié. Pour une VM dotée d'un lecteur cloud-init : utilisateur, mot de passe, clés SSH et adresse IP, appliqués à la fin du clonage. Un redémarrage d'OlogicOS pendant le clonage annule cette dernière étape : refaites-la depuis la fiche de la machine.
 
 ### Modifier
+Les sections de la fiche sont repliées à l’ouverture : cliquez sur un titre pour l’ouvrir.
+
 La fiche d'une machine permet de changer nom, CPU, mémoire, démarrage automatique, notes, et :
 - **Disques** : **Ajouter un disque**, **Agrandir** (la réduction est impossible), **Détacher** (le volume est conservé), puis **Supprimer le volume** pour le détruire. Le disque de démarrage ne peut pas être détaché.
 - **Cartes réseau** : ajouter, modifier (l'adresse MAC est conservée) ou retirer.

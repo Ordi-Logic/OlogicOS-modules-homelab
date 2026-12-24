@@ -9,6 +9,9 @@ import HardwareSection from './HardwareSection';
 const ipOf = (v?: string | null) => /(?:^|,)ip=([^,]+)/.exec(v ?? '')?.[1] ?? '';
 const gwOf = (v?: string | null) => /(?:^|,)gw=([^,]+)/.exec(v ?? '')?.[1] ?? '';
 
+/** Sections à hauteur naturelle : seule la fiche défile (une seule barre de défilement). */
+const PANEL = 'shrink-0 [&>div]:overflow-visible';
+
 /** Panneau latéral : configuration, snapshots et sauvegarde d'une VM / d'un conteneur. */
 export default function GuestDrawer({ guest: g, canAct, onClose, onChanged }: { guest: GuestRow; canAct: boolean; onClose: () => void; onChanged: () => void }) {
   const { t, i18n } = useTranslation('mod:proxmox-ve');
@@ -80,7 +83,7 @@ export default function GuestDrawer({ guest: g, canAct, onClose, onChanged }: { 
   const field = (label: string, el: React.ReactNode) => <label className="flex flex-col gap-1 text-sm"><span className="hud-label">{label}</span>{el}</label>;
 
   return (
-    <aside role="complementary" aria-label={g.name} className="fixed inset-y-0 right-0 z-40 flex w-full max-w-lg flex-col gap-3 overflow-auto border-l border-hud-border bg-hud-surface-strong backdrop-blur-md p-4 shadow-hud-glow" data-testid="proxmox-drawer">
+    <aside role="complementary" aria-label={g.name} className="fixed inset-y-0 right-0 z-40 flex w-full max-w-lg flex-col gap-3 overflow-y-auto border-l border-hud-border bg-hud-surface-strong backdrop-blur-md p-4 shadow-hud-glow" data-testid="proxmox-drawer">
       <div className="flex items-center justify-between gap-2">
         <h3 className="truncate text-hud-primary">{g.name} <span className="text-sm text-hud-muted">#{g.vmid} · {g.node}</span></h3>
         <Button onClick={onClose}>{t('close')}</Button>
@@ -90,7 +93,7 @@ export default function GuestDrawer({ guest: g, canAct, onClose, onChanged }: { 
 
       {!!cfg?.pending.length && <p role="status" className="text-sm text-hud-warn">{t('drawer.pending', { keys: cfg.pending.join(', ') })}</p>}
 
-      <HudPanel title={t('drawer.config')}>
+      <HudPanel title={t('drawer.config')} collapsible defaultOpen={false} className={PANEL}>
         <form onSubmit={(e) => void save(e)} className="flex flex-col gap-2 p-3">
           <div className="grid grid-cols-2 gap-2">
             {field(t(g.type === 'lxc' ? 'create.hostname' : 'guest.name'), <input className={inputClass} maxLength={63} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} disabled={!canAct || !cfg} />)}
@@ -109,7 +112,7 @@ export default function GuestDrawer({ guest: g, canAct, onClose, onChanged }: { 
 
       {cfg && <HardwareSection instanceId={g.instanceId} node={g.node} type={g.type} url={url} cfg={cfg} canAct={canAct} onChanged={() => done('drawer.saved')} />}
 
-      {cfg?.cloudInit && <HudPanel title={t('create.cloudInit')}>
+      {cfg?.cloudInit && <HudPanel title={t('create.cloudInit')} collapsible defaultOpen={false} className={PANEL}>
         <form onSubmit={(e) => void saveCloudInit(e)} className="flex flex-col gap-2 p-3">
           <div className="grid grid-cols-2 gap-2">
             {field(t('create.ciuser'), <input className={inputClass} value={ci.ciuser} onChange={(e) => setCi({ ...ci, ciuser: e.target.value })} disabled={!canAct} />)}
@@ -122,7 +125,7 @@ export default function GuestDrawer({ guest: g, canAct, onClose, onChanged }: { 
         </form>
       </HudPanel>}
 
-      <HudPanel title={t('snapshot.title')}>
+      <HudPanel title={t('snapshot.title')} collapsible defaultOpen={false} className={PANEL}>
         <div className="flex flex-col gap-2 p-3">
           <ul className="text-sm" data-testid="proxmox-snapshots">
             {snaps.length === 0 && <li className="text-hud-muted">{t('none')}</li>}
@@ -141,7 +144,7 @@ export default function GuestDrawer({ guest: g, canAct, onClose, onChanged }: { 
         </div>
       </HudPanel>
 
-      <HudPanel title={t('backup.title')}>
+      <HudPanel title={t('backup.title')} collapsible defaultOpen={false} className={PANEL}>
         <div className="flex flex-wrap items-end gap-2 p-3">
           {field(t('backup.storage'), <select className={inputClass} value={bk.storage} onChange={(e) => setBk({ ...bk, storage: e.target.value })} disabled={!canAct}>{stores.length === 0 && <option value="">{t('backup.noStorage')}</option>}{stores.map((s) => <option key={s.storage}>{s.storage}</option>)}</select>)}
           {field(t('backup.mode'), <select className={inputClass} value={bk.mode} onChange={(e) => setBk({ ...bk, mode: e.target.value })} disabled={!canAct}>{['snapshot', 'suspend', 'stop'].map((m) => <option key={m} value={m}>{t(`backup.modes.${m}`)}</option>)}</select>)}
@@ -150,7 +153,7 @@ export default function GuestDrawer({ guest: g, canAct, onClose, onChanged }: { 
         </div>
       </HudPanel>
 
-      {isAdmin && <HudPanel title={t('delete.title')}>
+      {isAdmin && <HudPanel title={t('delete.title')} collapsible defaultOpen={false} className={PANEL}>
         <div className="flex flex-col gap-2 p-3">
           <p className="text-xs text-hud-muted">{g.status === 'stopped' ? t('delete.hint', { name: expectedName }) : t('delete.mustStop')}</p>
           <div className="flex flex-wrap items-end gap-2">
