@@ -172,6 +172,9 @@ test('deux sites sur le même port (FQDN différents) ; conflit signalé par un 
   assert.equal((await get(port, '/', { host: 'a.test' })).status, 200, "le site existant n'est pas perturbé");
 });
 
+/** Échecs d'authentification, minute précédente comprise : les statistiques sont comptées par minute, un test peut chevaucher deux fenêtres. */
+const authFails = (st) => [...st.stats.pending(), st.stats.current()].reduce((n, w) => n + w.authFail, 0);
+
 test('authentification : Basic (verrouillage), jeton, lien signé, IP, chemins publics', async () => {
   const { rt, instance, ctx } = await setup({ files: { ...SITE, 'public/open.txt': 'open' } });
   const st = await rt.apply(await instance({ authBasic: true, authToken: true, publicGlobs: 'public/**', ipDeny: '203.0.113.0/24' }));
@@ -204,7 +207,7 @@ test('authentification : Basic (verrouillage), jeton, lien signé, IP, chemins p
   await new Promise((r) => setTimeout(r, 50));
   const logs = JSON.stringify(ctx.db.forInstance('s1').collection('access') && (await rt.logs('s1', { limit: 500 })));
   assert.doesNotMatch(logs, /s3cret-pass|owsk_|Basic |Bearer /);
-  assert.ok(st.stats.current().authFail >= 7);
+  assert.ok(authFails(st) >= 7);
 });
 
 test('liste blanche / liste noire d\'IP et limitation de débit', async () => {
@@ -377,13 +380,13 @@ test('formulaire : redirection navigateur vs 401 API, connexion, session, décon
   assert.equal((await send(port, '/a.txt', { headers: { cookie: forged } })).status, 401);
   const out = await send(port, '/_ologicos/logout', { method: 'POST', body: '' });
   assert.match(out.headers['set-cookie'][0], /Max-Age=0/);
-  assert.ok(st.stats.current().authFail === undefined || st.stats.current().authFail === 0);
+  assert.equal(authFails(st), 0);
 });
 
 test('formulaire : mauvais mot de passe, verrouillage, CSRF, next hostile, compte supprimé', async () => {
   const { port, st, ctx, rt } = await formSite();
   const bad = await login(port, 'alice', 'mauvais'); assert.equal(bad.status, 401); assert.match(bad.body, /role="alert">[^<]+/);
-  assert.ok(st.stats.current().authFail >= 1);
+  assert.ok(authFails(st) >= 1);
   const noCsrf = await send(port, '/_ologicos/login', { method: 'POST', body: formBody({ username: 'alice', password: 's3cret-pass', csrf: 'x', next: '/' }) });
   assert.equal(noCsrf.status, 403); assert.equal(noCsrf.headers['set-cookie'], undefined);
   for (const evil of ['//evil.test/x', 'https://evil.test/', '/\\evil', '/_ologicos/login']) {
