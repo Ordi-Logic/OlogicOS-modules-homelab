@@ -22,7 +22,7 @@ Le bouton **Créer ou cloner** propose :
 - **Cloner** : une machine ou un modèle, en clone complet ou lié. Pour une VM dotée d'un lecteur cloud-init : utilisateur, mot de passe, clés SSH et adresse IP, appliqués à la fin du clonage. Un redémarrage d'OlogicOS pendant le clonage annule cette dernière étape : refaites-la depuis la fiche de la machine.
 
 ### Déployer une application dans un nouveau LXC
-Dans **Instances**, sur un module proposant **Déployer** (AdGuard, MySQL, PostgreSQL…), choisissez la cible **Proxmox — nouveau LXC**. OlogicOS crée un conteneur non privilégié (avec `nesting`), installe l'application (paquets de la distribution, sinon Docker dans le conteneur) et ajoute l'instance.
+Dans le **Catalogue d'applications**, déployez une application marquée **LXC (Proxmox)** (AdGuard, MySQL, PostgreSQL…) et choisissez la cible **Proxmox — nouveau LXC**. OlogicOS crée un conteneur non privilégié (avec `nesting`), installe l'application (paquets de la distribution, sinon Docker dans le conteneur) et ajoute l'instance si vous le demandez.
 
 À prévoir :
 - un modèle Debian ou Ubuntu téléchargé sur le nœud ;
