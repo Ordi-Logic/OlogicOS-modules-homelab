@@ -25,6 +25,9 @@ Endpoints déclarés sur une base (lister, lire, créer, modifier, supprimer), a
 ### Widget
 Requêtes par minute, erreurs et échéance du certificat.
 
+### Répartition de charge
+Un site répliqué sur plusieurs nœuds et exposé par Traefik est réparti automatiquement. Chaque nœud répond `204` sur `/.well-known/ologicos-health`, sans authentification, pour le contrôle de santé d'un répartiteur.
+
 ## Configuration
 | Section | Champs |
 | --- | --- |

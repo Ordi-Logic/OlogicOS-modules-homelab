@@ -368,7 +368,7 @@
         "fr": "Publie en HTTP/HTTPS les fichiers d'une source du gestionnaire de fichiers : FQDN, ports, certificats, authentification et statistiques.",
         "en": "Publishes the files of a file-manager source over HTTP/HTTPS: FQDN, ports, certificates, authentication and statistics."
       },
-      "version": "0.1.1",
+      "version": "0.2.0",
       "category": "server",
       "minCoreVersion": null,
       "singleton": false,

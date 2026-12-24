@@ -219,6 +219,16 @@ test('liste blanche / liste noire d\'IP et limitation de débit', async () => {
   assert.deepEqual(codes, [200, 200, 200, 429, 429]);
 });
 
+test('contrôle de santé : 204 malgré authentification, redirection HTTPS et liste d\'IP', async () => {
+  const { rt, instance } = await setup({ files: SITE });
+  const st = await rt.apply(await instance({ ipDeny: '127.0.0.1', authToken: 'jeton-de-test-123456', redirectHttps: true, rateLimitPerMin: 1 }));
+  for (const method of ['GET', 'HEAD', 'GET']) {
+    const r = await get(st.cfg.httpPort, '/.well-known/ologicos-health', { method });
+    assert.deepEqual([r.status, r.body], [204, '']);
+  }
+  assert.notEqual((await get(st.cfg.httpPort, '/a.txt')).status, 200);
+});
+
 test('source : seulement les sources publiables du nœud du site ; erreurs génériques', async () => {
   let t = await setup({ files: SITE, serveAccess: 'none' });
   let st = await t.rt.apply(await t.instance({}));
