@@ -37,6 +37,9 @@ function NicForm({ nic, type, bridges, disabled, onSubmit, onRemove }: { nic: Ni
 }
 
 /** Disques, cartes réseau et lecteur CD d'une VM / d'un conteneur. */
+/** Sections à hauteur naturelle : seule la fiche défile (une seule barre de défilement). */
+const PANEL = 'shrink-0 [&>div]:overflow-visible';
+
 export default function HardwareSection({ instanceId, node, type, url, cfg, canAct, onChanged }: Props) {
   const { t } = useTranslation('mod:proxmox-ve');
   const { options } = useCreateOptions(canAct ? instanceId : '', node);
@@ -63,7 +66,7 @@ export default function HardwareSection({ instanceId, node, type, url, cfg, canA
   return (
     <>
       {error && <p role="alert" className="text-sm text-hud-danger">{t('actionError', { code: errText(t, error) })}</p>}
-      <HudPanel title={t('hardware.disks')}>
+      <HudPanel title={t('hardware.disks')} collapsible defaultOpen={false} className={PANEL}>
         <div className="flex flex-col gap-2 p-3 text-sm" data-testid="proxmox-disks">
           {cfg.disks.map((d) => (
             <div key={d.key} className="flex flex-wrap items-center justify-between gap-2 border-t border-hud-border/50 pt-2 first:border-0 first:pt-0">
@@ -96,7 +99,7 @@ export default function HardwareSection({ instanceId, node, type, url, cfg, canA
         </div>
       </HudPanel>
 
-      <HudPanel title={t('hardware.network')}>
+      <HudPanel title={t('hardware.network')} collapsible defaultOpen={false} className={PANEL}>
         <div className="flex flex-col gap-2 p-3" data-testid="proxmox-nics">
           {cfg.nics.map((n) => <NicForm key={n.key} nic={n} type={type} bridges={options?.bridges ?? []} disabled={disabled}
             onSubmit={(body) => void apply(() => put(`${url}/net/${n.key}`, body))} onRemove={() => setConfirm({ kind: 'nic', key: n.key })} />)}
