@@ -91,7 +91,7 @@
       },
       "version": "1.0.1",
       "category": "media",
-      "minCoreVersion": null,
+      "minCoreVersion": "0.28.0",
       "singleton": false,
       "interactions": [
         {
@@ -116,7 +116,7 @@
       },
       "version": "1.0.1",
       "category": "tools",
-      "minCoreVersion": null,
+      "minCoreVersion": "0.28.0",
       "singleton": true,
       "interactions": [],
       "dependencies": [
@@ -398,7 +398,7 @@
       },
       "version": "1.0.1",
       "category": "operations",
-      "minCoreVersion": null,
+      "minCoreVersion": "0.28.0",
       "singleton": false,
       "interactions": [
         {
