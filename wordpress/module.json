@@ -309,5 +309,55 @@
         ]
       }
     ]
+  },
+  "deploy": {
+    "compose": {
+      "yaml": "services:\n  wordpress:\n    image: wordpress:7.2-php8.5-apache\n    restart: unless-stopped\n    environment:\n      WORDPRESS_DB_HOST: database\n      WORDPRESS_DB_USER: wordpress\n      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}\n      WORDPRESS_DB_NAME: wordpress\n    ports:\n      - \"${PORT}:80\"\n    volumes:\n      - site:/var/www/html\n    depends_on:\n      - database\n  database:\n    image: mariadb:11.8\n    restart: unless-stopped\n    environment:\n      MARIADB_DATABASE: wordpress\n      MARIADB_USER: wordpress\n      MARIADB_PASSWORD: ${DB_PASSWORD}\n      MARIADB_RANDOM_ROOT_PASSWORD: \"1\"\n    volumes:\n      - database:/var/lib/mysql\nvolumes:\n  site:\n  database:\n",
+      "env": {
+        "PORT": "{{param.port}}",
+        "DB_PASSWORD": "{{secret.dbPassword}}"
+      },
+      "ready": {
+        "type": "tcp",
+        "portKey": "port",
+        "timeoutSec": 300
+      }
+    },
+    "params": [
+      {
+        "key": "port",
+        "type": "number",
+        "label": {
+          "fr": "Port web",
+          "en": "Web port"
+        },
+        "default": 8080,
+        "min": 1,
+        "max": 65535
+      }
+    ],
+    "generated": [
+      {
+        "key": "dbPassword",
+        "kind": "password",
+        "length": 32
+      }
+    ],
+    "lxc": {
+      "cores": 2,
+      "memoryMiB": 2048,
+      "diskGiB": 16
+    },
+    "instanceMap": {
+      "instanceName": "{{name}}",
+      "baseUrl": "http://{{host}}:{{param.port}}",
+      "username": "admin"
+    },
+    "username": "wordpress",
+    "draft": true,
+    "manual": {
+      "fr": "Ouvrez WordPress sans attendre et terminez l'assistant d'installation. Créez ensuite un mot de passe d'application (Comptes → Profil) et reportez-le, avec votre identifiant, dans l'instance avant de l'activer.",
+      "en": "Open WordPress right away and complete the setup wizard. Then create an application password (Users → Profile) and enter it, with your username, in the instance before enabling it."
+    }
   }
 }

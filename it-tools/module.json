@@ -41,5 +41,41 @@
         "steps": ["Call `it_tools_dns_lookup` with the name and the record type the user asks about (A by default; PTR for an IP address).", "Report the records as returned; distinguish a name that does not exist (nxdomain) from a name without records of that type (nodata)."]
       }
     ]
+  },
+  "deploy": {
+    "docker": {
+      "image": "corentinth/it-tools",
+      "tag": "2024.10.22-7ca5933",
+      "ports": [
+        {
+          "container": 80,
+          "key": "port"
+        }
+      ],
+      "ready": {
+        "type": "tcp",
+        "portKey": "port",
+        "timeoutSec": 60
+      }
+    },
+    "params": [
+      {
+        "key": "port",
+        "type": "number",
+        "label": {
+          "fr": "Port web",
+          "en": "Web port"
+        },
+        "default": 8082,
+        "min": 1,
+        "max": 65535
+      }
+    ],
+    "lxc": {
+      "cores": 1,
+      "memoryMiB": 512,
+      "diskGiB": 8
+    },
+    "url": "http://{{host}}:{{param.port}}"
   }
 }

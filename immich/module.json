@@ -710,5 +710,54 @@
         ]
       }
     ]
+  },
+  "deploy": {
+    "compose": {
+      "yaml": "services:\n  immich-server:\n    image: ghcr.io/immich-app/immich-server:v4\n    restart: unless-stopped\n    environment:\n      DB_HOSTNAME: database\n      DB_USERNAME: postgres\n      DB_DATABASE_NAME: immich\n      DB_PASSWORD: ${DB_PASSWORD}\n      REDIS_HOSTNAME: redis\n      IMMICH_MACHINE_LEARNING_URL: http://immich-machine-learning:3003\n    ports:\n      - \"${PORT}:2283\"\n    volumes:\n      - upload:/data\n    depends_on:\n      - redis\n      - database\n  immich-machine-learning:\n    image: ghcr.io/immich-app/immich-machine-learning:v4\n    restart: unless-stopped\n    volumes:\n      - model-cache:/cache\n  redis:\n    image: valkey/valkey:9\n    restart: unless-stopped\n  database:\n    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0\n    restart: unless-stopped\n    environment:\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n      POSTGRES_USER: postgres\n      POSTGRES_DB: immich\n      POSTGRES_INITDB_ARGS: --data-checksums\n    volumes:\n      - database:/var/lib/postgresql/data\nvolumes:\n  upload:\n  model-cache:\n  database:\n",
+      "env": {
+        "PORT": "{{param.port}}",
+        "DB_PASSWORD": "{{secret.dbPassword}}"
+      },
+      "ready": {
+        "type": "tcp",
+        "portKey": "port",
+        "timeoutSec": 600
+      }
+    },
+    "params": [
+      {
+        "key": "port",
+        "type": "number",
+        "label": {
+          "fr": "Port web",
+          "en": "Web port"
+        },
+        "default": 2283,
+        "min": 1,
+        "max": 65535
+      }
+    ],
+    "generated": [
+      {
+        "key": "dbPassword",
+        "kind": "password",
+        "length": 32
+      }
+    ],
+    "lxc": {
+      "cores": 4,
+      "memoryMiB": 8192,
+      "diskGiB": 64
+    },
+    "instanceMap": {
+      "instanceName": "{{name}}",
+      "baseUrl": "http://{{host}}:{{param.port}}"
+    },
+    "username": "postgres",
+    "draft": true,
+    "manual": {
+      "fr": "Ouvrez Immich, créez le compte administrateur, puis une clé d'API (Paramètres du compte → Clés d'API). Collez-la dans l'instance et activez-la.",
+      "en": "Open Immich, create the administrator account, then an API key (Account settings → API keys). Paste it into the instance and enable it."
+    }
   }
 }
