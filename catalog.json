@@ -199,7 +199,7 @@
         "fr": "Supervision et configuration de pare-feux OPNsense via l'API REST",
         "en": "Monitoring and configuration of OPNsense firewalls through the REST API"
       },
-      "version": "1.1.2",
+      "version": "1.1.3",
       "category": "network",
       "minCoreVersion": null,
       "singleton": false,
