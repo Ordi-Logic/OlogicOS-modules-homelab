@@ -24,7 +24,7 @@ export default function Workspace() {
     if (!ask) return;
     setBusy(true); setFailure(null);
     try {
-      if (ask.kind === 'start') await apiFetch(`${B}/runs`, { method: 'POST', body: JSON.stringify({ targetId: ask.id, scope, reboot }) });
+      if (ask.kind === 'start') await apiFetch(`${B}/runs`, { method: 'POST', json: { targetId: ask.id, scope, reboot } });
       else if (ask.kind === 'rollback') await apiFetch(`${B}/runs/${ask.id}/rollback`, { method: 'POST' });
       else if (ask.kind === 'snapshot') await apiFetch(`${B}/runs/${ask.id}/snapshot`, { method: 'DELETE' });
       else await apiFetch(`${B}/targets/${ask.id}`, { method: 'DELETE' });

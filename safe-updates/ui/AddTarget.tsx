@@ -34,7 +34,7 @@ export default function AddTarget({ onDone }: { onDone: () => void }) {
     if (!selected) return;
     setBusy(true); setError(null);
     try {
-      await apiFetch(`${B}/targets`, { method: 'POST', body: JSON.stringify({ proxmoxInstanceId: cluster, linuxInstanceId: host, node: selected.node, type: selected.type, vmid: selected.vmid, confirmMismatch }) });
+      await apiFetch(`${B}/targets`, { method: 'POST', json: { proxmoxInstanceId: cluster, linuxInstanceId: host, node: selected.node, type: selected.type, vmid: selected.vmid, confirmMismatch } });
       onDone();
     } catch (e) {
       if (e instanceof ApiError && e.message === 'NAME_MISMATCH') setMismatch(e.body.details as { guest: string | null; host: string | null });
