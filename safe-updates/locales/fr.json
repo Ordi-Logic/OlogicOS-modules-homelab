@@ -98,7 +98,11 @@
     "TASK_FAILED": "La tâche Proxmox a échoué (le stockage permet-il les instantanés ?).",
     "TASK_UNKNOWN": "Proxmox n'a pas retourné de tâche.",
     "TIMEOUT": "Délai dépassé.",
-    "NO_ROLLBACK": "Retour arrière impossible pour cette mise à jour."
+    "NO_ROLLBACK": "Retour arrière impossible pour cette mise à jour.",
+    "CONNECT": "Connexion impossible à l'équipement.",
+    "AUTH": "Authentification refusée par l'équipement.",
+    "FORBIDDEN": "Droits insuffisants sur l'équipement.",
+    "UNAVAILABLE": "Équipement momentanément indisponible."
   },
   "events": {
     "run-succeeded": "Mise à jour encadrée réussie",

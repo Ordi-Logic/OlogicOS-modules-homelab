@@ -26,7 +26,10 @@ export const getClusterSummary = (_args, ctx) => guard(async () => ({ instanceId
 export const listGuests = (args, ctx) => guard(async () => {
   const s = await fresh(ctx, args.fresh === true);
   // Une collecte en échec garde l'ancien relevé : `fresh` ne doit pas le rendre comme actuel.
-  if (args.fresh === true && stateOf(ctx.instance.id).failures > 0) throw Object.assign(new Error('unavailable'), { code: 'UNAVAILABLE' });
+  if (args.fresh === true && stateOf(ctx.instance.id).failures > 0) {
+    // La cause réelle (TIMEOUT, AUTH, TLS…) : un code, jamais un message brut.
+    throw Object.assign(new Error('unavailable'), { code: stateOf(ctx.instance.id).snapshot?.error ?? 'UNAVAILABLE' });
+  }
   const limit = Math.min(Number(args.limit) || 100, 500);
   const guests = (s?.guests ?? []).filter((g) => !g.template && (!args.status || g.status === args.status) && (!args.node || g.node === args.node));
   return {

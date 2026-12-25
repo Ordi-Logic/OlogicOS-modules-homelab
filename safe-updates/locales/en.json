@@ -98,7 +98,11 @@
     "TASK_FAILED": "The Proxmox task failed (does the storage support snapshots?).",
     "TASK_UNKNOWN": "Proxmox returned no task.",
     "TIMEOUT": "Timed out.",
-    "NO_ROLLBACK": "Rollback is not available for this run."
+    "NO_ROLLBACK": "Rollback is not available for this run.",
+    "CONNECT": "Cannot connect to the device.",
+    "AUTH": "The device rejected the credentials.",
+    "FORBIDDEN": "Insufficient permissions on the device.",
+    "UNAVAILABLE": "Device temporarily unavailable."
   },
   "events": {
     "run-succeeded": "Safe update succeeded",

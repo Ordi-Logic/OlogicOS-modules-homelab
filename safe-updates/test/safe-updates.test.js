@@ -56,7 +56,7 @@ function setup(over = {}) {
   };
   const runner = createRunner(ctx, { now: () => clock, sleep: async (ms) => { clock += ms || 1; } });
   const names = () => calls.map((c) => c.name);
-  return { runner, calls, names, events, cols, world };
+  return { runner, calls, names, events, cols, world, answers };
 }
 
 async function prepared(over) {
@@ -174,4 +174,17 @@ test('noms différents : confirmation exigée', async () => {
   const input = { proxmoxInstanceId: 'px', linuxInstanceId: 'lx', node: 'pve1', type: 'qemu', vmid: 101 };
   await assert.rejects(s.runner.createTarget(PRINCIPAL, input), { code: 'NAME_MISMATCH' });
   assert.ok(await s.runner.createTarget(PRINCIPAL, { ...input, confirmMismatch: true }));
+});
+
+test('lecture Proxmox : une panne passagère est réessayée, pas une erreur d’authentification', async () => {
+  const s = await prepared();
+  const list = () => s.calls.filter((c) => c.name === 'proxmox_ve_list_guests').length;
+  const original = s.answers.proxmox_ve_list_guests;
+  let left = 2;
+  s.answers.proxmox_ve_list_guests = (...a) => (left-- > 0 ? fail('TIMEOUT') : original(...a));
+  assert.equal((await s.run()).status, 'success');
+  s.answers.proxmox_ve_list_guests = () => fail('AUTH');
+  const before = list();
+  assert.equal((await s.run()).error, 'AUTH');
+  assert.equal(list() - before, 1);
 });

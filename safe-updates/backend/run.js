@@ -8,6 +8,9 @@ export const DEFAULTS = {
   pollMs: 5000, taskTimeoutMs: 15 * MIN, updateTimeoutMs: 35 * MIN, bootTimeoutMs: 10 * MIN, settleMs: 30_000, maintenanceMin: 120,
 };
 const ACTIVE = ['running', 'rolling_back'];
+/** Pannes passagères d'une lecture Proxmox (redémarrage d'OlogicOS, API chargée) : quelques essais avant d'abandonner. */
+const TRANSIENT = /^(TIMEOUT|CONNECT|UNAVAILABLE|http_5\d\d)$/;
+const READ_ATTEMPTS = 3;
 
 export class RunError extends Error {
   constructor(code, detail) { super(code); this.code = code; if (detail !== undefined) this.detail = detail; }
@@ -57,7 +60,13 @@ export function createRunner(ctx, options = {}) {
     }
   };
   async function findGuest(p, t) {
-    const r = await call(p, 'proxmox_ve_list_guests', { instanceId: t.proxmoxInstanceId, limit: 500, fresh: true });
+    let r;
+    for (let attempt = 1; !r; attempt += 1) {
+      try { r = await call(p, 'proxmox_ve_list_guests', { instanceId: t.proxmoxInstanceId, limit: 500, fresh: true }); } catch (e) {
+        if (attempt >= READ_ATTEMPTS || !TRANSIENT.test(e.code)) throw e;
+        await cfg.sleep(cfg.pollMs);
+      }
+    }
     const g = (r.guests ?? []).find((x) => Number(x.vmid) === t.vmid && x.type === t.type);
     if (!g) throw new RunError('GUEST_NOT_FOUND');
     // Un vmid libéré puis réutilisé désignerait une autre machine.
