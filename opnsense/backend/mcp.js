@@ -54,10 +54,19 @@ export const checkForUpdates = (_args, ctx) => guard(async () => {
   return { instanceId: ctx.instance.id, ...r };
 });
 
+// Test à blanc avant approbation : dernier firmware collecté, sans interroger le pare-feu. `slow` est nul dès qu'une vérification
+// ou une lecture plus récente contredit le snapshot.
+export const installUpdatesPrecheck = (_args, ctx) => {
+  const { snapshot, slow } = stateOf(ctx.instance.id);
+  return slow && Date.now() - slow.at < 15 * 60_000 && !snapshot?.error && snapshot?.system?.firmware?.state === 'up_to_date'
+    ? { nothingToDo: true, message: 'The firewall was up to date at the last collection.' } : null;
+};
+
 export const installUpdates = (_args, ctx) => guard(async () => {
   let res; let error;
   try { res = await F.startUpdate(api(ctx)); } catch (e) { error = e.code ?? 'error'; }
   await audit(ctx, ctx.instance, 'mcp.firmware.update', '', error ?? 'started');
+  if (error === 'NO_UPDATES') return { instanceId: ctx.instance.id, status: 'nothing_to_do', message: 'The firewall has no update to install.' };
   if (error) throw new Error(error);
   stateOf(ctx.instance.id).slow = null;
   return { instanceId: ctx.instance.id, ...res };
