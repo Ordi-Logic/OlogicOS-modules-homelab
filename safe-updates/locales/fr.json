@@ -1,0 +1,114 @@
+{
+  "module": {
+    "name": "Mises à jour encadrées",
+    "description": "Mises à jour Linux avec instantané Proxmox, vérification de santé et retour arrière"
+  },
+  "loadError": "Chargement impossible.",
+  "cancel": "Annuler",
+  "reboot": "Redémarrer si nécessaire",
+  "snapshot": "Instantané conservé : {{name}}",
+  "widget": {
+    "targets_one": "{{count}} machine préparée",
+    "targets_other": "{{count}} machines préparées",
+    "none": "Aucune mise à jour lancée"
+  },
+  "targets": {
+    "title": "Machines",
+    "add": "Ajouter une machine",
+    "empty": "Aucune machine préparée."
+  },
+  "runs": {
+    "title": "Historique",
+    "empty": "Aucune mise à jour lancée."
+  },
+  "add": {
+    "cluster": "Instance Proxmox",
+    "guest": "VM ou conteneur",
+    "host": "Hôte Linux",
+    "choose": "Choisir…",
+    "submit": "Associer",
+    "selfWarning": "N'utilisez pas la machine qui héberge OlogicOS : la mise à jour ou le retour arrière l'interromprait.",
+    "mismatch": "Le nom de l'invité ({{guest}}) diffère du nom d'hôte ({{host}}). Une mauvaise association rendrait le retour arrière inutile.",
+    "confirm": "C'est la même machine"
+  },
+  "ask": {
+    "start": {
+      "title": "Mettre à jour",
+      "text": "Un instantané de {{name}} sera pris, puis les paquets seront installés."
+    },
+    "rollback": {
+      "title": "Revenir à l'instantané",
+      "text": "Tout ce qui a été écrit sur {{name}} depuis l'instantané sera PERDU."
+    },
+    "snapshot": {
+      "title": "Supprimer l'instantané",
+      "text": "L'instantané {{name}} sera supprimé : plus de retour arrière possible."
+    },
+    "target": {
+      "title": "Retirer",
+      "text": "Retirer {{name}} de la liste. La machine et ses instantanés ne sont pas touchés."
+    }
+  },
+  "scope": {
+    "security": "Sécurité seulement",
+    "all": "Tous les paquets"
+  },
+  "status": {
+    "running": "En cours",
+    "success": "Réussie",
+    "nothing": "Rien à installer",
+    "aborted": "Abandonnée, rien n'a changé",
+    "failed": "En échec",
+    "interrupted": "Interrompue",
+    "rolling_back": "Retour arrière en cours",
+    "rolled_back": "Revenue à l'instantané"
+  },
+  "steps": {
+    "baseline": "État initial",
+    "snapshot": "Instantané",
+    "maintenance": "Maintenance",
+    "update": "Mise à jour",
+    "reboot": "Redémarrage",
+    "health": "Santé",
+    "rollback": "Retour arrière",
+    "restart": "Démarrage"
+  },
+  "stepState": {
+    "running": "en cours",
+    "ok": "réussi",
+    "skipped": "ignoré",
+    "error": "échec",
+    "rebootPending": "redémarrage à faire"
+  },
+  "errors": {
+    "error": "Erreur inattendue.",
+    "BUSY": "Un traitement est déjà en cours sur cette machine.",
+    "TARGET_EXISTS": "Cet invité est déjà dans la liste.",
+    "TARGET_NOT_FOUND": "Machine introuvable ou inaccessible.",
+    "TOOL_UNAVAILABLE": "Un module requis est absent ou inaccessible.",
+    "GUEST_NOT_FOUND": "L'invité Proxmox est introuvable.",
+    "GUEST_CHANGED": "Le VMID désigne un autre invité qu'à l'association.",
+    "HOST_UNREACHABLE": "Hôte Linux injoignable.",
+    "HOST_NOT_BACK": "L'hôte n'est pas revenu après le redémarrage.",
+    "SERVICES_FAILED": "Des services sont tombés en échec après la mise à jour.",
+    "UPDATE_FAILED": "L'installation des paquets a échoué.",
+    "UPDATE_LOST": "Le suivi de l'installation a été perdu.",
+    "update_in_progress": "Une installation est déjà en cours sur l'hôte.",
+    "SECURITY_UNKNOWN": "Cet hôte ne distingue pas les mises à jour de sécurité : choisissez « Tous les paquets ».",
+    "TASK_FAILED": "La tâche Proxmox a échoué (le stockage permet-il les instantanés ?).",
+    "TASK_UNKNOWN": "Proxmox n'a pas retourné de tâche.",
+    "TIMEOUT": "Délai dépassé.",
+    "NO_ROLLBACK": "Retour arrière impossible pour cette mise à jour."
+  },
+  "events": {
+    "run-succeeded": "Mise à jour encadrée réussie",
+    "run-failed": "Mise à jour encadrée en échec",
+    "rolled-back": "Retour à l'instantané effectué"
+  },
+  "eventDetails": {
+    "run-succeeded": "{{name}}",
+    "run-failed": "{{name}} : {{code}}",
+    "rolled-back": "{{name}}"
+  },
+  "eventActions": {}
+}

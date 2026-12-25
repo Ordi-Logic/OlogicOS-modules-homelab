@@ -1,0 +1,114 @@
+{
+  "module": {
+    "name": "Safe updates",
+    "description": "Linux updates with a Proxmox snapshot, health check and rollback"
+  },
+  "loadError": "Unable to load.",
+  "cancel": "Cancel",
+  "reboot": "Reboot if required",
+  "snapshot": "Snapshot kept: {{name}}",
+  "widget": {
+    "targets_one": "{{count}} prepared machine",
+    "targets_other": "{{count}} prepared machines",
+    "none": "No update run yet"
+  },
+  "targets": {
+    "title": "Machines",
+    "add": "Add a machine",
+    "empty": "No prepared machine."
+  },
+  "runs": {
+    "title": "History",
+    "empty": "No update run yet."
+  },
+  "add": {
+    "cluster": "Proxmox instance",
+    "guest": "VM or container",
+    "host": "Linux host",
+    "choose": "Choose…",
+    "submit": "Link",
+    "selfWarning": "Do not use the machine that hosts OlogicOS: the update or rollback would interrupt it.",
+    "mismatch": "The guest name ({{guest}}) differs from the host name ({{host}}). A wrong link would make the rollback useless.",
+    "confirm": "It is the same machine"
+  },
+  "ask": {
+    "start": {
+      "title": "Update",
+      "text": "A snapshot of {{name}} will be taken, then packages will be installed."
+    },
+    "rollback": {
+      "title": "Roll back to snapshot",
+      "text": "Everything written on {{name}} since the snapshot will be LOST."
+    },
+    "snapshot": {
+      "title": "Delete snapshot",
+      "text": "Snapshot {{name}} will be deleted: no rollback afterwards."
+    },
+    "target": {
+      "title": "Remove",
+      "text": "Remove {{name}} from the list. The machine and its snapshots are left untouched."
+    }
+  },
+  "scope": {
+    "security": "Security only",
+    "all": "All packages"
+  },
+  "status": {
+    "running": "Running",
+    "success": "Succeeded",
+    "nothing": "Nothing to install",
+    "aborted": "Aborted, nothing changed",
+    "failed": "Failed",
+    "interrupted": "Interrupted",
+    "rolling_back": "Rolling back",
+    "rolled_back": "Rolled back"
+  },
+  "steps": {
+    "baseline": "Baseline",
+    "snapshot": "Snapshot",
+    "maintenance": "Maintenance",
+    "update": "Update",
+    "reboot": "Reboot",
+    "health": "Health",
+    "rollback": "Rollback",
+    "restart": "Start"
+  },
+  "stepState": {
+    "running": "running",
+    "ok": "done",
+    "skipped": "skipped",
+    "error": "failed",
+    "rebootPending": "reboot pending"
+  },
+  "errors": {
+    "error": "Unexpected error.",
+    "BUSY": "An operation is already running on this machine.",
+    "TARGET_EXISTS": "This guest is already listed.",
+    "TARGET_NOT_FOUND": "Machine not found or not accessible.",
+    "TOOL_UNAVAILABLE": "A required module is missing or not accessible.",
+    "GUEST_NOT_FOUND": "The Proxmox guest was not found.",
+    "GUEST_CHANGED": "The VMID now points to a different guest.",
+    "HOST_UNREACHABLE": "Linux host unreachable.",
+    "HOST_NOT_BACK": "The host did not come back after the reboot.",
+    "SERVICES_FAILED": "Services failed after the update.",
+    "UPDATE_FAILED": "Package installation failed.",
+    "UPDATE_LOST": "Track of the installation was lost.",
+    "update_in_progress": "An installation is already running on the host.",
+    "SECURITY_UNKNOWN": "This host cannot tell security updates apart: choose “All packages”.",
+    "TASK_FAILED": "The Proxmox task failed (does the storage support snapshots?).",
+    "TASK_UNKNOWN": "Proxmox returned no task.",
+    "TIMEOUT": "Timed out.",
+    "NO_ROLLBACK": "Rollback is not available for this run."
+  },
+  "events": {
+    "run-succeeded": "Safe update succeeded",
+    "run-failed": "Safe update failed",
+    "rolled-back": "Rolled back to snapshot"
+  },
+  "eventDetails": {
+    "run-succeeded": "{{name}}",
+    "run-failed": "{{name}} : {{code}}",
+    "rolled-back": "{{name}}"
+  },
+  "eventActions": {}
+}
