@@ -142,7 +142,7 @@ export function createRunner(ctx, options = {}) {
       await save(run, { node: guest.node, wasRunning: guest.status === 'running' });
       const host = await hostStatus(p, t);
       if (host.status === 'down' || host.error) throw new RunError('HOST_UNREACHABLE');
-      const u = await call(p, 'linux_host_monitor_check_available_updates', { instanceId, limit: 1 });
+      const u = await call(p, 'linux_host_monitor_check_available_updates', { instanceId, limit: 1, fresh: true });
       if (u.status === 'running') throw new RunError('update_in_progress');
       if (scope === 'security' && u.securityKnown === false) throw new RunError('SECURITY_UNKNOWN');
       return { pending: (scope === 'security' ? u.security : u.total) ?? 0, uptimeSec: host.uptimeSec ?? null, failed: host.failedServices ?? [] };
