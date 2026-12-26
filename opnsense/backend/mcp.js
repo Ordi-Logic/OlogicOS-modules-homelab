@@ -163,3 +163,29 @@ export const nginxUpsertServer = (args, ctx) => guard(async () => {
   if (error) throw new Error(error);
   return { instanceId: ctx.instance.id, ...res };
 });
+
+/** Faits de sécurité (securityFacts v1) lus par le module Bouclier. Lecture seule. Une section illisible fait échouer la source : un pare-feu non lu n'est pas un pare-feu sain. */
+export const getSecurityFacts = (_a, ctx) => guard(async () => {
+  const c = api(ctx); const st = stateOf(ctx.instance.id);
+  await refreshCapabilities(c, st);
+  const [rules, firmware, certs] = await Promise.all([
+    A.listRules(c, { limit: 500 }), F.getStatus(c), capsOf(st).acme ? Acme.listCertificates(c) : [],
+  ]);
+  const snap = (await loadLatest(ctx, ctx.instance.id)) ?? {};
+  const ips = (snap.interfaces ?? []).flatMap((i) => i.ipv4 ?? []).map((x) => String(x).split('/')[0]);
+  const weaknesses = []; const entries = [];
+  if (firmware.updates > 0) weaknesses.push({ kind: 'updates.pending', host: 'self', data: { count: firmware.updates } });
+  for (const cert of certs) {
+    if (cert.enabled && cert.daysLeft !== null && cert.daysLeft <= 30) weaknesses.push({ kind: 'cert.expiring', host: 'self', data: { daysLeft: cert.daysLeft, name: cert.commonName }, ref: { uuid: cert.uuid } });
+  }
+  // Règles « laisser passer depuis n'importe où » sur le WAN. Les redirections NAT ne sont pas lues par cette API.
+  for (const r of rules.rows) {
+    const onWan = String(r.interface ?? '').toLowerCase().split(',').includes('wan');
+    if (!r.enabled || r.action !== 'pass' || r.direction === 'out' || r.sourceNet !== 'any' || !onWan) continue;
+    const raw = String(r.destinationPort ?? '');
+    const port = raw === '' ? 0 : /^\d{1,5}$/.test(raw) ? Number(raw) : -1; // 0 = tous les ports, -1 = alias ou plage
+    weaknesses.push({ kind: 'firewall.open-inbound', host: 'self', data: { port, ports: raw, destination: r.destinationNet, description: r.description }, ref: { uuid: r.uuid } });
+    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(r.destinationNet)) entries.push({ type: 'wan-rule', ip: r.destinationNet, port: port > 0 ? port : null });
+  }
+  return { factsVersion: 1, ts: Date.now(), hosts: [{ key: 'self', name: ctx.instance.name, ips }], entries, weaknesses };
+});

@@ -1,6 +1,6 @@
 {
   "id": "cloudflare",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "apiVersion": 1,
   "collections": [
     {
@@ -182,6 +182,7 @@
   ],
   "mcp": {
     "tools": [
+      { "name": "cloudflare_get_security_facts", "description": "Faits de sécurité (contrat factsVersion 1) pour le module Bouclier. Lecture seule.", "handler": "getSecurityFacts", "internal": true, "readOnly": true, "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false } },
       {
         "name": "cloudflare_get_status",
         "description": "État d'un compte Cloudflare : validité du jeton, zones, nombre d'enregistrements, tunnels, DDNS (IP publique et enregistrements suivis).",
