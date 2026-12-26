@@ -1,6 +1,6 @@
 {
   "id": "safe-updates",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "minCoreVersion": "0.33.0",
   "apiVersion": 1,
   "name": "module.name",

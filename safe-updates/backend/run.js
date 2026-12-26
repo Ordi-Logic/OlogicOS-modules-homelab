@@ -142,10 +142,11 @@ export function createRunner(ctx, options = {}) {
       await save(run, { node: guest.node, wasRunning: guest.status === 'running' });
       const host = await hostStatus(p, t);
       if (host.status === 'down' || host.error) throw new RunError('HOST_UNREACHABLE');
-      const u = await call(p, 'linux_host_monitor_check_available_updates', { instanceId, limit: 1, fresh: true });
+      const u = await call(p, 'linux_host_monitor_check_available_updates', { instanceId, limit: 500, fresh: true });
       if (u.status === 'running') throw new RunError('update_in_progress');
       if (scope === 'security' && u.securityKnown === false) throw new RunError('SECURITY_UNKNOWN');
-      return { pending: (scope === 'security' ? u.security : u.total) ?? 0, uptimeSec: host.uptimeSec ?? null, failed: host.failedServices ?? [] };
+      // `security` est la liste des paquets concernés (bornée par `limit`), `total` un nombre.
+      return { pending: (scope === 'security' ? u.security?.length : u.total) ?? 0, uptimeSec: host.uptimeSec ?? null, failed: host.failedServices ?? [] };
     });
     if (!baseline.pending) return 'nothing';
 
@@ -175,7 +176,7 @@ export function createRunner(ctx, options = {}) {
         // Passé ce point, l'hôte peut avoir changé : un échec propose le retour arrière.
         await save(run, { changed: true });
         let r = await call(p, `linux_host_monitor_apply_${scope === 'security' ? 'security' : 'all'}_updates`, { instanceId, confirm: true });
-        if (r.nothingToDo) return { skipped: true };
+        if (r.status === 'nothing_to_do') return { skipped: true };
         const end = cfg.now() + cfg.updateTimeoutMs;
         const { runId } = r;
         while (r.status === 'running') {

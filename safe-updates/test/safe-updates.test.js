@@ -28,7 +28,7 @@ function setup(over = {}) {
   const answers = {
     proxmox_ve_list_guests: () => ({ guests: [{ vmid: 101, type: 'qemu', node: 'pve1', name: 'web01', status: world.guest }] }),
     linux_host_monitor_get_host_status: () => ({ status: 'ok', hostname: 'web01.lan', uptimeSec: world.uptime, failedServices: world.failed, rebootRequired: world.rebootRequired }),
-    linux_host_monitor_check_available_updates: () => ({ total: 3, security: 1, securityKnown: true }),
+    linux_host_monitor_check_available_updates: () => ({ total: 3, security: [{ name: 'openssl' }], securityKnown: true }),
     proxmox_ve_create_snapshot: () => ({ upid: 'UPID:snap' }),
     proxmox_ve_get_task: () => ({ status: 'stopped', exitstatus: 'OK' }),
     incident_center_create_maintenance: () => ({ maintenanceId: 'm1' }),
@@ -91,9 +91,16 @@ test('instantané en échec : aucune mise à jour', async () => {
 });
 
 test('rien à installer : pas d’instantané', async () => {
-  const s = await prepared({ linux_host_monitor_check_available_updates: () => ({ total: 2, security: 0, securityKnown: true }) });
+  const s = await prepared({ linux_host_monitor_check_available_updates: () => ({ total: 2, security: [], securityKnown: true }) });
   assert.equal((await s.run()).status, 'nothing');
   assert.ok(!s.names().includes('proxmox_ve_create_snapshot'));
+});
+
+test('rien à faire au moment d’installer : étape ignorée, pas d’échec', async () => {
+  const s = await prepared({ linux_host_monitor_apply_security_updates: () => ({ status: 'nothing_to_do' }) });
+  const run = await s.run();
+  assert.equal(run.status, 'success');
+  assert.equal(run.steps.find((x) => x.id === 'update').state, 'skipped');
 });
 
 test('installation longue puis en échec : suivi, fenêtre close, retour arrière et redémarrage de l’invité', async () => {
