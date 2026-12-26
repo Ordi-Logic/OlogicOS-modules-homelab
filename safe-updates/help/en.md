@@ -15,6 +15,12 @@ Choose **Security only** or **All packages**. **Reboot if required** is off by d
 4. Installation, then reboot if requested.
 5. Health: host reachable and no new failed service.
 
+### Copilot follow-up
+When started from the Copilot, the update runs in the background. The Copilot is woken up when it ends and reports the result in the conversation.
+
+### Protection of added machines
+The Copilot, MCP clients and other modules cannot run a direct update on a machine added here: they are sent to the safe update instead. The buttons of the Linux module still work for a person, without a snapshot. Remove the machine to lift the protection.
+
 ### On failure
 **Roll back to snapshot** (administrators) erases everything written since the snapshot, then starts the guest again if it was running. Nothing is undone automatically.
 

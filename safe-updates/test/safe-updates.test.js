@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRunner } from '../backend/run.js';
+import { GUARDED, protectTargets } from '../backend/guard.js';
 
 // Collection minimale en mémoire : égalité et `$in`.
 function collection() {
@@ -194,4 +195,15 @@ test('lecture Proxmox : une panne passagère est réessayée, pas une erreur d�
   const before = list();
   assert.equal((await s.run()).error, 'AUTH');
   assert.equal(list() - before, 1);
+});
+
+test('protection : une machine préparée est refusée, sauf si son cluster a disparu', async () => {
+  const s = await prepared();
+  let spec; let clusters = [{ instanceId: 'px' }];
+  protectTargets({ mcp: { guard: (g) => { spec = g; } }, db: { collection: (n) => s.cols[n] }, instancesIndex: { list: async () => clusters } });
+  assert.deepEqual(spec.tools, GUARDED);
+  assert.match((await spec.check({ instanceId: 'lx' })).message, new RegExp(s.target._id));
+  assert.equal(await spec.check({ instanceId: 'autre' }), null);
+  clusters = [];
+  assert.equal(await spec.check({ instanceId: 'lx' }), null);
 });
