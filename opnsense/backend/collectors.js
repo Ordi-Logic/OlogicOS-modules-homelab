@@ -107,6 +107,17 @@ export function normRule(r) {
 }
 export const normRules = (res) => ({ total: num(res?.total) ?? arr(res?.rows).length, rows: arr(res?.rows).filter((r) => r.uuid).map(normRule) });
 
+/** Redirection de port (Destination NAT). `disabled` est l'inverse du `enabled` du filtrage ; les lignes automatiques (anti-lockout) sont écartées. */
+export function normPortForward(r) {
+  return {
+    uuid: r.uuid, enabled: String(r.disabled ?? '0') !== '1', noRdr: String(r.nordr ?? '0') === '1', interface: r.interface ?? '', protocol: r.protocol || 'any',
+    sourceNet: r['source.network'] || 'any', sourceNot: String(r['source.not'] ?? '0') === '1',
+    destinationNet: r['destination.network'] || 'any', destinationPort: r['destination.port'] ?? '',
+    target: r.target ?? '', localPort: r['local-port'] ?? '', pass: r.pass ?? '', description: r.descr ?? '',
+  };
+}
+export const normPortForwards = (res) => ({ rows: arr(res?.rows).filter((r) => r.uuid && !r.is_automatic && !String(r.uuid).startsWith('lockout_')).map(normPortForward) });
+
 export function normAliases(res) {
   return arr(res?.rows).map((a) => ({ uuid: a.uuid, enabled: String(a.enabled) === '1', name: a.name, type: a.type, description: a.description ?? '', content: typeof a.content === 'string' ? a.content.split(/[\n,]/).map((x) => x.trim()).filter(Boolean) : arr(a.content), }));
 }

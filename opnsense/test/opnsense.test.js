@@ -73,7 +73,8 @@ async function fakeOpnsense({ validKey = KEY, packages, configtest = 'Configurat
         'wireguard/service/show': { rows: [] },
       };
       if (path.startsWith('firewall/filter/toggleRule/')) return send(200, { result: path.endsWith('/0') ? 'Disabled' : 'Enabled', changed: true });
-      if (path === 'firewall/filter/apply') return send(200, { status: 'OK' });
+      if (path === 'firewall/filter/apply' || path === 'firewall/d_nat/apply') return send(200, { status: 'OK' });
+      if (path.startsWith('firewall/d_nat/toggleRule/')) return send(200, { result: 'Disabled' });
       if (/^core\/service\/(start|stop|restart)\//.test(path) || path === 'core/system/reboot') return send(200, { response: 'OK' });
       if (path === 'firewall/filter/addRule') return send(200, body.includes('"description":"bad"') ? { result: 'failed', validations: { 'rule.source_net': 'invalid' } } : { result: 'saved', uuid: RULE });
       if (packages) {
@@ -156,10 +157,10 @@ test('manifeste valide, outils MCP ; une clé lecture seule ne voit que les outi
   const mods = (await app.inject({ url: '/api/modules', headers: admin })).json();
   assert.equal(mods.find((m) => m.id === 'opnsense')?.status, 'loaded', mods.find((m) => m.id === 'opnsense')?.error);
   const names = (await (await client()).listTools()).tools.map((t) => t.name).filter((n) => n.startsWith('opnsense_')).sort();
-  assert.deepEqual(names, ['opnsense_acme_create_certificate', 'opnsense_acme_renew_certificate', 'opnsense_check_for_updates', 'opnsense_get_proxy_and_ssl_status', 'opnsense_get_system_status', 'opnsense_get_update_status', 'opnsense_haproxy_publish_service', 'opnsense_haproxy_toggle_server', 'opnsense_install_updates', 'opnsense_list_dhcp_leases', 'opnsense_list_firewall_rules', 'opnsense_manage_service', 'opnsense_nginx_upsert_server', 'opnsense_toggle_firewall_rule']);
+  assert.deepEqual(names, ['opnsense_acme_create_certificate', 'opnsense_acme_renew_certificate', 'opnsense_check_for_updates', 'opnsense_get_proxy_and_ssl_status', 'opnsense_get_system_status', 'opnsense_get_update_status', 'opnsense_haproxy_publish_service', 'opnsense_haproxy_toggle_server', 'opnsense_install_updates', 'opnsense_list_dhcp_leases', 'opnsense_list_firewall_rules', 'opnsense_list_port_forwards', 'opnsense_manage_service', 'opnsense_nginx_upsert_server', 'opnsense_toggle_firewall_rule', 'opnsense_toggle_port_forward']);
   const ro = (await app.inject({ method: 'POST', url: '/api/mcp-keys', headers: admin, payload: { name: 'ro' } })).json().key;
   const roNames = (await (await client(ro)).listTools()).tools.map((t) => t.name).filter((n) => n.startsWith('opnsense_')).sort();
-  assert.deepEqual(roNames, ['opnsense_check_for_updates', 'opnsense_get_proxy_and_ssl_status', 'opnsense_get_system_status', 'opnsense_get_update_status', 'opnsense_list_dhcp_leases', 'opnsense_list_firewall_rules']);
+  assert.deepEqual(roNames, ['opnsense_check_for_updates', 'opnsense_get_proxy_and_ssl_status', 'opnsense_get_system_status', 'opnsense_get_update_status', 'opnsense_list_dhcp_leases', 'opnsense_list_firewall_rules', 'opnsense_list_port_forwards']);
 });
 
 test('test-connection : succès, secret erroné, secrets masqués réutilisés ; jamais de secret en réponse', async () => {
@@ -450,4 +451,52 @@ test('firmware via MCP : état sans journal, vérification, installation audité
   firmware.running = 'busy';
   const busy = await call('opnsense_install_updates').catch((e) => ({ isError: true, e }));
   assert.equal(busy.isError, true);
+});
+
+// ── Redirections de ports (Bouclier) ────────────────────────────────────────────────────────
+const nat = (n, o) => ({ uuid: `${n}${n}${n}${n}${n}${n}${n}${n}-0000-0000-0000-000000000000`, disabled: '0', nordr: '0', interface: 'wan', protocol: 'tcp', 'source.network': 'any', 'source.not': '0', 'destination.network': 'wanip', pass: 'pass', descr: `r${n}`, ...o });
+
+test('faits : redirections ouvertes, mode manuel, source restreinte ; illisibles = signalées', async () => {
+  const wan = (o) => ({ uuid: RULE, enabled: '1', action: 'pass', interface: 'wan', direction: 'in', source_net: 'any', destination_net: '192.168.1.20', destination_port: '3389', ...o });
+  const forwards = [
+    nat(1, { target: '192.168.1.10', 'destination.port': '8022', 'local-port': '22' }),
+    nat(2, { target: '192.168.1.20', 'destination.port': '33890', 'local-port': '3389', pass: '' }),
+    nat(3, { target: '192.168.1.30', 'destination.port': '6379', pass: '' }),
+    nat(4, { target: '192.168.1.40', 'destination.port': '22', disabled: '1' }),
+    nat(5, { target: '192.168.1.50', 'destination.port': '22', 'source.network': '198.51.100.0/24' }),
+    nat(6, { target: '192.168.1.60', 'destination.port': '22', interface: 'lan' }),
+    { uuid: 'lockout_0', is_automatic: true, interface: 'wan' },
+  ];
+  const fake = (natRows) => ({
+    instance: { id: `nat-${natRows ? 'new' : 'old'}`, name: 'fw', config: { host: 'fw', apiKey: KEY, apiSecret: SECRET } },
+    db: { collection: () => ({ find: async () => [], findOne: async () => null }) },
+    connectors: { rest: { request: async ({ path: p }) => {
+      if (p === 'firewall/d_nat/searchRule') return natRows ? { status: 200, body: { rows: natRows } } : { status: 404, body: {} };
+      if (p === 'firewall/filter/searchRule') return { status: 200, body: { rows: [wan()] } };
+      if (p === 'core/firmware/status') return { status: 200, body: { status: 'none' } };
+      return { status: 404, body: {} };
+    } } },
+  });
+  const { getSecurityFacts } = await import('../backend/mcp.js');
+  const f = await getSecurityFacts({}, fake(forwards));
+  assert.deepEqual(f.blind, []);
+  assert.deepEqual(f.weaknesses.map((w) => [w.kind, w.data.target, w.data.port, w.data.filter]), [
+    ['nat.port-forward', '192.168.1.10', 22, 'auto'],
+    ['nat.port-forward', '192.168.1.20', 3389, 'matched'], // la règle WAN correspondante n'est pas comptée deux fois
+    ['nat.port-forward', '192.168.1.30', 6379, 'unverified'],
+  ]);
+  assert.deepEqual(f.entries.map((e) => [e.ip, e.port, e.nat, e.confirmed]), [['192.168.1.10', 22, true, true], ['192.168.1.20', 3389, true, true], ['192.168.1.30', 6379, true, false]]);
+  const old = await getSecurityFacts({}, fake(null));
+  assert.deepEqual(old.blind, ['port-forwards']);
+  assert.deepEqual(old.weaknesses.map((w) => w.kind), ['firewall.open-inbound']);
+});
+
+test('MCP : désactiver une redirection = drapeau « disabled » à 1, puis application', async () => {
+  const { mk, client } = await setup();
+  const fw = await fakeOpnsense();
+  const inst = await mk('fw', fw.port);
+  const t = out(await (await client()).callTool({ name: 'opnsense_toggle_port_forward', arguments: { instanceId: inst.id, uuid: RULE, enabled: false } }));
+  assert.deepEqual({ enabled: t.enabled, applied: t.applied }, { enabled: false, applied: true });
+  const paths = fw.calls.map((x) => x.path);
+  assert.ok(paths.indexOf('firewall/d_nat/apply') > paths.indexOf(`firewall/d_nat/toggleRule/${RULE}/1`));
 });

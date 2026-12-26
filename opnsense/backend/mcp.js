@@ -33,6 +33,19 @@ export const toggleFirewallRule = (args, ctx) => guard(async () => {
   return { instanceId: ctx.instance.id, uuid: r.uuid, enabled: r.enabled, applied };
 });
 
+export const listPortForwards = (args, ctx) => guard(async () => {
+  const r = await A.listPortForwards(api(ctx), args);
+  return { instanceId: ctx.instance.id, rows: r.rows };
+});
+
+export const togglePortForward = (args, ctx) => guard(async () => {
+  const c = api(ctx);
+  const r = await A.togglePortForward(c, args.uuid, args.enabled);
+  const { applied } = await A.applyPortForwards(c);
+  await audit(ctx, ctx.instance, 'mcp.nat.toggle', args.uuid, args.enabled ? 'enabled' : 'disabled');
+  return { instanceId: ctx.instance.id, uuid: r.uuid, enabled: r.enabled, applied };
+});
+
 export const manageService = (args, ctx) => guard(async () => {
   const r = await A.serviceAction(api(ctx), args.service, args.action);
   await audit(ctx, ctx.instance, `mcp.service.${args.action}`, args.service, 'ok');
@@ -178,14 +191,38 @@ export const getSecurityFacts = (_a, ctx) => guard(async () => {
   for (const cert of certs) {
     if (cert.enabled && cert.daysLeft !== null && cert.daysLeft <= 30) weaknesses.push({ kind: 'cert.expiring', host: 'self', data: { daysLeft: cert.daysLeft, name: cert.commonName }, ref: { uuid: cert.uuid } });
   }
-  // Règles « laisser passer depuis n'importe où » sur le WAN. Les redirections NAT ne sont pas lues par cette API.
-  for (const r of rules.rows) {
-    const onWan = String(r.interface ?? '').toLowerCase().split(',').includes('wan');
-    if (!r.enabled || r.action !== 'pass' || r.direction === 'out' || r.sourceNet !== 'any' || !onWan) continue;
-    const raw = String(r.destinationPort ?? '');
-    const port = raw === '' ? 0 : /^\d{1,5}$/.test(raw) ? Number(raw) : -1; // 0 = tous les ports, -1 = alias ou plage
-    weaknesses.push({ kind: 'firewall.open-inbound', host: 'self', data: { port, ports: raw, destination: r.destinationNet, description: r.description }, ref: { uuid: r.uuid } });
-    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(r.destinationNet)) entries.push({ type: 'wan-rule', ip: r.destinationNet, port: port > 0 ? port : null });
+  const onWan = (i) => String(i ?? '').toLowerCase().split(',').includes('wan');
+  const isIp = (v) => /^\d{1,3}(\.\d{1,3}){3}$/.test(v);
+  // 0 = tous les ports, -1 = alias ou plage
+  const portOf = (raw) => (raw === '' ? 0 : /^\d{1,5}$/.test(raw) ? Number(raw) : -1);
+  // Règles « laisser passer depuis n'importe où » sur le WAN.
+  const open = rules.rows.filter((r) => r.enabled && r.action === 'pass' && r.direction !== 'out' && r.sourceNet === 'any' && onWan(r.interface));
+  // Redirections de ports ouvertes à toute source. Illisibles (OPNsense < 26.1 ou droit d'API absent) : on le DIT, on ne conclut pas « aucune ».
+  const blind = []; const covered = new Set();
+  let forwards = [];
+  try { forwards = (await A.listPortForwards(c)).rows; } catch (e) {
+    if (e.code !== 'NOT_FOUND' && e.code !== 'AUTH') throw e;
+    blind.push('port-forwards');
   }
-  return { factsVersion: 1, ts: Date.now(), hosts: [{ key: 'self', name: ctx.instance.name, ips }], entries, weaknesses };
+  for (const f of forwards) {
+    // « tout sauf X » reste ouvert à Internet ; « sauf tout » ne laisse rien passer.
+    const anySource = f.sourceNet === 'any' ? !f.sourceNot : f.sourceNot;
+    if (!f.enabled || f.noRdr || !f.target || !anySource || !onWan(f.interface)) continue;
+    const external = String(f.destinationPort);
+    const local = portOf(String(f.localPort || external));
+    const match = open.filter((r) => r.destinationNet === f.target && (String(r.destinationPort) === '' || portOf(String(r.destinationPort)) === local));
+    for (const r of match) covered.add(r.uuid); // la redirection porte le constat : pas de doublon avec sa règle de filtrage
+    // `pass` et `rule` ouvrent le passage d'eux-mêmes ; en manuel, il faut une règle de filtrage, que l'API ne montre pas toujours.
+    const filter = f.pass === 'pass' || f.pass === 'rule' ? 'auto' : match.length ? 'matched' : 'unverified';
+    weaknesses.push({ kind: 'nat.port-forward', host: 'self', data: { port: local, ports: external || '*', target: f.target, localPort: String(f.localPort || external) || '*', description: f.description, filter }, ref: { uuid: f.uuid } });
+    if (isIp(f.target)) entries.push({ type: 'wan-rule', nat: true, confirmed: filter !== 'unverified', rule: f.uuid, ip: f.target, port: local > 0 ? local : null });
+  }
+  for (const r of open) {
+    if (covered.has(r.uuid)) continue;
+    const raw = String(r.destinationPort ?? '');
+    const port = portOf(raw);
+    weaknesses.push({ kind: 'firewall.open-inbound', host: 'self', data: { port, ports: raw, destination: r.destinationNet, description: r.description }, ref: { uuid: r.uuid } });
+    if (isIp(r.destinationNet)) entries.push({ type: 'wan-rule', rule: r.uuid, ip: r.destinationNet, port: port > 0 ? port : null });
+  }
+  return { factsVersion: 1, ts: Date.now(), hosts: [{ key: 'self', name: ctx.instance.name, ips }], entries, weaknesses, blind };
 });

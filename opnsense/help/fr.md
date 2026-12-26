@@ -13,7 +13,7 @@ Ressources, température, états PF, débit WAN, passerelles (latence, perte, gi
 Interfaces, table ARP, baux DHCP.
 
 ### Pare-feu & Alias
-Recherche, ajout, modification et activation de règles et d'alias. Les changements restent en attente jusqu'à **Appliquer la configuration**.
+Recherche, ajout, modification et activation de règles et d'alias. Les changements restent en attente jusqu'à **Appliquer la configuration**. Les redirections de ports (NAT, OPNsense 26.1+) peuvent être listées et désactivées par le Co-Pilot, après approbation.
 
 ### Services & Système
 Démarrer, arrêter, redémarrer les services ; journaux ; rechercher et installer les mises à jour (les montées de version majeure se font dans OPNsense) ; redémarrer le pare-feu en saisissant le mot demandé.
