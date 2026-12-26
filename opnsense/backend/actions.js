@@ -1,6 +1,6 @@
 // Lectures et actions OPNsense partagées entre les routes HTTP et les outils MCP.
 import { OpnError, UUID, SERVICE } from './client.js';
-import { normRules, normAliases, normLeases, normArp, normLogs, normServices } from './collectors.js';
+import { normRules, normPortForwards, normAliases, normLeases, normArp, normLogs, normServices } from './collectors.js';
 
 export const need = (re, v) => { if (typeof v !== 'string' || !re.test(v)) throw new OpnError('invalid_input'); return v; };
 export const checkUuid = (v) => need(UUID, v);
@@ -41,6 +41,19 @@ export async function toggleRule(api, uuid, enabled) {
   return { uuid, enabled: r?.result ? /enabled/i.test(r.result) : !!enabled };
 }
 export const applyRules = async (api) => { await api.post('firewall/filter/apply'); return { applied: true }; };
+
+// Redirections de ports : API MVC « Destination NAT », à partir d'OPNsense 26.1 (404 avant).
+export async function listPortForwards(api, { search = '', limit = 500 } = {}) {
+  const r = await api.post('firewall/d_nat/searchRule', { current: 1, rowCount: Math.min(Math.max(limit, 1), 500), searchPhrase: String(search).slice(0, 100) });
+  return normPortForwards(r);
+}
+export async function togglePortForward(api, uuid, enabled) {
+  checkUuid(uuid);
+  const r = await api.post(`firewall/d_nat/toggleRule/${uuid}/${enabled ? 0 : 1}`); // le paramètre est « disabled »
+  if (r?.result === 'failed') throw new OpnError('NOT_FOUND', 404);
+  return { uuid, enabled: !!enabled };
+}
+export const applyPortForwards = async (api) => { await api.post('firewall/d_nat/apply'); return { applied: true }; };
 
 export function buildRule(i = {}) {
   const net = (v) => need(/^[A-Za-z0-9_.:/!-]{1,128}$/, v ?? 'any');

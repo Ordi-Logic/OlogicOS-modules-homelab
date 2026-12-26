@@ -13,7 +13,7 @@ Resources, temperature, PF states, WAN throughput, gateways (latency, loss, jitt
 Interfaces, ARP table, DHCP leases.
 
 ### Firewall & Aliases
-Search, add, edit and toggle rules and aliases. Changes stay pending until **Apply configuration**.
+Search, add, edit and toggle rules and aliases. Changes stay pending until **Apply configuration**. Port forwards (NAT, OPNsense 26.1+) can be listed and disabled through the Co-Pilot, after approval.
 
 ### Services & System
 Start, stop, restart services; logs; check for and install updates (major upgrades are done in OPNsense); reboot the firewall by typing the requested word.
