@@ -15,6 +15,12 @@ Choisissez **Sécurité seulement** ou **Tous les paquets**. **Redémarrer si n�
 4. Installation, puis redémarrage si demandé.
 5. Santé : hôte joignable et aucun nouveau service en échec.
 
+### Suivi par le Co-Pilote
+Lancée depuis le Co-Pilote, la mise à jour continue en arrière-plan. Il est réveillé à la fin et vous donne le résultat dans la conversation.
+
+### Protection des machines ajoutées
+Le Co-Pilote, les clients MCP et les autres modules ne peuvent pas lancer de mise à jour directe sur une machine ajoutée ici : ils sont renvoyés vers la mise à jour encadrée. Les boutons du module Linux restent utilisables par une personne, sans instantané. Retirez la machine pour lever la protection.
+
 ### En cas d'échec
 **Revenir à l'instantané** (administrateurs) efface tout ce qui a été écrit depuis l'instantané, puis redémarre l'invité s'il tournait. Rien n'est annulé automatiquement.
 
