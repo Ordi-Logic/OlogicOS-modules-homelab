@@ -1,6 +1,6 @@
 {
   "id": "safe-updates",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "minCoreVersion": "0.33.0",
   "apiVersion": 1,
   "name": "module.name",
@@ -11,6 +11,7 @@
   "connectors": [],
   "permissions": [
     "mcp:invoke",
+    "mcp:guard",
     "instances:read"
   ],
   "events": [
@@ -70,6 +71,9 @@
         "description": "Met à jour une machine Linux avec instantané Proxmox préalable, fenêtre de maintenance et vérification de santé. `targetId` vient de safe_updates_list_targets. `reboot: true` autorise le redémarrage s'il est requis. S'exécute en arrière-plan ; le retour arrière reste une action humaine dans l'interface.",
         "handler": "startUpdate",
         "destructive": true,
+        "verify": [
+          { "background": true, "tool": "safe_updates_get_run", "args": { "runId": "{result.runId}" }, "condition": { "path": "status", "op": "neq", "value": "running" } }
+        ],
         "noInstance": true,
         "inputSchema": {
           "type": "object",
@@ -119,7 +123,7 @@
           "`safe_updates_list_targets`: find the machine; if it is missing, tell the user to add it in the Safe updates window.",
           "Ask for the scope (security or all) and whether a reboot is allowed, unless already stated.",
           "`safe_updates_start` (human approval).",
-          "`safe_updates_get_run` until the status is no longer `running`; on failure report the failed step and say that rollback is offered in the window."
+          "The run is watched automatically: do not poll. When woken up, `safe_updates_get_run`: report the final status; on failure give the failed step and say that rollback is offered in the window."
         ]
       }
     ]

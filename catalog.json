@@ -317,7 +317,7 @@
         "fr": "Mises à jour Linux avec instantané Proxmox, vérification de santé et retour arrière",
         "en": "Linux updates with a Proxmox snapshot, health check and rollback"
       },
-      "version": "0.1.1",
+      "version": "0.2.0",
       "category": "operations",
       "minCoreVersion": "0.33.0",
       "singleton": true,
