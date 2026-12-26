@@ -183,3 +183,17 @@ export const manageNetwork = mutation('mcp.net', (a) => `${guestLabel(a)}:${a.ac
   if (args.action === 'remove') return H.removeNic(...t, args.key);
   throw new A.ProxError('invalid_input');
 });
+
+/** Faits de sécurité (securityFacts v1) lus par le module Bouclier. Lecture seule. Mises à jour en attente par nœud (dernier relevé). */
+export const getSecurityFacts = (_a, ctx) => guard(async () => {
+  const s = await fresh(ctx);
+  if (!s) throw Object.assign(new Error('x'), { code: 'UNAVAILABLE' });
+  const all = await U.loadUpdates(ctx, ctx.instance.id);
+  const host = String(ctx.instance.config?.host ?? '');
+  const single = (s.nodes ?? []).length === 1 && /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
+  return {
+    factsVersion: 1, ts: Date.now(),
+    hosts: (s.nodes ?? []).map((n) => ({ key: n.name, name: n.name, ips: single ? [host] : [] })),
+    weaknesses: (s.nodes ?? []).filter((n) => all[n.name]?.checkedAt && all[n.name].packages.length).map((n) => ({ kind: 'updates.pending', host: n.name, data: { count: all[n.name].packages.length }, ref: { node: n.name } })),
+  };
+});

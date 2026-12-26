@@ -83,3 +83,15 @@ export const listServices = (args, ctx) => guard(async () => {
   const list = await loadServices(ctx, ctx.instance.id, { status: args.status, module: typeof args.module === 'string' ? args.module.slice(0, 64) : undefined });
   return { instanceId: ctx.instance.id, total: list.length, services: list.slice(0, 200).map((x) => ({ ...sumService(x), category: x.category })) };
 });
+
+/** Faits de sécurité (securityFacts v1) lus par le module Bouclier. Lecture seule. Hôtes en ligne du dernier scan et leurs ports ouverts. */
+export const getSecurityFacts = (_a, ctx) => guard(async () => {
+  const all = await S.loadHosts(ctx, ctx.instance.id);
+  if (!all.length) throw Object.assign(new Error('x'), { code: 'UNAVAILABLE' });
+  const online = all.filter((h) => h.status === 'online' || h.status === 'up').slice(0, 2000);
+  return {
+    factsVersion: 1, ts: Date.now(),
+    hosts: online.map((h) => ({ key: h.ip, name: h.customLabel || h.hostname || h.ip, ips: [h.ip], ports: (h.openPorts ?? []).map((p) => ({ port: p.port, service: p.serviceName })) })),
+    weaknesses: online.filter((h) => h.isTrusted !== true).map((h) => ({ kind: 'host.untrusted', host: h.ip })),
+  };
+});

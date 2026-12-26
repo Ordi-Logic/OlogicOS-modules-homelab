@@ -1,6 +1,6 @@
 {
   "id": "proxmox-ve",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "minCoreVersion": "0.27.0",
   "apiVersion": 1,
   "collections": [{ "name": "samples", "timeField": "ts" }],
@@ -139,6 +139,7 @@
   ],
   "mcp": {
     "tools": [
+      { "name": "proxmox_ve_get_security_facts", "description": "Faits de sécurité (contrat factsVersion 1) pour le module Bouclier. Lecture seule.", "handler": "getSecurityFacts", "internal": true, "readOnly": true, "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false } },
       {
         "name": "proxmox_ve_get_cluster_summary",
         "description": "Résumé de santé d'un serveur/cluster Proxmox VE : version, quorum, nœuds (CPU, RAM, uptime), stockages (usage), compteurs de VMs/LXC et alertes actives.",

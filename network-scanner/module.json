@@ -1,6 +1,6 @@
 {
   "id": "network-scanner",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "apiVersion": 1,
   "name": "module.name",
   "description": "module.description",
@@ -140,6 +140,7 @@
   ],
   "mcp": {
     "tools": [
+      { "name": "network_scanner_get_security_facts", "description": "Faits de sécurité (contrat factsVersion 1) pour le module Bouclier. Lecture seule.", "handler": "getSecurityFacts", "internal": true, "readOnly": true, "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false } },
       {
         "name": "network_scanner_list_hosts",
         "description": "Liste les hôtes découverts sur la plage (segment) de l'instance, avec leurs ports ouverts et services identifiés. Filtrable par état (online/offline) ou hôtes non approuvés.",

@@ -69,3 +69,16 @@ export const getDdnsStatus = (_a, ctx) => guard(async () => {
   return { enabled: ctx.instance.config.ddnsEnabled === true, ip: r.ip, error: r.error ?? null, records: r.results };
 });
 export const runDdnsNow = (_a, ctx) => guard(async () => ({ ok: true, ...(await A.runDdnsNow(api(ctx), ctx, ctx.instance, user(ctx))) }));
+
+/** Faits de sécurité (securityFacts v1) lus par le module Bouclier. Lecture seule. Enregistrements DNS publics et réglages TLS (20 zones au plus). */
+export const getSecurityFacts = (_a, ctx) => guard(async () => {
+  const c = api(ctx);
+  const entries = []; const weaknesses = [];
+  for (const zone of (await D.listZones(c)).filter((z) => z.status === 'active').slice(0, 20)) {
+    const [records, { settings }] = await Promise.all([D.listRecords(c, zone, {}, 500), Z.getSettings(c, zone)]);
+    for (const r of records) if (['A', 'AAAA', 'CNAME'].includes(r.type)) entries.push({ type: 'dns', name: r.name, ips: r.type === 'CNAME' ? [] : [r.content], proxied: r.proxied });
+    const weak = (setting, bad) => { const value = settings[setting]; if (bad.includes(value)) weaknesses.push({ kind: 'tls.weak', data: { zone: zone.name, setting, value }, ref: { zone: zone.name, setting } }); };
+    weak('ssl', ['off', 'flexible']); weak('always_use_https', ['off']); weak('min_tls_version', ['1.0', '1.1']);
+  }
+  return { factsVersion: 1, ts: Date.now(), entries, weaknesses };
+});
