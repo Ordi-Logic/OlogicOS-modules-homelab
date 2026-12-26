@@ -1,0 +1,138 @@
+{
+  "id": "safe-updates",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "name": "module.name",
+  "description": "module.description",
+  "icon": "shield",
+  "category": "operations",
+  "singleton": true,
+  "connectors": [],
+  "permissions": [
+    "mcp:invoke",
+    "instances:read"
+  ],
+  "events": [
+    "safe-updates.run-succeeded",
+    "safe-updates.run-failed",
+    "safe-updates.rolled-back"
+  ],
+  "alertDefinitions": [
+    {
+      "eventKey": "safe-updates.run-failed",
+      "label": {
+        "fr": "Mise à jour encadrée en échec",
+        "en": "Safe update failed"
+      },
+      "description": {
+        "fr": "Une mise à jour encadrée ou son retour arrière a échoué.",
+        "en": "A safe update or its rollback failed."
+      },
+      "defaultEnabled": true,
+      "defaultSeverity": "warning",
+      "defaultConsecutiveCount": 1
+    }
+  ],
+  "mcp": {
+    "tools": [
+      {
+        "name": "safe_updates_list_targets",
+        "description": "Liste les machines préparées pour une mise à jour encadrée (invité Proxmox associé à un hôte Linux).",
+        "handler": "listTargets",
+        "readOnly": true,
+        "noInstance": true,
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      },
+      {
+        "name": "safe_updates_get_run",
+        "description": "Suit une mise à jour encadrée (`runId`) ou liste les dernières : étapes, statut, instantané conservé.",
+        "handler": "getRun",
+        "readOnly": true,
+        "noInstance": true,
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "runId": {
+              "type": "string",
+              "maxLength": 64
+            }
+          }
+        }
+      },
+      {
+        "name": "safe_updates_start",
+        "description": "Met à jour une machine Linux avec instantané Proxmox préalable, fenêtre de maintenance et vérification de santé. `targetId` vient de safe_updates_list_targets. `reboot: true` autorise le redémarrage s'il est requis. S'exécute en arrière-plan ; le retour arrière reste une action humaine dans l'interface.",
+        "handler": "startUpdate",
+        "destructive": true,
+        "noInstance": true,
+        "inputSchema": {
+          "type": "object",
+          "required": [
+            "targetId",
+            "scope"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "targetId": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "security",
+                "all"
+              ]
+            },
+            "reboot": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "copilot": {
+    "recipes": [
+      {
+        "id": "safe-update",
+        "description": "Update a Linux VM/LXC with a snapshot first, health check and rollback available",
+        "triggers": [
+          "mise à jour encadrée",
+          "mets à jour avec un snapshot",
+          "mise à jour sécurisée de la vm",
+          "safe update",
+          "update with a snapshot"
+        ],
+        "tools": [
+          "safe_updates_list_targets",
+          "safe_updates_start",
+          "safe_updates_get_run"
+        ],
+        "steps": [
+          "`safe_updates_list_targets`: find the machine; if it is missing, tell the user to add it in the Safe updates window.",
+          "Ask for the scope (security or all) and whether a reboot is allowed, unless already stated.",
+          "`safe_updates_start` (human approval).",
+          "`safe_updates_get_run` until the status is no longer `running`; on failure report the failed step and say that rollback is offered in the window."
+        ]
+      }
+    ]
+  },
+  "ui": {
+    "widget": {
+      "supportsAggregate": false,
+      "defaultMultiInstanceMode": "single",
+      "minStackedHeight": 3
+    },
+    "workspace": {}
+  },
+  "instanceConfig": {
+    "autoGenerateFromSchema": true,
+    "schema": []
+  }
+}

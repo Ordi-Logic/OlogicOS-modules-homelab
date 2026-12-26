@@ -14,16 +14,22 @@ import { MCP_POWER_ACTIONS } from './validate.js';
 const api = (ctx) => createClient(ctx.instance.config, ctx, { signal: ctx.signal });
 const guard = async (fn) => { try { return await fn(); } catch (e) { throw new Error(e.code ?? 'error'); } };
 
-async function fresh(ctx) {
+async function fresh(ctx, force = false) {
   const st = stateOf(ctx.instance.id);
-  if (!st.snapshot || Date.now() - st.lastAt > 60_000) await collect(ctx.instance, ctx, { signal: ctx.signal, force: true });
+  if (force && st.running) await st.running;
+  if (force || !st.snapshot || Date.now() - st.lastAt > 60_000) await collect(ctx.instance, ctx, { signal: ctx.signal, force: true });
   return (await loadLatest(ctx, ctx.instance.id)) ?? null;
 }
 
 export const getClusterSummary = (_args, ctx) => guard(async () => ({ instanceId: ctx.instance.id, name: ctx.instance.name, ...A.summarize(await fresh(ctx)) }));
 
 export const listGuests = (args, ctx) => guard(async () => {
-  const s = await fresh(ctx);
+  const s = await fresh(ctx, args.fresh === true);
+  // Une collecte en échec garde l'ancien relevé : `fresh` ne doit pas le rendre comme actuel.
+  if (args.fresh === true && stateOf(ctx.instance.id).failures > 0) {
+    // La cause réelle (TIMEOUT, AUTH, TLS…) : un code, jamais un message brut.
+    throw Object.assign(new Error('unavailable'), { code: stateOf(ctx.instance.id).snapshot?.error ?? 'UNAVAILABLE' });
+  }
   const limit = Math.min(Number(args.limit) || 100, 500);
   const guests = (s?.guests ?? []).filter((g) => !g.template && (!args.status || g.status === args.status) && (!args.node || g.node === args.node));
   return {
@@ -36,6 +42,12 @@ export const listTasks = (args, ctx) => guard(async () => {
   const s = await fresh(ctx);
   const tasks = (s?.tasks ?? []).filter((t) => !args.errorsOnly || (!t.ok && !t.running)).slice(0, Math.min(Number(args.limit) || 20, 20));
   return { instanceId: ctx.instance.id, tasks };
+});
+
+/** Statut d'une tâche Proxmox (UPID) : sans journal. Permet de suivre un snapshot ou un retour arrière. */
+export const getTask = (args, ctx) => guard(async () => {
+  const t = await A.taskInfo(api(ctx), args.node, args.upid);
+  return { instanceId: ctx.instance.id, status: t.status, exitstatus: t.exitstatus, type: t.type };
 });
 
 export const guestPower = (args, ctx) => guard(async () => {

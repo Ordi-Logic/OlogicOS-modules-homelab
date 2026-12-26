@@ -275,7 +275,7 @@
         "fr": "Supervision et administration de serveurs et clusters Proxmox VE via l'API REST",
         "en": "Monitoring and administration of Proxmox VE servers and clusters through the REST API"
       },
-      "version": "1.3.0",
+      "version": "1.4.0",
       "category": "virtualization",
       "minCoreVersion": "0.27.0",
       "singleton": false,
@@ -305,6 +305,23 @@
           }
         }
       ],
+      "dependencies": []
+    },
+    {
+      "id": "safe-updates",
+      "name": {
+        "fr": "Mises à jour encadrées",
+        "en": "Safe updates"
+      },
+      "description": {
+        "fr": "Mises à jour Linux avec instantané Proxmox, vérification de santé et retour arrière",
+        "en": "Linux updates with a Proxmox snapshot, health check and rollback"
+      },
+      "version": "0.1.0",
+      "category": "operations",
+      "minCoreVersion": null,
+      "singleton": true,
+      "interactions": [],
       "dependencies": []
     },
     {

@@ -193,10 +193,10 @@ test('manifeste valide, outils MCP ; une clé lecture seule ne voit que les outi
   const m = (await app.inject({ url: '/api/modules', headers: admin })).json().find((x) => x.id === 'proxmox-ve');
   assert.equal(m?.status, 'loaded', m?.error);
   const names = (await (await client()).listTools()).tools.map((t) => t.name).filter((n) => n.startsWith('proxmox_ve_')).sort();
-  assert.deepEqual(names, ['proxmox_ve_clone_guest', 'proxmox_ve_create_container', 'proxmox_ve_create_snapshot', 'proxmox_ve_create_vm', 'proxmox_ve_delete_snapshot', 'proxmox_ve_get_cluster_summary', 'proxmox_ve_get_create_options', 'proxmox_ve_get_guest_config', 'proxmox_ve_get_update_status', 'proxmox_ve_guest_power', 'proxmox_ve_install_updates', 'proxmox_ve_list_guests', 'proxmox_ve_list_snapshots', 'proxmox_ve_list_tasks', 'proxmox_ve_list_updates', 'proxmox_ve_manage_disk', 'proxmox_ve_manage_network', 'proxmox_ve_refresh_updates', 'proxmox_ve_rollback_snapshot', 'proxmox_ve_update_guest_config']); // delete_guest : adminOnly, refusé aux clés API
+  assert.deepEqual(names, ['proxmox_ve_clone_guest', 'proxmox_ve_create_container', 'proxmox_ve_create_snapshot', 'proxmox_ve_create_vm', 'proxmox_ve_delete_snapshot', 'proxmox_ve_get_cluster_summary', 'proxmox_ve_get_create_options', 'proxmox_ve_get_guest_config', 'proxmox_ve_get_task', 'proxmox_ve_get_update_status', 'proxmox_ve_guest_power', 'proxmox_ve_install_updates', 'proxmox_ve_list_guests', 'proxmox_ve_list_snapshots', 'proxmox_ve_list_tasks', 'proxmox_ve_list_updates', 'proxmox_ve_manage_disk', 'proxmox_ve_manage_network', 'proxmox_ve_refresh_updates', 'proxmox_ve_rollback_snapshot', 'proxmox_ve_update_guest_config']); // delete_guest : adminOnly, refusé aux clés API
   const ro = (await app.inject({ method: 'POST', url: '/api/mcp-keys', headers: admin, payload: { name: 'ro' } })).json().key;
   const roNames = (await (await client(ro)).listTools()).tools.map((t) => t.name).filter((n) => n.startsWith('proxmox_ve_')).sort();
-  assert.deepEqual(roNames, ['proxmox_ve_get_cluster_summary', 'proxmox_ve_get_create_options', 'proxmox_ve_get_guest_config', 'proxmox_ve_get_update_status', 'proxmox_ve_list_guests', 'proxmox_ve_list_snapshots', 'proxmox_ve_list_tasks', 'proxmox_ve_list_updates', 'proxmox_ve_refresh_updates']);
+  assert.deepEqual(roNames, ['proxmox_ve_get_cluster_summary', 'proxmox_ve_get_create_options', 'proxmox_ve_get_guest_config', 'proxmox_ve_get_task', 'proxmox_ve_get_update_status', 'proxmox_ve_list_guests', 'proxmox_ve_list_snapshots', 'proxmox_ve_list_tasks', 'proxmox_ve_list_updates', 'proxmox_ve_refresh_updates']);
 });
 
 test('test-connection : succès, jeton erroné, secrets masqués réutilisés ; jamais de secret en réponse', async () => {
@@ -574,6 +574,30 @@ test('MCP : mises à jour (liste, rafraîchissement, installation, statut)', asy
   assert.equal((await run('proxmox_ve_install_updates', { node: 'pve1' })).state, 'running');
   assert.equal((await run('proxmox_ve_get_update_status', { node: 'pve1' })).state, 'success');
   assert.ok(!JSON.stringify(repos.events._all).includes('SSH-very-secret'));
+});
+
+test('MCP : statut d\'une tâche (get_task), sans journal', async () => {
+  const { mk, client } = await setup();
+  const pve = await fakePve();
+  const inst = await mk('pve', pve.port);
+  const c = await client();
+  const r = await c.callTool({ name: 'proxmox_ve_get_task', arguments: { instanceId: inst.id, node: 'pve1', upid: UPID } });
+  assert.ok(!r.isError, JSON.stringify(r));
+  assert.deepEqual(out(r), { instanceId: inst.id, status: 'stopped', exitstatus: 'OK', type: 'qmstart' });
+  assert.equal((await c.callTool({ name: 'proxmox_ve_get_task', arguments: { instanceId: inst.id, node: 'pve1', upid: 'nope' } })).isError, true);
+});
+
+test('MCP : list_guests `fresh` relit le cluster au lieu du relevé en cache', async () => {
+  const { mk, client } = await setup();
+  const pve = await fakePve({ world: freshWorld() });
+  const inst = await mk('pve', pve.port);
+  const c = await client();
+  const statusOf = async (args) => out(await c.callTool({ name: 'proxmox_ve_list_guests', arguments: { instanceId: inst.id, ...args } })).guests.find((g) => g.vmid === vmid).status;
+  const first = out(await c.callTool({ name: 'proxmox_ve_list_guests', arguments: { instanceId: inst.id } })).guests.find((g) => g.status === 'running');
+  const vmid = first.vmid;
+  pve.world.guests.find((g) => g.vmid === vmid).status = 'stopped';
+  assert.equal(await statusOf({}), 'running');
+  assert.equal(await statusOf({ fresh: true }), 'stopped');
 });
 
 test('MCP : snapshots (liste, restauration, suppression) ; nom inexistant ou invalide → aucun appel mutant ; audit', async () => {
