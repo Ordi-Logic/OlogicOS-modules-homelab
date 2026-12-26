@@ -319,7 +319,7 @@
       },
       "version": "0.2.0",
       "category": "operations",
-      "minCoreVersion": "0.33.0",
+      "minCoreVersion": "0.34.0",
       "singleton": true,
       "interactions": [],
       "dependencies": []
