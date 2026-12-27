@@ -165,9 +165,9 @@
         "fr": "Utilitaires réseau, sécurité et développement, sans aucun service tiers",
         "en": "Network, security and developer utilities, with no third-party service"
       },
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "tools",
-      "minCoreVersion": "0.28.0",
+      "minCoreVersion": "0.36.0",
       "singleton": true,
       "interactions": [],
       "dependencies": [
