@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { TFunction } from 'i18next';
-import { apiFetch, ApiError, useModuleEvents, type InstanceStatus, useAction as useSdkAction, type RunOptions } from '@ologicos/sdk';
+import { apiFetch, useModuleSnapshot, ApiError, type InstanceStatus, useAction as useSdkAction, type RunOptions } from '@ologicos/sdk';
 
 export const base = (id: string) => `/api/modules/opnsense/instances/${id}`;
 
@@ -22,40 +22,28 @@ export interface AcmeSummary { total: number; ok: number; expiringSoon: number; 
 export interface ProxySummary { haproxy?: { status: SvcState }; nginx?: { status: SvcState }; acme?: AcmeSummary }
 export interface Sample { ts: string; cpu: number | null; memPct: number | null; rxBps: number | null; txBps: number | null }
 
+const NO_SAMPLES: Sample[] = [];
+
 /** Dernier snapshot + historique ; rechargés à chaque événement `opnsense.metrics` de l'instance. */
 export function useSnapshot(instanceId: string | undefined) {
-  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
-  const [samples, setSamples] = useState<Sample[]>([]);
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState(false);
-  const alive = useRef(true);
-
-  const load = useCallback(async () => {
-    if (!instanceId) return;
-    try {
-      const [l, h] = await Promise.all([
-        apiFetch<{ snapshot: Snapshot | null; pendingChanges: boolean }>(`${base(instanceId)}/latest`),
-        apiFetch<{ samples: Sample[] }>(`${base(instanceId)}/history?limit=120`),
-      ]);
-      if (!alive.current) return;
-      setSnapshot(l.snapshot); setPending(l.pendingChanges); setSamples(h.samples); setError(false);
-    } catch { if (alive.current) setError(true); }
+  const fetch = useCallback(async (signal: AbortSignal) => {
+    const [l, h] = await Promise.all([
+      apiFetch<{ snapshot: Snapshot | null; pendingChanges: boolean }>(`${base(instanceId!)}/latest`, { signal }),
+      apiFetch<{ samples: Sample[] }>(`${base(instanceId!)}/history?limit=120`, { signal }),
+    ]);
+    return { snapshot: l.snapshot, pending: l.pendingChanges, samples: h.samples };
   }, [instanceId]);
-
-  useEffect(() => {
-    alive.current = true; setSnapshot(null); setSamples([]); setError(false);
-    void load();
-    return () => { alive.current = false; };
-  }, [load]);
-  useModuleEvents('opnsense', instanceId, (e) => { if (e.type === 'opnsense.metrics') void load(); });
-
+  const { data, error: failure, reload } = useModuleSnapshot({ moduleId: 'opnsense', instanceId, fetch, events: 'opnsense.metrics', throttleMs: 0 });
   const refresh = useCallback(async () => {
     if (!instanceId) return;
     await apiFetch(`${base(instanceId)}/refresh`, { method: 'POST' }).catch(() => undefined);
-    await load();
-  }, [instanceId, load]);
-
-  return { snapshot, samples, pending, error, reload: load, refresh, status: (snapshot?.status ?? 'unknown') as InstanceStatus };
+    await reload();
+  }, [instanceId, reload]);
+  const snapshot = data?.snapshot ?? null;
+  const samples = data?.samples ?? NO_SAMPLES;
+  const pending = data?.pending ?? false;
+  const error = failure !== null;
+  return { snapshot, samples, pending, error, reload, refresh, status: (snapshot?.status ?? 'unknown') as InstanceStatus };
 }
 
 /** Lecture live d'une ressource OPNsense (ARP, baux, règles…) ; `reload()` pour relire. */

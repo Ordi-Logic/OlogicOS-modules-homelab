@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { TFunction } from 'i18next';
-import { apiFetch, ApiError, useModuleEvents, type InstanceStatus } from '@ologicos/sdk';
+import { apiFetch, useModuleSnapshot, ApiError, type InstanceStatus } from '@ologicos/sdk';
 
 export const MODULE = 'cloudflare';
 export const base = (id: string) => `/api/modules/${MODULE}/instances/${id}`;
@@ -22,26 +22,19 @@ const THROTTLE_MS = 2000;
 
 /** Dernier snapshot, rechargé (throttle 2 s) à chaque événement de l'instance. */
 export function useSnapshot(instanceId: string | undefined) {
-  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
-  const [error, setError] = useState(false);
-  const alive = useRef(true);
-  const last = useRef(0);
-  const load = useCallback(async () => {
-    if (!instanceId) return;
-    last.current = Date.now();
-    try {
-      const l = await apiFetch<{ snapshot: Snapshot | null }>(`${base(instanceId)}/latest`);
-      if (alive.current) { setSnapshot(l.snapshot); setError(false); }
-    } catch { if (alive.current) setError(true); }
+  const fetch = useCallback(async (signal: AbortSignal) => {
+    const l = await apiFetch<{ snapshot: Snapshot | null }>(`${base(instanceId!)}/latest`, { signal });
+    return { snapshot: l.snapshot };
   }, [instanceId]);
-  useEffect(() => { alive.current = true; setSnapshot(null); setError(false); void load(); return () => { alive.current = false; }; }, [load]);
-  useModuleEvents(MODULE, instanceId, () => { if (Date.now() - last.current >= THROTTLE_MS) void load(); });
+  const { data, error: failure, reload } = useModuleSnapshot({ moduleId: MODULE, instanceId, fetch, throttleMs: THROTTLE_MS });
   const refresh = useCallback(async () => {
     if (!instanceId) return;
     await apiFetch(`${base(instanceId)}/refresh`, { method: 'POST', json: {} }).catch(() => undefined);
-    await load();
-  }, [instanceId, load]);
-  return { snapshot, error, reload: load, refresh, status: (snapshot?.status ?? 'unknown') as InstanceStatus };
+    await reload();
+  }, [instanceId, reload]);
+  const snapshot = data?.snapshot ?? null;
+  const error = failure !== null;
+  return { snapshot, error, reload, refresh, status: (snapshot?.status ?? 'unknown') as InstanceStatus };
 }
 
 export { useAction } from '@ologicos/sdk';

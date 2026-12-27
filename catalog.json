@@ -11,9 +11,9 @@
         "fr": "Supervision et administration d'instances AdGuard Home : DNS, journal des requêtes, réécritures locales, listes de filtrage",
         "en": "Monitoring and administration of AdGuard Home instances: DNS, query log, local rewrites, filter lists"
       },
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "network",
-      "minCoreVersion": "0.36.0",
+      "minCoreVersion": "0.37.0",
       "singleton": false,
       "interactions": [
         {
@@ -70,9 +70,9 @@
         "fr": "Gestion des zones et enregistrements DNS Cloudflare, DNS dynamique (DDNS), cache, sécurité de zone, tunnels et journal d'audit via l'API Cloudflare",
         "en": "Manage Cloudflare DNS zones and records, dynamic DNS (DDNS), cache, zone security, tunnels and the audit log through the Cloudflare API"
       },
-      "version": "1.1.1",
+      "version": "1.1.2",
       "category": "network",
-      "minCoreVersion": "0.36.0",
+      "minCoreVersion": "0.37.0",
       "singleton": false,
       "interactions": [],
       "dependencies": []
@@ -140,9 +140,9 @@
         "fr": "Photothèque Immich : supervision, albums, utilisateurs, bibliothèques externes et files de traitement.",
         "en": "Immich photo library: monitoring, albums, users, external libraries and processing queues."
       },
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "media",
-      "minCoreVersion": "0.36.0",
+      "minCoreVersion": "0.37.0",
       "singleton": false,
       "interactions": [
         {
@@ -191,9 +191,9 @@
         "fr": "Supervision des lectures en direct, du transcodage, des bibliothèques et des tâches planifiées de serveurs Jellyfin",
         "en": "Monitoring of live playback, transcoding, libraries and scheduled tasks on Jellyfin servers"
       },
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "media",
-      "minCoreVersion": "0.36.0",
+      "minCoreVersion": "0.37.0",
       "singleton": false,
       "interactions": [
         {
@@ -216,9 +216,9 @@
         "fr": "VPN maillé WireGuard : déploiement, configuration, surveillance et satellites",
         "en": "WireGuard mesh VPN: deployment, configuration, monitoring and satellites"
       },
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "network",
-      "minCoreVersion": "0.36.0",
+      "minCoreVersion": "0.37.0",
       "singleton": false,
       "interactions": [],
       "dependencies": []
@@ -250,9 +250,9 @@
         "fr": "Supervision et configuration de pare-feux OPNsense via l'API REST",
         "en": "Monitoring and configuration of OPNsense firewalls through the REST API"
       },
-      "version": "1.2.1",
+      "version": "1.2.2",
       "category": "network",
-      "minCoreVersion": "0.36.0",
+      "minCoreVersion": "0.37.0",
       "singleton": false,
       "interactions": [],
       "dependencies": []
@@ -284,9 +284,9 @@
         "fr": "Supervision des lectures en direct, du transcodage, des bibliothèques et de la maintenance de serveurs Plex Media Server",
         "en": "Live playback, transcoding, library and maintenance monitoring for Plex Media Server instances"
       },
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "media",
-      "minCoreVersion": "0.36.0",
+      "minCoreVersion": "0.37.0",
       "singleton": false,
       "interactions": [
         {
@@ -326,9 +326,9 @@
         "fr": "Supervision et administration de serveurs et clusters Proxmox VE via l'API REST",
         "en": "Monitoring and administration of Proxmox VE servers and clusters through the REST API"
       },
-      "version": "1.5.1",
+      "version": "1.5.2",
       "category": "virtualization",
-      "minCoreVersion": "0.36.0",
+      "minCoreVersion": "0.37.0",
       "singleton": false,
       "interactions": [],
       "dependencies": []
@@ -343,9 +343,9 @@
         "fr": "Supervision et pilotage de clients qBittorrent (WebUI API v2) : débits, torrents, mode vitesse alternative, ajout et contrôle",
         "en": "Monitor and control qBittorrent clients (WebUI API v2): speeds, torrents, alternative speed mode, adding and managing downloads"
       },
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "media",
-      "minCoreVersion": "0.36.0",
+      "minCoreVersion": "0.37.0",
       "singleton": false,
       "interactions": [
         {
@@ -402,9 +402,9 @@
         "fr": "Supervision et administration de serveurs TrueNAS Scale / Core : pools ZFS, datasets, disques, snapshots, services et alertes",
         "en": "Monitoring and administration of TrueNAS Scale / Core servers: ZFS pools, datasets, disks, snapshots, services and alerts"
       },
-      "version": "1.0.3",
+      "version": "1.0.4",
       "category": "storage",
-      "minCoreVersion": "0.36.0",
+      "minCoreVersion": "0.37.0",
       "singleton": false,
       "interactions": [],
       "dependencies": []
@@ -419,9 +419,9 @@
         "fr": "Téléphonie IP et passerelle SMS : solde, sous-comptes SIP, numéros DID, appels, messagerie vocale",
         "en": "IP telephony and SMS gateway: balance, SIP sub-accounts, DID numbers, calls, voicemail"
       },
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "telephony",
-      "minCoreVersion": "0.36.0",
+      "minCoreVersion": "0.37.0",
       "singleton": false,
       "interactions": [],
       "dependencies": []
@@ -464,9 +464,9 @@
         "fr": "Gérez et surveillez des sites WordPress via leur API REST native : articles, brouillons, commentaires, extensions, santé et latence.",
         "en": "Manage and monitor WordPress sites through their native REST API: posts, drafts, comments, plugins, health and latency."
       },
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "operations",
-      "minCoreVersion": "0.36.0",
+      "minCoreVersion": "0.37.0",
       "singleton": false,
       "interactions": [
         {
