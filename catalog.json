@@ -44,6 +44,23 @@
       "dependencies": []
     },
     {
+      "id": "domain-dns",
+      "name": {
+        "fr": "Domaines & DNS",
+        "en": "Domains & DNS"
+      },
+      "description": {
+        "fr": "DNS, DNS dynamique et suivi d'expiration des domaines : Route 53, Azure, Google, GoDaddy, easyDNS, DNS Made Easy, Cloudflare, DynDNS et DuckDNS",
+        "en": "DNS, dynamic DNS and domain expiry tracking: Route 53, Azure, Google, GoDaddy, easyDNS, DNS Made Easy, Cloudflare, DynDNS and DuckDNS"
+      },
+      "version": "1.0.0",
+      "category": "network",
+      "minCoreVersion": null,
+      "singleton": false,
+      "interactions": [],
+      "dependencies": []
+    },
+    {
       "id": "ftp-server",
       "name": {
         "fr": "Serveur FTP / FTPS",
