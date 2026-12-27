@@ -12,7 +12,7 @@ export default function ProtectionControl({ instanceId, snapshot, canAct, onSnap
   const left = useCountdown(p?.enabled === false ? p.pausedUntil : null);
   const send = async (body: { enabled: boolean; durationSec?: number }) => {
     setMenu(false);
-    const r = await run(() => post<{ snapshot: Snapshot }>(`${base(instanceId)}/protection`, body));
+    const r = await run(() => post<{ snapshot: Snapshot }>(`${base(instanceId)}/protection`, body), { success: true });
     if (r?.snapshot) onSnapshot(r.snapshot);
   };
   return (

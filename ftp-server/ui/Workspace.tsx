@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { apiFetch, Button, InstancePicker, Sparkline, StatusDot, inputClass, useAuthRole, useInstances, useOpenInstanceCreator } from '@ologicos/sdk';
+import { apiFetch, Button, InstancePicker, Sparkline, StatusDot, inputClass, useAuthRole, useInstances, useOpenInstanceCreator, StaleBadge } from '@ologicos/sdk';
 import { base, errCode, fmtBytes, usePolled, type AuthLog, type ServerStatus, type Stats } from './api';
 
 type Tab = 'status' | 'traffic' | 'log';
@@ -12,15 +12,15 @@ function Row({ k, children }: { k: string; children: React.ReactNode }) {
 
 function Status({ id }: { id: string }) {
   const { t } = useTranslation('mod:ftp-server');
-  const { data: st, error, reload } = usePolled<ServerStatus>(`${base}/instances/${id}/status`, 8_000);
+  const { data: st, error, reload, updatedAt, stale } = usePolled<ServerStatus>(`${base}/instances/${id}/status`, 8_000);
   const [msg, setMsg] = useState<string | null>(null);
   const apply = async () => { setMsg(null); try { await apiFetch(`${base}/instances/${id}/apply`, { method: 'POST', json: {} }); await reload(); } catch (e) { setMsg(t(`errors.${errCode(e)}`, { defaultValue: errCode(e) })); } };
   const regen = async () => { setMsg(null); try { await apiFetch(`${base}/instances/${id}/self-signed`, { method: 'POST', json: {} }); await reload(); } catch (e) { setMsg(t(`errors.${errCode(e)}`, { defaultValue: errCode(e) })); } };
-  if (error) return <p className="p-3 text-sm text-hud-danger" role="alert">{t(`errors.${error}`, { defaultValue: error })}</p>;
+  if (error && !st) return <p className="p-3 text-sm text-hud-danger" role="alert">{t(`errors.${error}`, { defaultValue: error })}</p>;
   if (!st) return <p className="p-3 text-sm text-hud-muted">…</p>;
   return (
     <div className="flex flex-col gap-3 p-3" data-testid="ftp-status">
-      <div className="flex items-center gap-3"><StatusDot status={st.state} />{st.issues.length > 0 && <span className="text-sm text-hud-warn">{st.issues.map((i) => t(`errors.${i}`, { defaultValue: i })).join(' · ')}</span>}</div>
+      <div className="flex items-center gap-3"><StatusDot status={st.state} /><StaleBadge stale={stale} updatedAt={updatedAt} />{st.issues.length > 0 && <span className="text-sm text-hud-warn">{st.issues.map((i) => t(`errors.${i}`, { defaultValue: i })).join(' · ')}</span>}</div>
       <dl>
         <Row k={t('status.address')}>{`ftp://${st.publicHost ?? t('status.host')}:${st.port ?? ''}`}{st.node ? ` (${t('status.satellite')})` : ''}</Row>
         <Row k={t('status.portLabel')}><span className={st.listening ? 'text-hud-ok' : 'text-hud-danger'}>{st.port} · {st.listening ? t('status.listening') : t(`errors.${st.listenCode ?? 'BIND_FAILED'}`, { defaultValue: st.listenCode ?? '' })}</span></Row>

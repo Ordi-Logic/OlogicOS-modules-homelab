@@ -9,7 +9,7 @@ export default function Ddns({ instanceId, canAct }: { instanceId: string; canAc
   const [fresh, setFresh] = useState<State | null>(null);
   const { run, busy, error } = useAction();
   const last = fresh ?? data?.last ?? null;
-  const go = (dryRun: boolean) => void run(async () => setFresh(await apiFetch<State>(`${base(instanceId)}/ddns/run`, { method: 'POST', json: { dryRun } })));
+  const go = (dryRun: boolean) => void run(async () => setFresh(await apiFetch<State>(`${base(instanceId)}/ddns/run`, { method: 'POST', json: { dryRun } })), { success: true });
   return (
     <HudPanel title={t('ddns.title')}>
       {data && !data.enabled && <p className="mb-2 text-sm text-hud-warn">{t('ddns.disabled')}</p>}

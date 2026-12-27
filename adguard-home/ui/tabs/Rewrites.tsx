@@ -38,13 +38,13 @@ export default function Rewrites({ instanceId, canAct }: { instanceId: string; c
   const add = async (ev: FormEvent) => {
     ev.preventDefault();
     const entry = { domain: form.domain.trim(), answer: form.answer.trim() };
-    const ok = await run(async () => { await post(`${base(instanceId)}/rewrites`, entry); if (replicate) await sync([entry]); return true; });
+    const ok = await run(async () => { await post(`${base(instanceId)}/rewrites`, entry); if (replicate) await sync([entry]); return true; }, { success: true });
     if (ok) { setForm({ domain: '', answer: '' }); await load(); }
   };
   const save = async () => {
     if (!edit) return;
     const update = { domain: edit.domain.trim(), answer: edit.answer.trim() };
-    const ok = await run(async () => { await put(`${base(instanceId)}/rewrites`, { target: { domain: edit.from.domain, answer: edit.from.answer }, update }); return true; });
+    const ok = await run(async () => { await put(`${base(instanceId)}/rewrites`, { target: { domain: edit.from.domain, answer: edit.from.answer }, update }); return true; }, { success: true });
     if (ok) { setEdit(null); await load(); }
   };
   const confirm = async () => {
@@ -53,7 +53,7 @@ export default function Rewrites({ instanceId, canAct }: { instanceId: string; c
     await run(async () => {
       if (p.kind === 'delete') await del(`${base(instanceId)}/rewrites?${qs(p.row)}`);
       else await sync((rows ?? []).map(({ domain, answer }) => ({ domain, answer })));
-    });
+    }, { success: true });
     setPending(null); await load();
   };
 
@@ -85,7 +85,7 @@ export default function Rewrites({ instanceId, canAct }: { instanceId: string; c
                         {editing ? (<><Button disabled={busy} onClick={() => void save()}>{t('save')}</Button><Button onClick={() => setEdit(null)}>{t('cancel')}</Button></>) : (
                           <>
                             <Button onClick={() => setEdit({ from: r, domain: r.domain, answer: r.answer })}>{t('rewrites.edit')}</Button>
-                            {others.length > 0 && <Button disabled={busy} onClick={() => void run(() => sync([{ domain: r.domain, answer: r.answer }]))}>{t('rewrites.replicateOne')}</Button>}
+                            {others.length > 0 && <Button disabled={busy} onClick={() => void run(() => sync([{ domain: r.domain, answer: r.answer }]), { success: true })}>{t('rewrites.replicateOne')}</Button>}
                             <Button onClick={() => setPending({ kind: 'delete', row: r })}>{t('rewrites.delete')}</Button>
                           </>)}
                       </td>)}

@@ -14,7 +14,7 @@ function Single({ instanceId }: { instanceId: string }) {
   const k = snapshot?.kpi ?? null;
   const toggle = async () => {
     const body = p?.enabled ? { enabled: false, durationSec: 300 } : { enabled: true };
-    const r = await run(() => post<{ snapshot: Snapshot }>(`${base(instanceId)}/protection`, body));
+    const r = await run(() => post<{ snapshot: Snapshot }>(`${base(instanceId)}/protection`, body), { success: true });
     if (r?.snapshot) setSnapshot(r.snapshot);
   };
   return (

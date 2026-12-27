@@ -48,3 +48,4 @@ Without HTTPS, credentials travel in clear text: use the HTTPS port or a TLS pro
 | Port refused or already used | Choose another allowed port. |
 | Certificate required, invalid or expired | Replace it or regenerate the self-signed one. |
 | The API requires a protected site | Enable authentication. |
+- The “Data as of …” badge means refreshing is failing: the status tab shows the last data received until the service is back.

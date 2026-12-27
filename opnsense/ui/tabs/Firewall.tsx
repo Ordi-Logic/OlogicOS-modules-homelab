@@ -23,19 +23,19 @@ export default function Firewall({ instanceId, canAct, pending, onChanged }: { i
   const b = base(instanceId);
 
   const after = () => { setDirty(true); rules.reload(); aliases.reload(); onChanged(); };
-  const toggle = (r: Rule) => void act.run(async () => { await post(`${b}/rules/${r.uuid}/toggle`, { enabled: !r.enabled }); after(); });
+  const toggle = (r: Rule) => void act.run(async () => { await post(`${b}/rules/${r.uuid}/toggle`, { enabled: !r.enabled }); after(); }, undefined, { success: true });
   const apply = () => void act.run(async () => { await post(`${b}/rules/apply`); await post(`${b}/aliases/apply`); setDirty(false); onChanged(); }, 'rules.applied');
   const saveRule = () => ruleForm && void act.run(async () => {
     const { uuid, ...body } = ruleForm;
     if (uuid) await put(`${b}/rules/${uuid}`, body); else await post(`${b}/rules`, body);
     setRuleForm(null); after();
-  });
+  }, undefined, { success: true });
   const saveAlias = () => aliasForm && void act.run(async () => {
     const { uuid, content, ...rest } = aliasForm;
     const body = { ...rest, content: content.split('\n').map((x) => x.trim()).filter(Boolean) };
     if (uuid) await put(`${b}/aliases/${uuid}`, body); else await post(`${b}/aliases`, body);
     setAliasForm(null); after();
-  });
+  }, undefined, { success: true });
 
   const fld = (label: string, el: React.ReactNode) => <label className="flex flex-col gap-1 text-sm"><span className="hud-label">{label}</span>{el}</label>;
   const txt = (k: keyof RuleForm) => <input className={inputClass} value={String(ruleForm?.[k] ?? '')} onChange={(e) => setRuleForm((f) => f && { ...f, [k]: e.target.value })} />;

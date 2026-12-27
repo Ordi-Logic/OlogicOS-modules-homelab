@@ -34,3 +34,4 @@ Sans FTPS, les mots de passe circulent en clair. L'option 2FA fait ignorer le se
 - **Port déjà utilisé** ou **refusé** : choisissez-en un autre.
 - **Source non partageable / en lecture seule** : ajustez ses droits dans le Gestionnaire de fichiers.
 - **Compte verrouillé** : trop d'échecs, patientez.
+- Le badge « Données datant de … » indique que l'actualisation échoue : l'onglet État affiche les dernières données reçues jusqu'au retour du service.

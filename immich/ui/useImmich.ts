@@ -67,16 +67,7 @@ export function useList<T>(instanceId: string, path: string, key: string) {
   return { items, error, reload: load };
 }
 
-/** Exécute une action serveur ; expose l'état occupé et le code d'erreur (jamais de message brut). */
-export function useAction() {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const run = useCallback(async <T,>(fn: () => Promise<T>): Promise<T | undefined> => {
-    setBusy(true); setError(null);
-    try { return await fn(); } catch (e) { setError(e instanceof ApiError ? e.message : 'error'); return undefined; } finally { setBusy(false); }
-  }, []);
-  return { run, busy, error };
-}
+export { useAction } from '@ologicos/sdk';
 
 export const send = <T,>(method: string, url: string, json?: unknown) => apiFetch<T>(url, { method, json: json ?? {} });
 

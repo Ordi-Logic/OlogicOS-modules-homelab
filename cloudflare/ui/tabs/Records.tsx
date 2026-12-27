@@ -27,21 +27,21 @@ export default function Records({ instanceId, zone, canAct }: { instanceId: stri
     if (PROXIABLE.has(form.type)) body.proxied = form.proxied;
     if (NEEDS_PRIO.has(form.type)) body.priority = Number(form.priority);
     if (form.comment.trim()) body.comment = form.comment.trim();
-    const ok = await run(async () => { await post(url, body); return true; });
+    const ok = await run(async () => { await post(url, body); return true; }, { success: true });
     if (ok) { setForm(empty); reload(); }
   };
   const save = async () => {
     if (!edit) return;
     const body: Record<string, unknown> = { content: edit.content.trim(), ttl: Number(edit.ttl) || 1 };
     if (edit.row.proxiable) body.proxied = edit.proxied;
-    const ok = await run(async () => { await patch(`${url}/${edit.row.id}`, body); return true; });
+    const ok = await run(async () => { await patch(`${url}/${edit.row.id}`, body); return true; }, { success: true });
     if (ok) { setEdit(null); reload(); }
   };
-  const toggleProxy = async (r: DnsRecord) => { if (await run(async () => { await patch(`${url}/${r.id}`, { proxied: !r.proxied }); return true; })) reload(); };
+  const toggleProxy = async (r: DnsRecord) => { if (await run(async () => { await patch(`${url}/${r.id}`, { proxied: !r.proxied }); return true; }, { success: true })) reload(); };
   const confirmDelete = async () => {
     if (!pending) return;
     const r = pending;
-    await run(async () => { await del(`${url}/${r.id}`); return true; });
+    await run(async () => { await del(`${url}/${r.id}`); return true; }, { success: true });
     setPending(null); reload();
   };
 

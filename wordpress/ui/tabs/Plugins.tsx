@@ -10,7 +10,7 @@ export default function Plugins({ instanceId, canAct, onChanged }: Props) {
   const { run, busy, error: actionError } = useAction();
   const toggle = async (p: Plugin) => {
     const next = p.status === 'active' ? 'inactive' : 'active';
-    if (await run(() => put(`${base(instanceId)}/plugins/${p.plugin}`, { status: next }))) { reload(); onChanged(); }
+    if (await run(() => put(`${base(instanceId)}/plugins/${p.plugin}`, { status: next }), { success: true })) { reload(); onChanged(); }
   };
   if (data === null) return <p className="text-sm text-hud-muted">{t('loading')}</p>;
   if (data === undefined) return <p role="alert" className="text-sm text-hud-danger">{errText(t, error)}</p>;

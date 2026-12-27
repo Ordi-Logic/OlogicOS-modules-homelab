@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { apiFetch, ApiError, useModuleEvents } from '@ologicos/sdk';
+import { apiFetch, useModuleEvents, useAction as useSdkAction, type RunOptions } from '@ologicos/sdk';
 
 export const MODULE = 'certificates';
 export const base = (id: string) => `/api/modules/${MODULE}/instances/${id}`;
@@ -35,13 +35,13 @@ export function useCerts(instanceId: string) {
   return { data, error, reload };
 }
 
-/** Action serveur : état occupé + code d'erreur (jamais de message brut). */
+/** Comme `useAction` du SDK, mais `run` indique si l'action a réussi. */
 export function useAction() {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const run = useCallback(async (fn: () => Promise<unknown>): Promise<boolean> => {
-    setBusy(true); setError(null);
-    try { await fn(); return true; } catch (e) { setError(e instanceof ApiError ? e.message : 'error'); return false; } finally { setBusy(false); }
-  }, []);
+  const { run: exec, busy, error } = useSdkAction();
+  const run = useCallback(async (fn: () => Promise<unknown>, opts?: RunOptions): Promise<boolean> => {
+    let ok = false;
+    await exec(async () => { await fn(); ok = true; }, opts);
+    return ok;
+  }, [exec]);
   return { run, busy, error };
 }

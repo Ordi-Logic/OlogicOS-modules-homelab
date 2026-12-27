@@ -24,7 +24,7 @@ export default function NewCertificate({ instanceId, kind, onClose, onCreated }:
   const submit = async () => {
     const [dnsModule, dnsInstanceId] = selected.split(':');
     const json = { names: list, keyType, autoRenew, ...(acme ? { challenge } : {}), ...(needsProvider ? { dnsModule, dnsInstanceId } : {}) };
-    if (await run(() => apiFetch(`${base(instanceId)}/certificates`, { method: 'POST', json }))) { onCreated(); onClose(); }
+    if (await run(() => apiFetch(`${base(instanceId)}/certificates`, { method: 'POST', json }), { success: true })) { onCreated(); onClose(); }
   };
 
   return (

@@ -14,7 +14,7 @@ export default function Services({ instanceId, snapshot: s, canAct, onChanged }:
   const act = useAction();
   const [confirm, setConfirm] = useState(false);
   const b = base(instanceId);
-  const svc = (name: string, action: string) => void act.run(async () => { await post(`${b}/services/${encodeURIComponent(name)}/${action}`); onChanged(); });
+  const svc = (name: string, action: string) => void act.run(async () => { await post(`${b}/services/${encodeURIComponent(name)}/${action}`); onChanged(); }, undefined, { success: true });
 
   return (
     <div className="flex flex-col gap-4">

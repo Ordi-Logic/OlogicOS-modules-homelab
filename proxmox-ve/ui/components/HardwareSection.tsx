@@ -52,7 +52,7 @@ export default function HardwareSection({ instanceId, node, type, url, cfg, canA
   const storages = (type === 'lxc' ? options?.storages.rootdir : options?.storages.images)?.map((s) => s.storage) ?? [];
   const storage = disk.storage || storages[0] || '';
   const disabled = !canAct || busy;
-  const apply = async (fn: () => Promise<unknown>) => { if (await run(fn) !== undefined) onChanged(); };
+  const apply = async (fn: () => Promise<unknown>) => { if (await run(fn, { success: true }) !== undefined) onChanged(); };
   const doConfirm = async () => {
     if (!confirm) return;
     await apply(() => del(`${url}/${confirm.kind === 'nic' ? 'net' : 'disks'}/${confirm.key}`));

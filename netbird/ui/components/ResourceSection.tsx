@@ -33,11 +33,11 @@ export default function ResourceSection({ instanceId, def, lists, canWrite, pare
       const r = await apiFetch<Record<string, unknown>>(`${target}${query}`, { method: form.item ? 'PUT' : 'POST', json: body });
       if (!form.item && def.secret && typeof r?.[def.secret] === 'string') setSecret(r[def.secret] as string);
       return true;
-    });
+    }, { success: true });
     if (ok) { setForm(null); reload(); }
   };
   const remove = async () => {
-    const ok = await action.run(async () => { await apiFetch(`${url}/${removing!.id}${query}`, { method: 'DELETE' }); return true; });
+    const ok = await action.run(async () => { await apiFetch(`${url}/${removing!.id}${query}`, { method: 'DELETE' }); return true; }, { success: true });
     if (ok) { setRemoving(null); reload(); }
   };
   const nameOf = (i: Item) => String(i.name ?? i.email ?? i.activity ?? i.id ?? '');

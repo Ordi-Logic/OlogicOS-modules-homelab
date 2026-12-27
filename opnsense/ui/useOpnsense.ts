@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { TFunction } from 'i18next';
-import { apiFetch, ApiError, useModuleEvents, type InstanceStatus } from '@ologicos/sdk';
+import { apiFetch, ApiError, useModuleEvents, type InstanceStatus, useAction as useSdkAction, type RunOptions } from '@ologicos/sdk';
 
 export const base = (id: string) => `/api/modules/opnsense/instances/${id}`;
 
@@ -77,20 +77,19 @@ export function useLive<T>(instanceId: string | undefined, path: string) {
   return { data, error, loading, reload: () => setN((x) => x + 1) };
 }
 
-/** Exécute une action serveur ; expose l'état occupé et le code d'erreur (jamais de message brut). */
+/** Exécute une action serveur ; `doneKey` affiche la confirmation dans l'onglet, `details` la validation ou la sortie de configtest. */
 export function useAction() {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const base = useSdkAction();
   const [done, setDone] = useState<string | null>(null);
-  const [details, setDetails] = useState<string[]>([]); // « champ: message » (validation) ou sortie de configtest
-  const run = useCallback(async <T,>(fn: () => Promise<T>, doneKey?: string): Promise<T | undefined> => {
-    setBusy(true); setError(null); setDone(null); setDetails([]);
-    try { const r = await fn(); if (doneKey) setDone(doneKey); return r; }
-    catch (e) { setError(e instanceof ApiError ? e.message : 'error'); setDetails(e instanceof ApiError ? e.details : []); return undefined; }
-    finally { setBusy(false); }
-  }, []);
-  const reset = useCallback(() => { setError(null); setDone(null); setDetails([]); }, []);
-  return { run, busy, error, done, details, reset };
+  const run = useCallback(async <T,>(fn: () => Promise<T>, doneKey?: string, opts?: RunOptions): Promise<T | undefined> => {
+    setDone(null);
+    let ok = false;
+    const result = await base.run(async () => { const value = await fn(); ok = true; return value; }, opts);
+    if (ok && doneKey) setDone(doneKey);
+    return result;
+  }, [base.run]);
+  const reset = useCallback(() => { base.reset(); setDone(null); }, [base.reset]);
+  return { ...base, run, done, reset };
 }
 
 export const post = <T,>(url: string, json?: unknown) => apiFetch<T>(url, { method: 'POST', json: json ?? {} });

@@ -35,3 +35,4 @@ Santé du ou des clusters.
 - **Maître injoignable** : vérifiez l'URL et le port.
 - **Port déjà utilisé**, **systemd ou curl absent** : corrigez la machine avant de réinstaller.
 - Format de réplication : 3 chiffres (autre centre, autre rack, même rack).
+- Le badge « Données datant de … » indique que l'actualisation échoue : l'onglet État affiche les dernières données reçues jusqu'au retour du service.

@@ -31,7 +31,7 @@ export default function PublishWizard({ instanceId, lookups, frontends, hasAcme,
     };
     setRes(await post<Result>(`${base(instanceId)}/haproxy/publish`, body));
     onDone();
-  });
+  }, undefined, { success: true });
   const out = act.details.length ? fieldErrors(act.details).other.join('\n') || act.details.join('\n') : '';
   const row = (label: string, ctl: React.ReactNode) => <label className="flex flex-col gap-1 text-sm"><span className="hud-label">{label}</span>{ctl}</label>;
 

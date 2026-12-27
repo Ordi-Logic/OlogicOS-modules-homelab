@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { TFunction } from 'i18next';
-import { apiFetch, ApiError, useModuleEvents, type InstanceStatus } from '@ologicos/sdk';
+import { apiFetch, ApiError, useModuleEvents, type InstanceStatus, useAction as useSdkAction } from '@ologicos/sdk';
 
 export const MODULE = 'netbird';
 export const base = (id: string) => `/api/modules/${MODULE}/instances/${id}`;
@@ -43,13 +43,7 @@ export function useResource<T>(url: string | null) {
   return { data, error, reload };
 }
 
-/** Action serveur : état occupé + code d'erreur (jamais de message brut). */
+/** Exécute une action serveur ; expose l'état occupé et le code d'erreur (jamais de message brut). */
 export function useAction() {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const run = useCallback(async <T,>(fn: () => Promise<T>): Promise<T | undefined> => {
-    setBusy(true); setError(null);
-    try { return await fn(); } catch (e) { setError(codeOf(e)); return undefined; } finally { setBusy(false); }
-  }, []);
-  return { run, busy, error, clear: () => setError(null) };
+  return useSdkAction({ codeOf });
 }

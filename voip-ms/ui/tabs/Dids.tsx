@@ -17,7 +17,7 @@ export default function Dids({ instanceId, snapshot, canAct, onChanged }: { inst
   const apply = async () => {
     if (!pending) return;
     const routing = pending.type === 'fwd' && pending.phone ? { type: 'fwd', phoneNumber: pending.phone } : { type: pending.type, value: pending.value };
-    const r = await run(() => post(`${base(instanceId)}/did/routing`, { did: pending.did.did, routing }));
+    const r = await run(() => post(`${base(instanceId)}/did/routing`, { did: pending.did.did, routing }), { success: true });
     if (r) { setPending(null); onChanged(); }
   };
 

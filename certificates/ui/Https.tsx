@@ -18,7 +18,7 @@ export default function Https() {
     setCerts(v.credentials.filter((c) => c.type === 'certificate'));
   }, []);
   useEffect(() => { void run(load); }, [run, load]);
-  const save = () => run(async () => { await apiFetch('/api/system/https', { method: 'PUT', json: { certificateId: chosen || null } }); await load(); });
+  const save = () => run(async () => { await apiFetch('/api/system/https', { method: 'PUT', json: { certificateId: chosen || null } }); await load(); }, { success: true });
   return (
     <div className="flex max-w-xl flex-col gap-3 text-sm">
       <p className="text-hud-muted">{t('https.intro')}</p>

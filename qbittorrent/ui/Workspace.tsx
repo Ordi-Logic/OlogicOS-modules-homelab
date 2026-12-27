@@ -30,7 +30,7 @@ function One({ instanceId }: { instanceId: string }) {
   const inspectedTorrent = inspected ? byHash.get(inspected) : undefined;
 
   const apply = (r: { snapshot?: Snapshot | null } | undefined) => { if (r?.snapshot) setSnapshot(r.snapshot); };
-  const act = async (path: string, body?: unknown) => apply(await run(() => post<{ snapshot: Snapshot | null }>(`${base(instanceId)}/${path}`, body)));
+  const act = async (path: string, body?: unknown) => apply(await run(() => post<{ snapshot: Snapshot | null }>(`${base(instanceId)}/${path}`, body), { success: true }));
   const sort = (k: SortKey) => setView((v) => ({ ...v, sort: k, dir: v.sort === k && v.dir === 'asc' ? 'desc' : 'asc' }));
   const toggle = (h: string) => setSelected((cur) => { const n = new Set(cur); if (n.has(h)) n.delete(h); else n.add(h); return n; });
   const toggleAll = () => setSelected((cur) => (rows.length > 0 && rows.every((r) => cur.has(r.hash)) ? new Set() : new Set(rows.map((r) => r.hash))));
