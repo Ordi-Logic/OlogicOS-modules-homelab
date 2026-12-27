@@ -1,0 +1,327 @@
+{
+  "id": "certificates",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "name": "module.name",
+  "description": "module.description",
+  "icon": "lock",
+  "category": "network",
+  "minCoreVersion": "0.35.0",
+  "connectors": [
+    "rest"
+  ],
+  "permissions": [
+    "certificates:publish",
+    "acme:http01",
+    "mcp:invoke",
+    "users:resolve"
+  ],
+  "satellite": {
+    "supported": false,
+    "reason": "Écrit dans le coffre-fort du maître."
+  },
+  "interactions": [
+    {
+      "module": "domain-dns",
+      "note": {
+        "fr": "Validation DNS-01 des certificats Let's Encrypt.",
+        "en": "DNS-01 validation of Let's Encrypt certificates."
+      }
+    },
+    {
+      "module": "cloudflare",
+      "note": {
+        "fr": "Validation DNS-01 des certificats Let's Encrypt.",
+        "en": "DNS-01 validation of Let's Encrypt certificates."
+      }
+    }
+  ],
+  "collections": [
+    {
+      "name": "certificates"
+    },
+    {
+      "name": "state"
+    }
+  ],
+  "instanceConfig": {
+    "autoGenerateFromSchema": true,
+    "schema": [
+      {
+        "key": "instanceName",
+        "type": "string",
+        "label": "module.fields.instanceName",
+        "required": true
+      },
+      {
+        "key": "kind",
+        "type": "select",
+        "label": "module.fields.kind",
+        "required": true,
+        "options": [
+          "internal-ca",
+          "letsencrypt",
+          "selfsigned"
+        ],
+        "default": "internal-ca"
+      },
+      {
+        "key": "caName",
+        "type": "string",
+        "label": "module.fields.caName"
+      },
+      {
+        "key": "email",
+        "type": "string",
+        "label": "module.fields.email"
+      },
+      {
+        "key": "environment",
+        "type": "select",
+        "label": "module.fields.environment",
+        "options": [
+          "staging",
+          "production"
+        ],
+        "default": "staging"
+      },
+      {
+        "key": "acceptTos",
+        "type": "boolean",
+        "label": "module.fields.acceptTos"
+      },
+      {
+        "key": "validityDays",
+        "type": "number",
+        "label": "module.fields.validityDays",
+        "min": 1,
+        "max": 825
+      }
+    ]
+  },
+  "jobs": [
+    {
+      "id": "renew",
+      "handler": "renew",
+      "defaultInterval": "12h",
+      "configurable": true
+    }
+  ],
+  "alertDefinitions": [
+    {
+      "eventKey": "certificates.renewal_failed",
+      "label": {
+        "fr": "Émission ou renouvellement en échec",
+        "en": "Issuance or renewal failed"
+      },
+      "description": {
+        "fr": "Un certificat n'a pas pu être émis ou renouvelé.",
+        "en": "A certificate could not be issued or renewed."
+      },
+      "defaultEnabled": true,
+      "defaultSeverity": "critical",
+      "defaultConsecutiveCount": 1
+    },
+    {
+      "eventKey": "certificates.cert_expiring",
+      "label": {
+        "fr": "Certificat bientôt expiré",
+        "en": "Certificate expiring"
+      },
+      "description": {
+        "fr": "Un certificat expire dans moins de N jours.",
+        "en": "A certificate expires in less than N days."
+      },
+      "defaultEnabled": true,
+      "defaultSeverity": "warning",
+      "defaultConsecutiveCount": 1,
+      "defaultThreshold": {
+        "value": 14,
+        "unit": "d",
+        "min": 1,
+        "max": 90
+      }
+    },
+    {
+      "eventKey": "certificates.manual_action_required",
+      "label": {
+        "fr": "Validation manuelle requise",
+        "en": "Manual validation required"
+      },
+      "description": {
+        "fr": "Des enregistrements TXT sont à créer à la main.",
+        "en": "TXT records must be created by hand."
+      },
+      "defaultEnabled": true,
+      "defaultSeverity": "warning",
+      "defaultConsecutiveCount": 1
+    }
+  ],
+  "events": [
+    "certificates.issued",
+    "certificates.renewed",
+    "certificates.renewal_failed",
+    "certificates.cert_expiring",
+    "certificates.manual_action_required"
+  ],
+  "mcp": {
+    "tools": [
+      {
+        "name": "certificates_list",
+        "description": "Liste les certificats d'un émetteur (noms, état, échéance). Aucune clé privée.",
+        "handler": "list",
+        "readOnly": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "certificates_get_status",
+        "description": "Résumé d'un émetteur : échecs, validations manuelles en attente, prochaine échéance.",
+        "handler": "getStatus",
+        "readOnly": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "certificates_issue",
+        "description": "Demande un certificat (rangé dans le coffre-fort). Let's Encrypt : challenge dns-01 (dnsModule + dnsInstanceId), http-01 ou dns-manual. L'émission est asynchrone : suivre avec certificates_list.",
+        "handler": "issue",
+        "destructive": false,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "names": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 50,
+              "items": {
+                "type": "string",
+                "maxLength": 253
+              },
+              "description": "Domaines (jokers *.x acceptés en DNS), IP pour la CA interne"
+            },
+            "challenge": {
+              "enum": [
+                "dns-01",
+                "http-01",
+                "dns-manual"
+              ]
+            },
+            "dnsModule": {
+              "enum": [
+                "domain-dns",
+                "cloudflare"
+              ]
+            },
+            "dnsInstanceId": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "keyType": {
+              "enum": [
+                "ec",
+                "rsa"
+              ]
+            },
+            "autoRenew": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "names"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "certificates_renew",
+        "description": "Renouvelle un certificat tout de suite (les services liés sont mis à jour).",
+        "handler": "renew",
+        "destructive": false,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "certId": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "certId (certificates_list)"
+            }
+          },
+          "required": [
+            "certId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "certificates_delete",
+        "description": "Supprime un certificat et son entrée du coffre (refusé s'il est utilisé).",
+        "handler": "remove",
+        "destructive": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "certId": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "certId (certificates_list)"
+            }
+          },
+          "required": [
+            "certId"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "ui": {
+    "widget": {
+      "supportsAggregate": true,
+      "defaultMultiInstanceMode": "auto",
+      "minStackedHeight": 3
+    },
+    "workspace": {}
+  },
+  "copilot": {
+    "aliases": [
+      "certificat",
+      "certificate",
+      "lets encrypt",
+      "acme",
+      "ssl",
+      "tls",
+      "https",
+      "ca interne"
+    ],
+    "recipes": [
+      {
+        "id": "issue-certificate",
+        "description": "Issue a TLS certificate and attach it to a service",
+        "triggers": [
+          "créer un certificat",
+          "certificat tls pour mon domaine",
+          "issue a certificate",
+          "renew my ssl certificate"
+        ],
+        "tools": [
+          "certificates_list",
+          "certificates_issue",
+          "certificates_renew"
+        ],
+        "steps": [
+          "`ologicos_list_instances` to find the certificate issuer and, for DNS-01, the DNS account (domain-dns or cloudflare).",
+          "Check with `certificates_list` that no certificate already covers the names.",
+          "`certificates_issue`, then `certificates_list` until the status is valid, manual or failed.",
+          "Tell the user to select the vault certificate in the service (web site, FTP server) that must use it."
+        ]
+      }
+    ]
+  }
+}

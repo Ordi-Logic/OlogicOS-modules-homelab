@@ -1,0 +1,128 @@
+{
+  "module": {
+    "name": "Certificates",
+    "description": "Let's Encrypt, internal CA and self-signed TLS certificates, stored in the vault and renewed automatically",
+    "fields": {
+      "instanceName": "Issuer name",
+      "kind": "Issuer type (internal CA, Let's Encrypt or self-signed)",
+      "caName": "Internal CA name",
+      "email": "Let's Encrypt email address",
+      "environment": "Let's Encrypt environment (staging = tests, not trusted by browsers)",
+      "acceptTos": "I accept the Let's Encrypt terms of service",
+      "validityDays": "Local certificate lifetime (days)"
+    }
+  },
+  "title": "Certificates",
+  "empty": "No issuer yet. Create a module instance.",
+  "none": "No certificate yet.",
+  "loading": "Loading…",
+  "loadError": "Could not load.",
+  "cancel": "Cancel",
+  "save": "Save",
+  "renew": "Renew",
+  "delete": "Delete",
+  "autoRenew": "Auto-renew",
+  "expires": "expires {{date}} ({{days}} d)",
+  "confirmDelete": "Delete certificate {{name}} and its vault entry?",
+  "tabs": {
+    "certificates": "Certificates",
+    "https": "Interface HTTPS"
+  },
+  "kinds": {
+    "internal-ca": "Internal CA",
+    "letsencrypt": "Let's Encrypt",
+    "selfsigned": "Self-signed"
+  },
+  "states": {
+    "pending": "Pending",
+    "issuing": "Issuing",
+    "valid": "Valid",
+    "failed": "Failed",
+    "manual": "Manual validation"
+  },
+  "challenges": {
+    "dns-01": "Automatic DNS (DNS-01)",
+    "http-01": "Web server, port 80 (HTTP-01)",
+    "dns-manual": "Manual DNS"
+  },
+  "challengeHints": {
+    "dns-01": "OlogicOS creates the TXT record at the DNS provider. Allows * wildcards.",
+    "http-01": "The domain must point to this server and port 80 be reachable from the Internet. No wildcard.",
+    "dns-manual": "You create the TXT records yourself, at every renewal."
+  },
+  "new": {
+    "title": "New certificate",
+    "names": "Names (space separated)",
+    "namesHintPublic": "Public domains; the first one is the main name.",
+    "namesHintLocal": "Host names or IP addresses.",
+    "challenge": "Domain validation",
+    "provider": "DNS account",
+    "noProvider": "No DNS account: add a Domains & DNS or Cloudflare instance.",
+    "keyType": "Key type",
+    "autoRenew": "Renew automatically",
+    "submit": "Request"
+  },
+  "manual": {
+    "intro": "Create these records at your DNS provider, wait for propagation, then validate (within 7 days).",
+    "validate": "Validate"
+  },
+  "ca": {
+    "download": "Download CA",
+    "hint": "Install this authority once on your devices (trusted root store): all its certificates will be trusted."
+  },
+  "https": {
+    "intro": "Serves the OlogicOS interface over HTTPS on a second port. Current HTTP access stays available.",
+    "certificate": "Vault certificate",
+    "disabled": "Disabled",
+    "listening": "Listening on port {{port}}, certificate valid until {{date}}."
+  },
+  "widget": {
+    "count_one": "{{count}} certificate",
+    "count_other": "{{count}} certificates",
+    "next": "{{name}} · {{days}} d",
+    "attention_one": "{{count}} needs attention",
+    "attention_other": "{{count}} need attention",
+    "open": "Open"
+  },
+  "errors": {
+    "invalid_names": "Invalid names.",
+    "invalid_names_public": "Let's Encrypt only accepts public domains.",
+    "wildcard_needs_dns": "A wildcard requires DNS validation.",
+    "dns_provider_required": "Choose a DNS account.",
+    "dns_provider_unavailable": "DNS account unreachable.",
+    "DNS_UNAVAILABLE": "DNS module unavailable.",
+    "DNS_ERROR": "The DNS provider rejected the change.",
+    "DNS_ZONE_NOT_FOUND": "No zone of this account contains this domain.",
+    "TOS_NOT_ACCEPTED": "Accept the terms of service in the issuer settings.",
+    "OWNER_UNAVAILABLE": "The account that requested this certificate is no longer active. Recreate it.",
+    "HTTP01_UNAVAILABLE": "HTTP validation unavailable.",
+    "PORT_IN_USE": "The port is already in use.",
+    "PORT_DENIED": "Port not allowed.",
+    "PORT_PROTOCOL_MISMATCH": "Port 80 is used by another protocol.",
+    "CHALLENGE_UNAVAILABLE": "This validation type is not offered for this domain.",
+    "ACME_UNREACHABLE": "Let's Encrypt unreachable.",
+    "acme_rateLimited": "Let's Encrypt rate limit reached: try again later.",
+    "acme_unauthorized": "Validation refused by Let's Encrypt (TXT or file not found).",
+    "acme_timeout": "Let's Encrypt did not answer in time.",
+    "acme_orderInvalid": "Order rejected by Let's Encrypt.",
+    "CREDENTIAL_IN_USE": "Certificate in use by a service: detach it first.",
+    "CERT_INVALID": "Invalid certificate or key.",
+    "busy": "Issuance in progress.",
+    "instance_disabled": "Instance disabled."
+  },
+  "events": {
+    "issued": "Certificate issued",
+    "renewed": "Certificate renewed",
+    "renewal_failed": "Certificate issuance failed",
+    "cert_expiring": "Certificate expiring",
+    "manual_action_required": "Manual DNS validation required"
+  },
+  "eventDetails": {
+    "issued": "{{name}}",
+    "renewed": "{{name}}",
+    "renewal_failed": "{{name}} ({{error}})",
+    "cert_expiring": "{{name}} : {{days}} d",
+    "manual_action_required": "{{name}}"
+  },
+  "eventActions": {}
+}
