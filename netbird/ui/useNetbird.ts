@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { TFunction } from 'i18next';
-import { apiFetch, ApiError, useModuleEvents, type InstanceStatus, useAction as useSdkAction } from '@ologicos/sdk';
+import { apiFetch, useModuleSnapshot, ApiError, type InstanceStatus, useAction as useSdkAction } from '@ologicos/sdk';
 
 export const MODULE = 'netbird';
 export const base = (id: string) => `/api/modules/${MODULE}/instances/${id}`;
@@ -15,15 +15,17 @@ export const errText = (t: TFunction, code: string | null | undefined) => (code 
 const codeOf = (e: unknown) => (e instanceof ApiError || (e instanceof Error && e.message === 'invalid_json') ? e.message : 'error');
 
 export function useSnapshot(instanceId: string) {
-  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
-  const last = useRef(0);
-  const load = useCallback(async () => {
-    last.current = Date.now();
-    try { setSnapshot((await apiFetch<{ snapshot: Snapshot | null }>(`${base(instanceId)}/latest`)).snapshot); } catch { /* dernier instantané conservé */ }
+  const fetch = useCallback(async (signal: AbortSignal) => {
+    const l = await apiFetch<{ snapshot: Snapshot | null }>(`${base(instanceId!)}/latest`, { signal });
+    return { snapshot: l.snapshot };
   }, [instanceId]);
-  useEffect(() => { setSnapshot(null); void load(); }, [load]);
-  useModuleEvents(MODULE, instanceId, () => { if (Date.now() - last.current >= 2000) void load(); });
-  const refresh = useCallback(async () => { await apiFetch(`${base(instanceId)}/refresh`, { method: 'POST', json: {} }).catch(() => undefined); await load(); }, [instanceId, load]);
+  const { data, reload } = useModuleSnapshot({ moduleId: MODULE, instanceId, fetch });
+  const refresh = useCallback(async () => {
+    if (!instanceId) return;
+    await apiFetch(`${base(instanceId)}/refresh`, { method: 'POST', json: {} }).catch(() => undefined);
+    await reload();
+  }, [instanceId, reload]);
+  const snapshot = data?.snapshot ?? null;
   return { snapshot, refresh, status: (snapshot?.status ?? 'unknown') as InstanceStatus };
 }
 

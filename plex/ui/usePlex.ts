@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { TFunction } from 'i18next';
-import { apiFetch, useModuleEvents, type InstanceStatus } from '@ologicos/sdk';
+import { apiFetch, useModuleSnapshot, type InstanceStatus } from '@ologicos/sdk';
 
 export const MODULE = 'plex';
 export const base = (id: string) => `/api/modules/${MODULE}/instances/${id}`;
@@ -32,38 +32,20 @@ const THROTTLE_MS = 2000;
 
 /** Dernier snapshot, rechargé (throttle 2 s) à chaque événement `plex.metrics` de l'instance. */
 export function useSnapshot(instanceId: string | undefined) {
-  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
-  const [error, setError] = useState(false);
-  const [lastEventAt, setLastEventAt] = useState(0);
-  const alive = useRef(true);
-  const last = useRef(0);
-
-  const load = useCallback(async () => {
-    if (!instanceId) return;
-    last.current = Date.now();
-    try {
-      const l = await apiFetch<{ snapshot: Snapshot | null }>(`${base(instanceId)}/latest`);
-      if (!alive.current) return;
-      setSnapshot(l.snapshot); setError(false);
-    } catch { if (alive.current) setError(true); }
+  const fetch = useCallback(async (signal: AbortSignal) => {
+    const l = await apiFetch<{ snapshot: Snapshot | null }>(`${base(instanceId!)}/latest`, { signal });
+    return { snapshot: l.snapshot };
   }, [instanceId]);
-
-  useEffect(() => {
-    alive.current = true; setSnapshot(null); setError(false);
-    void load();
-    return () => { alive.current = false; };
-  }, [load]);
-  useModuleEvents(MODULE, instanceId, (e) => {
-    if (e.type !== 'plex.metrics') return;
-    setLastEventAt(Date.now());
-    if (Date.now() - last.current >= THROTTLE_MS) void load();
-  });
+  const { data, error: failure, lastEventAt, reload, mutate } = useModuleSnapshot({ moduleId: MODULE, instanceId, fetch, events: 'plex.metrics', throttleMs: THROTTLE_MS });
+  const setSnapshot = useCallback((next: Snapshot | null) => mutate((cur) => ({ ...cur, snapshot: next })), [mutate]);
   const refresh = useCallback(async () => {
     if (!instanceId) return;
     await apiFetch(`${base(instanceId)}/refresh`, { method: 'POST', json: {} }).catch(() => undefined);
-    await load();
-  }, [instanceId, load]);
-  return { snapshot, setSnapshot, error, lastEventAt, reload: load, refresh, status: (snapshot?.status ?? 'unknown') as InstanceStatus };
+    await reload();
+  }, [instanceId, reload]);
+  const snapshot = data?.snapshot ?? null;
+  const error = failure !== null;
+  return { snapshot, setSnapshot, error, lastEventAt, reload, refresh, status: (snapshot?.status ?? 'unknown') as InstanceStatus };
 }
 
 export { useAction } from '@ologicos/sdk';
