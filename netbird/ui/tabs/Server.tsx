@@ -1,6 +1,6 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { apiFetch, Button } from '@ologicos/sdk';
+import { apiFetch, Button, useLiveInterval } from '@ologicos/sdk';
 import { Fields, type Value } from '../components/Fields';
 import Modal from '../components/Modal';
 import { base, errText, useAction, useResource } from '../useNetbird';
@@ -18,11 +18,7 @@ export default function ServerTab({ instanceId }: { instanceId: string }) {
   const [confirm, setConfirm] = useState<'deploy' | 'upgrade' | null>(null);
   const [out, setOut] = useState<string | null>(null);
   const running = data?.deploy?.status === 'running';
-  useEffect(() => {
-    if (!running) return undefined;
-    const timer = setInterval(reload, 3000);
-    return () => clearInterval(timer);
-  }, [running, reload]);
+  useLiveInterval(reload, running ? 3000 : null);
   const set = (k: string, value: Value) => setV((c) => ({ ...c, [k]: value }));
   const str = (k: string) => String(v[k] ?? '').trim();
   const post = <T,>(path: string, json: unknown) => apiFetch<T>(`${base(instanceId)}/server/${path}`, { method: 'POST', json });

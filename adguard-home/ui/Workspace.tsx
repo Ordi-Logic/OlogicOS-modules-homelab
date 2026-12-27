@@ -22,7 +22,7 @@ function One({ instanceId }: { instanceId: string }) {
   const [notice, setNotice] = useState<string | null>(null);
   const live = lastEventAt > 0 && Date.now() - lastEventAt < LIVE_MS * 60_000;
   const refreshFilters = async () => {
-    const r = await run(() => post<{ updated: number }>(`${base(instanceId)}/filters/refresh`));
+    const r = await run(() => post<{ updated: number }>(`${base(instanceId)}/filters/refresh`), { success: true });
     if (r) { setNotice(t('filters.refreshed', { count: r.updated })); setFiltersKey((k) => k + 1); }
   };
   return (

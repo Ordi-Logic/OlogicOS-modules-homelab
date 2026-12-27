@@ -28,14 +28,14 @@ export default function Filters({ instanceId, canAct, refreshKey }: { instanceId
   }, [instanceId]);
   useEffect(() => { setLists(null); void load(); }, [load, refreshKey]);
 
-  const toggle = async (l: FilterList) => { if (await run(() => put(`${base(instanceId)}/filters`, { url: l.url, enabled: !l.enabled, whitelist: l.kind === 'allow' }))) await load(); };
+  const toggle = async (l: FilterList) => { if (await run(() => put(`${base(instanceId)}/filters`, { url: l.url, enabled: !l.enabled, whitelist: l.kind === 'allow' }), { success: true })) await load(); };
   const addList = async (e: FormEvent) => {
     e.preventDefault();
-    if (await run(() => post(`${base(instanceId)}/filters`, { name: form.name.trim(), url: form.url.trim(), whitelist: form.whitelist }))) { setForm({ name: '', url: '', whitelist: false }); await load(); }
+    if (await run(() => post(`${base(instanceId)}/filters`, { name: form.name.trim(), url: form.url.trim(), whitelist: form.whitelist }), { success: true })) { setForm({ name: '', url: '', whitelist: false }); await load(); }
   };
   const remove = async () => {
     if (!rm) return;
-    await run(() => post(`${base(instanceId)}/filters/remove`, { url: rm.url, whitelist: rm.kind === 'allow' }));
+    await run(() => post(`${base(instanceId)}/filters/remove`, { url: rm.url, whitelist: rm.kind === 'allow' }), { success: true });
     setRm(null); await load();
   };
   const saveRules = async () => {

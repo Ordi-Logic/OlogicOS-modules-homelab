@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { apiFetch, Button, inputClass } from '@ologicos/sdk';
+import { apiFetch, Button, inputClass, useLiveInterval } from '@ologicos/sdk';
 import { base, errText, post, useAction, type EntryState, type LogEntry } from '../useAdguard';
 import ConfirmDialog from '../components/ConfirmDialog';
 
@@ -44,11 +44,7 @@ export default function QueryLog({ instanceId, canAct }: { instanceId: string; c
     } catch (e) { if (alive.current) setFailed(e instanceof Error ? e.message : 'error'); } finally { if (alive.current) setLoaded(true); }
   }, [url]);
   useEffect(() => { setLoaded(false); void load(); }, [load]);
-  useEffect(() => {
-    if (!live) return undefined;
-    const timer = setInterval(() => void load(), LIVE_MS);
-    return () => clearInterval(timer);
-  }, [live, load]);
+  useLiveInterval(load, live ? LIVE_MS : null);
 
   const older = async () => {
     const r = await run(() => apiFetch<{ entries: LogEntry[]; oldest: string | null }>(url(oldest ?? undefined)));

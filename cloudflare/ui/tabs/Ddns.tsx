@@ -11,7 +11,7 @@ export default function Ddns({ instanceId, canAct }: { instanceId: string; canAc
   const [shown, setShown] = useState<DdnsState | null>(null);
   const { run, busy, error } = useAction();
   const exec = async (dryRun: boolean) => {
-    const r = await run(() => post<DdnsState>(`${base(instanceId)}/ddns/run`, { dryRun }));
+    const r = await run(() => post<DdnsState>(`${base(instanceId)}/ddns/run`, { dryRun }), { success: true });
     if (r) { setShown({ ...r, ts: new Date().toISOString() }); if (!dryRun) reload(); }
   };
   const last = shown ?? data?.last ?? null;

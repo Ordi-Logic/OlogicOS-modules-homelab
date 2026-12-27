@@ -22,15 +22,15 @@ export default function Content({ instanceId, canAct, onChanged }: Props) {
   const create = async (e: FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
-    const p = await run(() => post<Post>(`${base(instanceId)}/posts`, { title: title.trim(), content, status: 'draft' }));
+    const p = await run(() => post<Post>(`${base(instanceId)}/posts`, { title: title.trim(), content, status: 'draft' }), { success: true });
     if (p) { setNotice(t('content.created', { title: p.title || t('content.untitled') })); setTitle(''); setContent(''); posts.reload(); onChanged(); }
   };
   const trash = async (p: Post) => {
     if (!window.confirm(t('content.confirmTrash', { title: p.title || t('content.untitled') }))) return;
-    if (await run(() => del(`${base(instanceId)}/posts/${p.id}`))) { posts.reload(); onChanged(); }
+    if (await run(() => del(`${base(instanceId)}/posts/${p.id}`), { success: true })) { posts.reload(); onChanged(); }
   };
   const moderate = async (c: Comment, next: 'approve' | 'trash') => {
-    if (await run(() => put(`${base(instanceId)}/comments/${c.id}`, { status: next }))) { comments.reload(); onChanged(); }
+    if (await run(() => put(`${base(instanceId)}/comments/${c.id}`, { status: next }), { success: true })) { comments.reload(); onChanged(); }
   };
 
   return (

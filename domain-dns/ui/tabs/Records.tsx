@@ -55,11 +55,11 @@ function Editable({ instanceId, zone, provider, canAct }: { instanceId: string; 
       type: form.type, name: form.name.trim(), values: form.values.split('\n').map((v) => (form.type === 'TXT' ? v : v.trim())).filter(Boolean), ttl: Number(form.ttl) || 3600,
       ...(provider.proxied && PROXIABLE.has(form.type) ? { proxied: form.proxied } : {}),
     };
-    if (await run(() => apiFetch(url, { method: form.editing ? 'PUT' : 'POST', json: body }))) { setForm(blank); reload(); }
+    if (await run(() => apiFetch(url, { method: form.editing ? 'PUT' : 'POST', json: body }), { success: true })) { setForm(blank); reload(); }
   };
   const remove = async () => {
     if (!pending) return;
-    await run(() => apiFetch(`${url}?type=${pending.type}&name=${encodeURIComponent(relative(pending.name))}`, { method: 'DELETE' }));
+    await run(() => apiFetch(`${url}?type=${pending.type}&name=${encodeURIComponent(relative(pending.name))}`, { method: 'DELETE' }), { success: true });
     setPending(null); reload();
   };
   const writable = (r: Rrset) => canAct && !r.readOnly && provider.types.includes(r.type);

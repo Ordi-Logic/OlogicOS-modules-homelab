@@ -14,7 +14,7 @@ function Single({ instanceId, compact }: { instanceId: string; compact: boolean 
   const down = status === 'down';
 
   const toggleTurtle = async () => {
-    const r = await run(() => post<{ snapshot: Snapshot }>(`${base(instanceId)}/transfer/toggle-alt-speed`, { enabled: !s?.altSpeed }));
+    const r = await run(() => post<{ snapshot: Snapshot }>(`${base(instanceId)}/transfer/toggle-alt-speed`, { enabled: !s?.altSpeed }), { success: true });
     if (r?.snapshot) setSnapshot(r.snapshot);
   };
 

@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { apiFetch, Button } from '@ologicos/sdk';
+import { apiFetch, Button, useLiveData } from '@ologicos/sdk';
 import { base, fmtBytes, fmtDate, fmtEta, fmtPct, fmtSpeed, type Torrent } from '../useQbit';
 
 const TABS = ['general', 'trackers', 'peers', 'files'] as const;
@@ -13,19 +13,12 @@ type Row = Record<string, string | number | boolean | null>;
 export default function Inspector({ instanceId, torrent, onClose }: { instanceId: string; torrent: Torrent; onClose: () => void }) {
   const { t, i18n } = useTranslation('mod:qbittorrent');
   const [tab, setTab] = useState<Tab>('general');
-  const [data, setData] = useState<Row | Row[] | null>(null);
-  const [failed, setFailed] = useState(false);
   const L = i18n.language;
 
-  useEffect(() => {
-    let alive = true;
-    setData(null); setFailed(false);
-    const load = () => apiFetch<{ data: Row | Row[] }>(`${base(instanceId)}/torrents/${torrent.hash}/${KIND[tab]}`)
-      .then((r) => { if (alive) { setData(r.data); setFailed(false); } }).catch(() => { if (alive) setFailed(true); });
-    void load();
-    const timer = setInterval(() => void load(), REFRESH_MS);
-    return () => { alive = false; clearInterval(timer); };
-  }, [instanceId, torrent.hash, tab]);
+  const url = `${base(instanceId)}/torrents/${torrent.hash}/${KIND[tab]}`;
+  const live = useLiveData<{ data: Row | Row[] }>((signal) => apiFetch(url, { signal }), { key: url, everyMs: REFRESH_MS });
+  const data = live.data?.data ?? null;
+  const failed = live.error !== null;
 
   const list = Array.isArray(data) ? data : [];
   const props = !Array.isArray(data) ? data : null;

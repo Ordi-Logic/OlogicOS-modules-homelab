@@ -9,7 +9,7 @@ function Row({ instanceId, cert, canAct, reload }: { instanceId: string; cert: C
   const { t, i18n } = useTranslation('mod:certificates');
   const { run, busy, error } = useAction();
   const url = `${base(instanceId)}/certificates/${cert.certId}`;
-  const act = async (fn: () => Promise<unknown>) => { await run(fn); reload(); };
+  const act = async (fn: () => Promise<unknown>) => { await run(fn, { success: true }); reload(); };
   const days = daysLeft(cert.notAfter);
   const code = error ?? cert.error;
   return (

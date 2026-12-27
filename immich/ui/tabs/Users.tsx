@@ -14,13 +14,13 @@ export default function Users({ instanceId, canAct }: { instanceId: string; canA
   const create = async (e: FormEvent) => {
     e.preventDefault();
     if (!valid) return;
-    const r = await run(() => send('POST', `${base(instanceId)}/users`, { name: f.name.trim(), email: f.email.trim(), password: f.password }));
+    const r = await run(() => send('POST', `${base(instanceId)}/users`, { name: f.name.trim(), email: f.email.trim(), password: f.password }), { success: true });
     setF({ name: '', email: '', password: '' }); // le mot de passe ne reste jamais en mémoire d'interface
     if (r) void reload();
   };
   const remove = async () => {
     if (!del) return;
-    await run(() => send('DELETE', `${base(instanceId)}/users/${encodeURIComponent(del.id)}`));
+    await run(() => send('DELETE', `${base(instanceId)}/users/${encodeURIComponent(del.id)}`), { success: true });
     setDel(null); void reload();
   };
   return (

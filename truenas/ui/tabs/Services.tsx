@@ -32,11 +32,11 @@ export default function Services({ instanceId, snapshot, canAct, onChanged }: { 
   const [pending, setPending] = useState<{ service: string; action: Act } | null>(null);
   const apply = async () => {
     if (!pending) return;
-    const r = await run(() => post(`${base(instanceId)}/services/${pending.service}/action`, { action: pending.action }));
+    const r = await run(() => post(`${base(instanceId)}/services/${pending.service}/action`, { action: pending.action }), { success: true });
     setPending(null);
     if (r) onChanged();
   };
-  const toggleAuto = async (service: string, enable: boolean) => { await run(() => post(`${base(instanceId)}/services/${service}/enable`, { enable })); onChanged(); };
+  const toggleAuto = async (service: string, enable: boolean) => { await run(() => post(`${base(instanceId)}/services/${service}/enable`, { enable }), { success: true }); onChanged(); };
   const services = (snapshot?.services ?? []).filter((s) => CONTROLLED.includes(s.name));
   return (
     <div className="flex flex-col gap-5">

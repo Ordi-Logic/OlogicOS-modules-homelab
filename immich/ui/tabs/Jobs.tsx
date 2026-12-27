@@ -11,7 +11,7 @@ export default function Jobs({ instanceId, jobs, canAct, onSnapshot }: { instanc
   const { run, busy, error } = useAction();
   const [confirm, setConfirm] = useState<{ name: string; command: Cmd } | null>(null);
   const exec = async (name: string, command: Cmd) => {
-    const r = await run(() => send<{ snapshot?: Snapshot }>('POST', `${base(instanceId)}/jobs/${encodeURIComponent(name)}`, { command }));
+    const r = await run(() => send<{ snapshot?: Snapshot }>('POST', `${base(instanceId)}/jobs/${encodeURIComponent(name)}`, { command }), { success: true });
     setConfirm(null);
     if (r?.snapshot) onSnapshot(r.snapshot);
   };

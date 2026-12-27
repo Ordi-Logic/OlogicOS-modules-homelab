@@ -35,3 +35,4 @@ Health of the cluster(s).
 - **Master unreachable**: check the URL and port.
 - **Port already used**, **systemd or curl missing**: fix the machine before reinstalling.
 - Replication format: 3 digits (other data center, other rack, same rack).
+- The “Data as of …” badge means refreshing is failing: the status tab shows the last data received until the service is back.

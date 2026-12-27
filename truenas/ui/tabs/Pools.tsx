@@ -18,7 +18,7 @@ function PoolCard({ instanceId, pool, canAct, onChanged }: { instanceId: string;
     return () => { alive = false; };
   }, [instanceId, pool.name]);
   const scan = pool.scan; const scrubbing = scan?.state === 'SCANNING' && scan.function === 'SCRUB';
-  const scrub = async () => { if (pool.id === null) return; await run(() => post(`${base(instanceId)}/pools/${pool.id}/scrub`, { action: scrubbing ? 'stop' : 'start' })); onChanged(); };
+  const scrub = async () => { if (pool.id === null) return; await run(() => post(`${base(instanceId)}/pools/${pool.id}/scrub`, { action: scrubbing ? 'stop' : 'start' }), { success: true }); onChanged(); };
   return (
     <article className="rounded-md border border-hud-border bg-hud-surface p-3" data-testid="truenas-pool-card">
       <header className="mb-2 flex items-center justify-between gap-2">

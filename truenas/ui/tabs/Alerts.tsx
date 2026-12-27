@@ -10,7 +10,7 @@ export default function Alerts({ instanceId, alerts, canAct, onChanged }: { inst
   const { run, busy, error } = useAction();
   const [showDismissed, setShowDismissed] = useState(false);
   const shown = alerts.filter((a) => showDismissed || !a.dismissed);
-  const toggle = async (a: AlertItem) => { await run(() => post(`${base(instanceId)}/alerts/${a.dismissed ? 'restore' : 'dismiss'}`, { alertId: a.id })); onChanged(); };
+  const toggle = async (a: AlertItem) => { await run(() => post(`${base(instanceId)}/alerts/${a.dismissed ? 'restore' : 'dismiss'}`, { alertId: a.id }), { success: true }); onChanged(); };
   return (
     <section>
       <div className="mb-2 flex items-center gap-4">

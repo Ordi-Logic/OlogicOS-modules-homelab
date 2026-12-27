@@ -34,3 +34,4 @@ Without FTPS, passwords travel in clear text. The 2FA option skips the second fa
 - **Port already used** or **refused**: choose another.
 - **Source not shareable / read-only**: adjust its rights in the File manager.
 - **Account locked**: too many failures, wait.
+- The “Data as of …” badge means refreshing is failing: the status tab shows the last data received until the service is back.

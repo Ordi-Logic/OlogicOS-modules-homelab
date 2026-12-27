@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { apiFetch, ApiError, Button, HudPanel, useAuthRole } from '@ologicos/sdk';
+import { apiFetch, ApiError, Button, HudPanel, useAuthRole, useLiveInterval } from '@ologicos/sdk';
 import { base, del, errText, post, useAction, type View } from '../useProxmox';
 import ConfirmDialog from '../components/ConfirmDialog';
 
@@ -33,11 +33,12 @@ function NodeCard({ row, data, multi, canAct, reload }: { row: View['nodes'][num
     catch (e) { setStatusError(e instanceof ApiError ? e.message : 'error'); }
   }, [url]);
   useEffect(() => { if (canAct && ssh) void loadStatus(); }, [canAct, ssh, loadStatus]);
+  useLiveInterval(loadStatus, running ? POLL_MS : null);
+  // Fin du suivi de l'installation : la liste des paquets a changé.
   useEffect(() => {
     if (!running) return;
-    const timer = setInterval(() => void loadStatus(), POLL_MS);
-    return () => { clearInterval(timer); void reload(); };
-  }, [running, loadStatus, reload]);
+    return () => { void reload(); };
+  }, [running, reload]);
 
   const refresh = async () => {
     setNote(null);

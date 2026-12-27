@@ -24,7 +24,7 @@ export default function Guests({ view, multi, canAct, onOpen, onChanged }: { vie
     && (!q || `${g.name} ${g.vmid}`.toLowerCase().includes(q.toLowerCase())));
 
   const exec = async (g: GuestRow, a: Act) => {
-    await run(() => post(`${guestUrl(g.instanceId, g as Pick<Guest, 'node' | 'type' | 'vmid'>)}/status/${a}`));
+    await run(() => post(`${guestUrl(g.instanceId, g as Pick<Guest, 'node' | 'type' | 'vmid'>)}/status/${a}`), { success: true });
     setConfirm(null); onChanged();
   };
   const click = (g: GuestRow, a: Act) => (NEEDS_CONFIRM.includes(a) ? setConfirm({ g, a }) : void exec(g, a));

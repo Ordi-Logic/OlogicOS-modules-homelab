@@ -15,7 +15,7 @@ export default function SnapshotDialog({ instanceId, dataset, onDone, onCancel }
   const { run, busy, error } = useAction();
   const ok = VALID.test(name);
   const submit = async () => {
-    const r = await run(() => post<{ id: string }>(`${base(instanceId)}/snapshots`, { dataset, name, recursive }));
+    const r = await run(() => post<{ id: string }>(`${base(instanceId)}/snapshots`, { dataset, name, recursive }), { success: true });
     if (r) onDone(r.id);
   };
   return (

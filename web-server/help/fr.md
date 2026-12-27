@@ -48,3 +48,4 @@ Sans HTTPS, les identifiants circulent en clair : utilisez le port HTTPS ou un p
 | Port refusé ou déjà utilisé | Choisissez un autre port autorisé. |
 | Certificat requis, invalide ou expiré | Remplacez le certificat ou régénérez l'auto-signé. |
 | L'API exige un site protégé | Activez l'authentification. |
+- Le badge « Données datant de … » indique que l'actualisation échoue : l'onglet État affiche les dernières données reçues jusqu'au retour du service.

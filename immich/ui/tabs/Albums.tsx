@@ -13,12 +13,12 @@ export default function Albums({ instanceId, canAct }: { instanceId: string; can
   const create = async (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
-    const r = await run(() => send('POST', `${base(instanceId)}/albums`, { name: name.trim() }));
+    const r = await run(() => send('POST', `${base(instanceId)}/albums`, { name: name.trim() }), { success: true });
     if (r) { setName(''); void reload(); }
   };
   const remove = async () => {
     if (!del) return;
-    await run(() => send('DELETE', `${base(instanceId)}/albums/${encodeURIComponent(del.id)}`));
+    await run(() => send('DELETE', `${base(instanceId)}/albums/${encodeURIComponent(del.id)}`), { success: true });
     setDel(null); void reload();
   };
   return (

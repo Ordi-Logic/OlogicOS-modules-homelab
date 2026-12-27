@@ -16,7 +16,7 @@ export default function Libraries({ instanceId, canAct }: { instanceId: string; 
   };
   const remove = async () => {
     if (!del) return;
-    await run(() => send('DELETE', `${base(instanceId)}/libraries/${encodeURIComponent(del.id)}`));
+    await run(() => send('DELETE', `${base(instanceId)}/libraries/${encodeURIComponent(del.id)}`), { success: true });
     setDel(null); void reload();
   };
   return (

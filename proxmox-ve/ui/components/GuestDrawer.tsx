@@ -62,7 +62,7 @@ export default function GuestDrawer({ guest: g, canAct, onClose, onChanged }: { 
   };
   const expectedName = cfg?.name || String(g.vmid);
   const remove = async () => {
-    const ok = await run(() => del(`${url}?confirmName=${encodeURIComponent(confirmName)}`));
+    const ok = await run(() => del(`${url}?confirmName=${encodeURIComponent(confirmName)}`), { success: true });
     setAskDelete(false);
     if (ok !== undefined) { await post(`${base(g.instanceId)}/refresh`).catch(() => undefined); onChanged(); onClose(); }
   };

@@ -44,16 +44,7 @@ export function useSnapshot(instanceId: string | undefined) {
   return { snapshot, error, reload: load, refresh, status: (snapshot?.status ?? 'unknown') as InstanceStatus };
 }
 
-/** Action serveur : état occupé + code d'erreur (jamais de message brut). */
-export function useAction() {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const run = useCallback(async <T,>(fn: () => Promise<T>): Promise<T | undefined> => {
-    setBusy(true); setError(null);
-    try { return await fn(); } catch (e) { setError(e instanceof ApiError ? e.message : 'error'); return undefined; } finally { setBusy(false); }
-  }, []);
-  return { run, busy, error };
-}
+export { useAction } from '@ologicos/sdk';
 
 export const post = <T,>(url: string, json?: unknown) => apiFetch<T>(url, { method: 'POST', json: json ?? {} });
 export const patch = <T,>(url: string, json: unknown) => apiFetch<T>(url, { method: 'PATCH', json });

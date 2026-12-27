@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { apiFetch, Button, InstancePicker, StatusDot, inputClass, useAuthRole, useInstances, useOpenInstanceCreator } from '@ologicos/sdk';
+import { apiFetch, Button, InstancePicker, StatusDot, inputClass, useAuthRole, useInstances, useOpenInstanceCreator, StaleBadge, useAction, type RunOptions } from '@ologicos/sdk';
 import { base, errCode, fmtBytes, usePolled, type DatabaseSource, type Identity, type Install, type Snapshot, type SshTarget, type Volume } from './api';
 
 type Tab = 'status' | 'volumes' | 'buckets' | 'identities' | 'install';
@@ -12,22 +12,21 @@ function Row({ k, children }: { k: string; children: React.ReactNode }) {
 function Err({ code }: { code: string }) { const { t } = useTranslation('mod:seaweedfs'); return <p className="p-3 text-sm text-hud-danger" role="alert">{t(`errors.${code}`, { defaultValue: t('errors.FAILED') })}</p>; }
 const q = (id: string) => `instanceId=${encodeURIComponent(id)}`;
 
-/** Exécute une action, affiche l'erreur éventuelle et recharge. */
-function useAction(reload: () => unknown) {
-  const [err, setErr] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const run = async (fn: () => Promise<unknown>) => { setBusy(true); setErr(null); try { await fn(); await reload(); } catch (e) { setErr(errCode(e)); } finally { setBusy(false); } };
+/** Exécute une action et recharge ; `success` notifie le résultat. */
+function useReloadingAction(reload: () => unknown) {
+  const { run: exec, busy, error: err } = useAction();
+  const run = async (fn: () => Promise<unknown>, opts?: RunOptions) => { await exec(async () => { await fn(); await reload(); }, opts); };
   return { err, busy, run };
 }
 
 function Status({ id }: { id: string }) {
   const { t } = useTranslation('mod:seaweedfs');
-  const { data: st, error } = usePolled<Snapshot>(`${base}/status?${q(id)}`, 10_000);
-  if (error) return <Err code={error} />;
+  const { data: st, error, updatedAt, stale } = usePolled<Snapshot>(`${base}/status?${q(id)}`, 10_000);
+  if (error && !st) return <Err code={error} />;
   if (!st) return <p className="p-3 text-sm text-hud-muted">…</p>;
   return (
     <div className="flex flex-col gap-3 p-3" data-testid="sw-status">
-      <div className="flex flex-wrap items-center gap-3"><StatusDot status={st.state} />{st.issues.map((i) => <span key={i} className="text-sm text-hud-warn">{t(`issues.${i}`, { defaultValue: i })}</span>)}</div>
+      <div className="flex flex-wrap items-center gap-3"><StatusDot status={st.state} /><StaleBadge stale={stale} updatedAt={updatedAt} />{st.issues.map((i) => <span key={i} className="text-sm text-hud-warn">{t(`issues.${i}`, { defaultValue: i })}</span>)}</div>
       <dl>
         <Row k={t('status.leader')}>{st.master?.leader || '—'}</Row>
         <Row k={t('status.version')}>{st.topology?.version || '—'}</Row>
@@ -47,15 +46,15 @@ function Status({ id }: { id: string }) {
 function Volumes({ id, canEdit }: { id: string; canEdit: boolean }) {
   const { t } = useTranslation('mod:seaweedfs');
   const { data, error, reload } = usePolled<{ volumes: Volume[] }>(`${base}/volumes?${q(id)}`, 20_000);
-  const { err, busy, run } = useAction(reload);
+  const { err, busy, run } = useReloadingAction(reload);
   const [repl, setRepl] = useState<Record<number, string>>({});
   const post = (path: string, json: object) => apiFetch(`${base}/${path}`, { method: 'POST', json: { instanceId: id, ...json } });
   return (
     <div className="flex flex-col gap-3 p-3" data-testid="sw-volumes">
       {error && <Err code={error} />}{err && <Err code={err} />}
       {canEdit && <div className="flex gap-2">
-        <Button disabled={busy} onClick={() => void run(() => post('volumes/grow', { count: 1 }))}>{t('volumes.grow')}</Button>
-        <Button disabled={busy} onClick={() => void run(() => post('volumes/vacuum', {}))}>{t('volumes.vacuum')}</Button>
+        <Button disabled={busy} onClick={() => void run(() => post('volumes/grow', { count: 1 }), { success: true })}>{t('volumes.grow')}</Button>
+        <Button disabled={busy} onClick={() => void run(() => post('volumes/vacuum', {}), { success: true })}>{t('volumes.vacuum')}</Button>
       </div>}
       <table className="w-full text-sm">
         <thead className="text-left text-hud-muted"><tr><th>#</th><th>{t('volumes.node')}</th><th>{t('volumes.size')}</th><th>{t('volumes.replication')}</th><th /></tr></thead>
@@ -63,7 +62,7 @@ function Volumes({ id, canEdit }: { id: string; canEdit: boolean }) {
           <tr key={`${v.id}-${v.node}`} className="border-t border-hud-border/50">
             <td>{v.id}</td><td className="font-mono">{v.node}</td><td>{fmtBytes(v.size)}{v.readOnly && <span className="ml-1 text-hud-warn">{t('volumes.readOnly')}</span>}</td>
             <td>{canEdit ? <span className="flex gap-1"><input className={`${inputClass} w-16`} aria-label={t('volumes.replication')} value={repl[v.id] ?? v.replication} maxLength={3} onChange={(e) => setRepl({ ...repl, [v.id]: e.target.value })} />
-              <Button disabled={busy || !/^[0-2]{3}$/.test(repl[v.id] ?? v.replication)} onClick={() => void run(() => post('volumes/replication', { volumeId: v.id, replication: repl[v.id] ?? v.replication }))}>{t('actions.apply')}</Button></span> : v.replication}</td><td />
+              <Button disabled={busy || !/^[0-2]{3}$/.test(repl[v.id] ?? v.replication)} onClick={() => void run(() => post('volumes/replication', { volumeId: v.id, replication: repl[v.id] ?? v.replication }), { success: true })}>{t('actions.apply')}</Button></span> : v.replication}</td><td />
           </tr>
         ))}</tbody>
       </table>
@@ -74,10 +73,10 @@ function Volumes({ id, canEdit }: { id: string; canEdit: boolean }) {
 function Buckets({ id, canEdit }: { id: string; canEdit: boolean }) {
   const { t } = useTranslation('mod:seaweedfs');
   const { data, error, reload } = usePolled<{ buckets: string[] }>(`${base}/buckets?${q(id)}`, 20_000);
-  const { err, busy, run } = useAction(reload);
+  const { err, busy, run } = useReloadingAction(reload);
   const [name, setName] = useState('');
   const [info, setInfo] = useState<string | null>(null);
-  const create = (e: FormEvent) => { e.preventDefault(); void run(async () => { await apiFetch(`${base}/buckets`, { method: 'POST', json: { instanceId: id, name } }); setName(''); }); };
+  const create = (e: FormEvent) => { e.preventDefault(); void run(async () => { await apiFetch(`${base}/buckets`, { method: 'POST', json: { instanceId: id, name } }); setName(''); }, { success: true }); };
   const toFm = (bucket: string) => void run(async () => { await apiFetch(`${base}/file-manager-source`, { method: 'POST', json: { instanceId: id, bucket } }); setInfo(t('buckets.sourceCreated', { bucket })); });
   return (
     <div className="flex flex-col gap-3 p-3" data-testid="sw-buckets">
@@ -86,7 +85,7 @@ function Buckets({ id, canEdit }: { id: string; canEdit: boolean }) {
       <ul className="text-sm">{(data?.buckets ?? []).map((b) => (
         <li key={b} className="flex items-center justify-between gap-2 border-t border-hud-border/50 py-1 first:border-0"><span className="font-mono">{b}</span>
           {canEdit && <span className="flex gap-2"><Button disabled={busy} onClick={() => toFm(b)}>{t('buckets.toFileManager')}</Button>
-            <Button disabled={busy} onClick={() => { if (window.confirm(t('buckets.confirmDelete', { bucket: b }))) void run(() => apiFetch(`${base}/buckets/${encodeURIComponent(b)}?${q(id)}`, { method: 'DELETE' })); }}>{t('actions.delete')}</Button></span>}
+            <Button disabled={busy} onClick={() => { if (window.confirm(t('buckets.confirmDelete', { bucket: b }))) void run(() => apiFetch(`${base}/buckets/${encodeURIComponent(b)}?${q(id)}`, { method: 'DELETE' }), { success: true }); }}>{t('actions.delete')}</Button></span>}
         </li>
       ))}</ul>
     </div>
@@ -96,7 +95,7 @@ function Buckets({ id, canEdit }: { id: string; canEdit: boolean }) {
 function Identities({ id }: { id: string }) {
   const { t } = useTranslation('mod:seaweedfs');
   const { data, error, reload } = usePolled<{ identities: Identity[] }>(`${base}/identities?${q(id)}`, 30_000);
-  const { err, busy, run } = useAction(reload);
+  const { err, busy, run } = useReloadingAction(reload);
   const [name, setName] = useState('');
   const [bucket, setBucket] = useState('');
   const [actions, setActions] = useState<string[]>(['Read', 'List']);
@@ -114,7 +113,7 @@ function Identities({ id }: { id: string }) {
       {created && <div className="rounded-md border border-hud-warn p-2 text-sm" role="status"><p className="text-hud-warn">{t('identities.showOnce')}</p><code className="block break-all">{created.accessKey}</code><code className="block break-all">{created.secretKey}</code><Button onClick={() => setCreated(null)}>{t('actions.close')}</Button></div>}
       <ul className="text-sm">{(data?.identities ?? []).map((i) => (
         <li key={i.name} className="flex items-center justify-between gap-2 border-t border-hud-border/50 py-1 first:border-0"><span><span className="font-mono">{i.name}</span> <span className="text-hud-muted">{i.actions.join(', ')} · {i.keys} {t('identities.keys')}</span></span>
-          <Button disabled={busy} onClick={() => { if (window.confirm(t('identities.confirmDelete', { name: i.name }))) void run(() => apiFetch(`${base}/identities/${encodeURIComponent(i.name)}?${q(id)}`, { method: 'DELETE' })); }}>{t('actions.delete')}</Button></li>
+          <Button disabled={busy} onClick={() => { if (window.confirm(t('identities.confirmDelete', { name: i.name }))) void run(() => apiFetch(`${base}/identities/${encodeURIComponent(i.name)}?${q(id)}`, { method: 'DELETE' }), { success: true }); }}>{t('actions.delete')}</Button></li>
       ))}</ul>
     </div>
   );
