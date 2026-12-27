@@ -27,6 +27,40 @@
       "dependencies": []
     },
     {
+      "id": "certificates",
+      "name": {
+        "fr": "Certificats",
+        "en": "Certificates"
+      },
+      "description": {
+        "fr": "Certificats TLS Let's Encrypt, autorité interne et auto-signés, rangés dans le coffre-fort et renouvelés automatiquement",
+        "en": "Let's Encrypt, internal CA and self-signed TLS certificates, stored in the vault and renewed automatically"
+      },
+      "version": "0.1.0",
+      "category": "network",
+      "minCoreVersion": "0.35.0",
+      "singleton": false,
+      "interactions": [
+        {
+          "module": "cloudflare",
+          "note": {
+            "fr": "Validation DNS-01 des certificats Let's Encrypt.",
+            "en": "DNS-01 validation of Let's Encrypt certificates."
+          }
+        },
+        {
+          "module": "domain-dns",
+          "note": {
+            "fr": "Validation DNS-01 des certificats Let's Encrypt.",
+            "en": "DNS-01 validation of Let's Encrypt certificates."
+          }
+        }
+      ],
+      "dependencies": [
+        "@peculiar/x509"
+      ]
+    },
+    {
       "id": "cloudflare",
       "name": {
         "fr": "Cloudflare",
