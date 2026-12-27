@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Icon, IconButton, inputClass, useIsPocket, useWorkspaceHandoff } from '@ologicos/sdk';
+import { Button, Icon, IconButton, inputClass, useIsActive, useIsPocket, useWorkspaceHandoff } from '@ologicos/sdk';
 import { toggleFavorite, useFavorites } from './favorites';
 import { CATEGORIES, TOOLS, type Tool } from './registry';
 
@@ -9,6 +9,7 @@ const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 export default function Workspace() {
   const { t } = useTranslation('mod:it-tools');
   const pocket = useIsPocket();
+  const visible = useIsActive();
   const favorites = useFavorites();
   const [activeId, setActiveId] = useState(TOOLS[0].id);
   // Les outils visités restent montés (masqués) : changer d'outil ne fait pas perdre la saisie. `nonce` sert au bouton Réinitialiser.
@@ -24,7 +25,9 @@ export default function Workspace() {
   };
   useWorkspaceHandoff('it-tools', (h) => { if (h.prompt) select(h.prompt); });
 
+  // Fenêtre réduite ou sur un autre bureau : Ctrl+K reste à la recherche globale.
   useEffect(() => {
+    if (!visible) return undefined;
     const onKey = (e: KeyboardEvent) => {
       if (!(e.ctrlKey || e.metaKey) || e.altKey || e.key.toLowerCase() !== 'k') return;
       // Seulement quand le focus est dans cette fenêtre, ou nulle part : ne pas voler Ctrl+K aux autres applications.
@@ -36,7 +39,7 @@ export default function Workspace() {
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, []);
+  }, [visible]);
 
   const q = fold(query.trim());
   const shown = q ? TOOLS.filter((x) => fold(`${t(`tools.${x.id}.name`)} ${t(`tools.${x.id}.keywords`)}`).includes(q)) : TOOLS;
