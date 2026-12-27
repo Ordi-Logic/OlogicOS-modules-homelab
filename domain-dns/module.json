@@ -1,0 +1,737 @@
+{
+  "id": "domain-dns",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "collections": [
+    {
+      "name": "state"
+    },
+    {
+      "name": "actions",
+      "timeField": "ts",
+      "ttlDays": 90
+    }
+  ],
+  "name": "module.name",
+  "description": "module.description",
+  "icon": "globe",
+  "category": "network",
+  "connectors": [
+    "rest"
+  ],
+  "instanceConfig": {
+    "autoGenerateFromSchema": false,
+    "credentialSlots": [
+      {
+        "id": "cloudflare",
+        "label": {
+          "fr": "Jeton Cloudflare",
+          "en": "Cloudflare token"
+        },
+        "accepts": [
+          {
+            "type": "api_token",
+            "map": {
+              "token": "cloudflareToken"
+            }
+          }
+        ]
+      },
+      {
+        "id": "route53",
+        "label": {
+          "fr": "Clés AWS",
+          "en": "AWS keys"
+        },
+        "accepts": [
+          {
+            "type": "username_password",
+            "map": {
+              "username": "awsAccessKeyId",
+              "password": "awsSecretKey"
+            }
+          }
+        ]
+      },
+      {
+        "id": "azure",
+        "label": {
+          "fr": "Application Azure",
+          "en": "Azure application"
+        },
+        "accepts": [
+          {
+            "type": "username_password",
+            "map": {
+              "username": "azureClientId",
+              "password": "azureClientSecret"
+            }
+          }
+        ]
+      },
+      {
+        "id": "godaddy",
+        "label": {
+          "fr": "Jeton GoDaddy",
+          "en": "GoDaddy token"
+        },
+        "accepts": [
+          {
+            "type": "api_token",
+            "map": {
+              "token": "godaddyToken"
+            }
+          }
+        ]
+      },
+      {
+        "id": "easydns",
+        "label": {
+          "fr": "Jeton et clé easyDNS",
+          "en": "easyDNS token and key"
+        },
+        "accepts": [
+          {
+            "type": "api_token",
+            "map": {
+              "token": "easydnsToken",
+              "tokenSecret": "easydnsKey"
+            }
+          }
+        ]
+      },
+      {
+        "id": "dnsmadeeasy",
+        "label": {
+          "fr": "Clés DNS Made Easy",
+          "en": "DNS Made Easy keys"
+        },
+        "accepts": [
+          {
+            "type": "username_password",
+            "map": {
+              "username": "dnsmeApiKey",
+              "password": "dnsmeSecretKey"
+            }
+          }
+        ]
+      },
+      {
+        "id": "dyndns",
+        "label": {
+          "fr": "Compte DynDNS",
+          "en": "DynDNS account"
+        },
+        "accepts": [
+          {
+            "type": "username_password",
+            "map": {
+              "username": "dyndnsUser",
+              "password": "dyndnsKey"
+            }
+          }
+        ]
+      },
+      {
+        "id": "duckdns",
+        "label": {
+          "fr": "Jeton DuckDNS",
+          "en": "DuckDNS token"
+        },
+        "accepts": [
+          {
+            "type": "api_token",
+            "map": {
+              "token": "duckdnsToken"
+            }
+          }
+        ]
+      }
+    ],
+    "schema": [
+      {
+        "key": "instanceName",
+        "type": "string",
+        "label": "module.fields.instanceName",
+        "required": true
+      },
+      {
+        "key": "provider",
+        "type": "select",
+        "label": "module.fields.provider",
+        "required": true,
+        "options": [
+          "route53",
+          "azure",
+          "google",
+          "godaddy",
+          "easydns",
+          "dnsmadeeasy",
+          "cloudflare",
+          "dyndns",
+          "duckdns"
+        ],
+        "target": true
+      },
+      {
+        "key": "cloudflareToken",
+        "type": "secret",
+        "label": "module.fields.cloudflareToken",
+        "encrypted": true
+      },
+      {
+        "key": "awsAccessKeyId",
+        "type": "string",
+        "label": "module.fields.awsAccessKeyId"
+      },
+      {
+        "key": "awsSecretKey",
+        "type": "secret",
+        "label": "module.fields.awsSecretKey",
+        "encrypted": true
+      },
+      {
+        "key": "azureTenantId",
+        "type": "string",
+        "label": "module.fields.azureTenantId"
+      },
+      {
+        "key": "azureClientId",
+        "type": "string",
+        "label": "module.fields.azureClientId"
+      },
+      {
+        "key": "azureSubscriptionId",
+        "type": "string",
+        "label": "module.fields.azureSubscriptionId"
+      },
+      {
+        "key": "azureClientSecret",
+        "type": "secret",
+        "label": "module.fields.azureClientSecret",
+        "encrypted": true
+      },
+      {
+        "key": "googleServiceAccount",
+        "type": "secret",
+        "label": "module.fields.googleServiceAccount",
+        "encrypted": true
+      },
+      {
+        "key": "godaddyToken",
+        "type": "secret",
+        "label": "module.fields.godaddyToken",
+        "encrypted": true
+      },
+      {
+        "key": "easydnsUser",
+        "type": "string",
+        "label": "module.fields.easydnsUser"
+      },
+      {
+        "key": "easydnsToken",
+        "type": "secret",
+        "label": "module.fields.easydnsToken",
+        "encrypted": true
+      },
+      {
+        "key": "easydnsKey",
+        "type": "secret",
+        "label": "module.fields.easydnsKey",
+        "encrypted": true
+      },
+      {
+        "key": "easydnsSandbox",
+        "type": "boolean",
+        "label": "module.fields.easydnsSandbox",
+        "default": false,
+        "target": true
+      },
+      {
+        "key": "dnsmeApiKey",
+        "type": "string",
+        "label": "module.fields.dnsmeApiKey"
+      },
+      {
+        "key": "dnsmeSecretKey",
+        "type": "secret",
+        "label": "module.fields.dnsmeSecretKey",
+        "encrypted": true
+      },
+      {
+        "key": "dyndnsUser",
+        "type": "string",
+        "label": "module.fields.dyndnsUser"
+      },
+      {
+        "key": "dyndnsKey",
+        "type": "secret",
+        "label": "module.fields.dyndnsKey",
+        "encrypted": true
+      },
+      {
+        "key": "duckdnsToken",
+        "type": "secret",
+        "label": "module.fields.duckdnsToken",
+        "encrypted": true
+      },
+      {
+        "key": "watchDomains",
+        "type": "string",
+        "label": "module.fields.watchDomains"
+      },
+      {
+        "key": "manualExpiry",
+        "type": "string",
+        "label": "module.fields.manualExpiry"
+      },
+      {
+        "key": "expiryWarnDays",
+        "type": "number",
+        "label": "module.fields.expiryWarnDays",
+        "min": 1,
+        "max": 365,
+        "default": 30
+      },
+      {
+        "key": "pollingIntervalSec",
+        "type": "number",
+        "label": "module.fields.pollingIntervalSec",
+        "min": 60,
+        "max": 3600,
+        "default": 300
+      },
+      {
+        "key": "ddnsEnabled",
+        "type": "boolean",
+        "label": "module.fields.ddnsEnabled",
+        "default": false
+      },
+      {
+        "key": "ddnsRecords",
+        "type": "string",
+        "label": "module.fields.ddnsRecords"
+      },
+      {
+        "key": "ddnsIpv6",
+        "type": "boolean",
+        "label": "module.fields.ddnsIpv6",
+        "default": false
+      }
+    ]
+  },
+  "jobs": [
+    {
+      "id": "collect",
+      "handler": "collect",
+      "defaultInterval": "30s",
+      "configurable": false
+    }
+  ],
+  "alertDefinitions": [
+    {
+      "eventKey": "domain-dns.down",
+      "label": {
+        "fr": "Fournisseur DNS injoignable",
+        "en": "DNS provider unreachable"
+      },
+      "description": {
+        "fr": "L'API ne répond plus ou refuse les identifiants.",
+        "en": "The API stopped responding or rejects the credentials."
+      },
+      "defaultEnabled": true,
+      "defaultSeverity": "critical",
+      "defaultConsecutiveCount": 1
+    },
+    {
+      "eventKey": "domain-dns.domain.expiring",
+      "label": {
+        "fr": "Domaine bientôt expiré",
+        "en": "Domain expiring"
+      },
+      "description": {
+        "fr": "Un domaine suivi arrive à échéance.",
+        "en": "A tracked domain is about to expire."
+      },
+      "defaultEnabled": true,
+      "defaultSeverity": "warning",
+      "defaultConsecutiveCount": 1
+    },
+    {
+      "eventKey": "domain-dns.nameservers.changed",
+      "label": {
+        "fr": "Serveurs de noms modifiés",
+        "en": "Name servers changed"
+      },
+      "description": {
+        "fr": "Les serveurs de noms d'un domaine suivi ont changé.",
+        "en": "The name servers of a tracked domain changed."
+      },
+      "defaultEnabled": true,
+      "defaultSeverity": "warning",
+      "defaultConsecutiveCount": 1
+    },
+    {
+      "eventKey": "domain-dns.ddns.failed",
+      "label": {
+        "fr": "Échec de la mise à jour DDNS",
+        "en": "DDNS update failed"
+      },
+      "description": {
+        "fr": "Un nom n'a pas pu être mis à jour.",
+        "en": "A name could not be updated."
+      },
+      "defaultEnabled": true,
+      "defaultSeverity": "warning",
+      "defaultConsecutiveCount": 1
+    }
+  ],
+  "events": [
+    "domain-dns.metrics",
+    "domain-dns.down",
+    "domain-dns.recovered",
+    "domain-dns.domain.expiring",
+    "domain-dns.domain.renewed",
+    "domain-dns.nameservers.changed",
+    "domain-dns.record-changed",
+    "domain-dns.ddns.updated",
+    "domain-dns.ddns.failed",
+    "domain-dns.ddns.recovered",
+    "domain-dns.action"
+  ],
+  "mcp": {
+    "tools": [
+      {
+        "name": "domain_dns_get_status",
+        "description": "État d'un compte DNS : fournisseur, zones, domaines suivis (expiration, serveurs de noms) et DDNS.",
+        "handler": "getStatus",
+        "readOnly": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "domain_dns_list_zones",
+        "description": "Liste les zones (domaines) gérées par le compte.",
+        "handler": "listZones",
+        "readOnly": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "domain_dns_list_records",
+        "description": "Liste les ensembles d'enregistrements d'une zone (filtres type et nom).",
+        "handler": "listRecords",
+        "readOnly": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "zone": {
+              "type": "string",
+              "maxLength": 253,
+              "description": "Nom de zone (example.com)"
+            },
+            "type": {
+              "enum": [
+                "A",
+                "AAAA",
+                "CNAME",
+                "MX",
+                "TXT",
+                "SRV",
+                "CAA",
+                "NS",
+                "PTR"
+              ]
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 100
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "zone"
+          ]
+        }
+      },
+      {
+        "name": "domain_dns_create_record",
+        "description": "Crée un ensemble d'enregistrements (refusé s'il existe déjà).",
+        "handler": "createRecord",
+        "destructive": false,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "zone": {
+              "type": "string",
+              "maxLength": 253,
+              "description": "Nom de zone (example.com)"
+            },
+            "type": {
+              "enum": [
+                "A",
+                "AAAA",
+                "CNAME",
+                "MX",
+                "TXT",
+                "SRV",
+                "CAA",
+                "NS",
+                "PTR"
+              ]
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 255,
+              "description": "Nom relatif, complet ou @"
+            },
+            "values": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 20,
+              "items": {
+                "type": "string",
+                "maxLength": 2048
+              },
+              "description": "Valeurs. MX « 10 hôte », SRV « prio poids port cible », CAA « 0 issue \"ca\" »"
+            },
+            "ttl": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 86400
+            },
+            "proxied": {
+              "type": "boolean",
+              "description": "Cloudflare seulement"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "zone",
+            "type",
+            "name",
+            "values"
+          ]
+        }
+      },
+      {
+        "name": "domain_dns_update_record",
+        "description": "Remplace les valeurs d'un ensemble existant. Peut rediriger du trafic en production.",
+        "handler": "updateRecord",
+        "destructive": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "zone": {
+              "type": "string",
+              "maxLength": 253,
+              "description": "Nom de zone (example.com)"
+            },
+            "type": {
+              "enum": [
+                "A",
+                "AAAA",
+                "CNAME",
+                "MX",
+                "TXT",
+                "SRV",
+                "CAA",
+                "NS",
+                "PTR"
+              ]
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 255,
+              "description": "Nom relatif, complet ou @"
+            },
+            "values": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 20,
+              "items": {
+                "type": "string",
+                "maxLength": 2048
+              },
+              "description": "Valeurs. MX « 10 hôte », SRV « prio poids port cible », CAA « 0 issue \"ca\" »"
+            },
+            "ttl": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 86400
+            },
+            "proxied": {
+              "type": "boolean",
+              "description": "Cloudflare seulement"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "zone",
+            "type",
+            "name",
+            "values"
+          ]
+        }
+      },
+      {
+        "name": "domain_dns_delete_record",
+        "description": "Supprime un ensemble d'enregistrements (toutes ses valeurs).",
+        "handler": "deleteRecord",
+        "destructive": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "zone": {
+              "type": "string",
+              "maxLength": 253,
+              "description": "Nom de zone (example.com)"
+            },
+            "type": {
+              "enum": [
+                "A",
+                "AAAA",
+                "CNAME",
+                "MX",
+                "TXT",
+                "SRV",
+                "CAA",
+                "NS",
+                "PTR"
+              ]
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 255
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "zone",
+            "type",
+            "name"
+          ]
+        }
+      },
+      {
+        "name": "domain_dns_get_ddns_status",
+        "description": "État du DNS dynamique : IP publique et ce qui serait mis à jour (aucune écriture).",
+        "handler": "getDdnsStatus",
+        "readOnly": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "domain_dns_run_ddns_now",
+        "description": "Force la synchronisation DDNS : modifie les enregistrements suivis avec l'IP publique actuelle.",
+        "handler": "runDdnsNow",
+        "destructive": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "ui": {
+    "widget": {
+      "supportsAggregate": true,
+      "defaultMultiInstanceMode": "auto",
+      "minStackedHeight": 3
+    },
+    "workspace": {},
+    "settings": {}
+  },
+  "copilot": {
+    "aliases": [
+      "domaines",
+      "domain",
+      "route53",
+      "godaddy",
+      "easydns",
+      "duckdns",
+      "dyndns",
+      "azure dns",
+      "google dns",
+      "dns made easy"
+    ],
+    "recipes": [
+      {
+        "id": "dns-change",
+        "description": "Inspect, create or modify a DNS record safely, then verify",
+        "triggers": [
+          "ajouter un enregistrement route 53",
+          "modifier le dns route 53",
+          "add a route 53 record",
+          "change godaddy dns"
+        ],
+        "tools": [
+          "domain_dns_list_zones",
+          "domain_dns_list_records",
+          "domain_dns_create_record",
+          "domain_dns_update_record",
+          "domain_dns_delete_record"
+        ],
+        "steps": [
+          "`domain_dns_list_zones` to find the zone, then `domain_dns_list_records` filtered by name.",
+          "State the change (type, name, old → new values, TTL) and its impact.",
+          "Create with `domain_dns_create_record`; update or delete only after the user confirms (human approval).",
+          "Re-list to confirm the final state."
+        ]
+      },
+      {
+        "id": "domain-expiry",
+        "description": "Check which domains expire soon and whether name servers are as expected",
+        "triggers": [
+          "expiration de domaine",
+          "mes domaines expirent",
+          "domain expiry",
+          "renew domain"
+        ],
+        "tools": [
+          "domain_dns_get_status"
+        ],
+        "steps": [
+          "`domain_dns_get_status` and read `domains` (expires, daysLeft, nameServers, autoRenew, source).",
+          "List those below 60 days first; say when the date is unknown.",
+          "This module cannot renew: tell the user to renew at the registrar."
+        ]
+      },
+      {
+        "id": "ddns-troubleshoot",
+        "description": "Diagnose a dynamic DNS that does not follow the public IP",
+        "triggers": [
+          "duckdns",
+          "dyndns",
+          "duckdns ne suit plus mon ip",
+          "dynamic dns duckdns"
+        ],
+        "tools": [
+          "domain_dns_get_ddns_status",
+          "domain_dns_run_ddns_now"
+        ],
+        "steps": [
+          "`domain_dns_get_ddns_status`: compare the public IP with each tracked name and read `error`.",
+          "`suspended` means the provider refused the request: have the user fix credentials or host names first.",
+          "`domain_dns_run_ddns_now` after approval, then check again."
+        ]
+      }
+    ]
+  }
+}
