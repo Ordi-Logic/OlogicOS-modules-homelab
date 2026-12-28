@@ -11,7 +11,9 @@ import { policyOf, inSchedule, filterSample } from '../backend/policy.js';
 import { distance, evaluate, replaceZones } from '../backend/zones.js';
 import { createTiles, checkTileUrl } from '../backend/tiles.js';
 import { snapshot } from '../backend/store.js';
-import { sendLocate } from '../backend/commands.js';
+import { sendLocate, sendUpdate } from '../backend/commands.js';
+import { createHash } from 'node:crypto';
+import { createReleases, compareVersions, updateInfo } from '../backend/release.js';
 
 /** Mini-collection : égalité, `$gt`, `$set`, upsert. */
 function collection() {
@@ -277,4 +279,87 @@ test('tuiles : https obligatoire, coordonnées bornées, cache, réponse non ima
   type = 'text/html';
   await assert.rejects(tiles.get(1, 1, 0), { statusCode: 502 });
   for (const bad of ['http://t/{z}/{x}/{y}', 'https://t/{z}/{x}', 'https://a:b@t/{z}/{x}/{y}']) assert.throws(() => checkTileUrl(bad), { code: 'INVALID_URL' });
+});
+
+const APK = Buffer.from('apk de test');
+const SHA = createHash('sha256').update(APK).digest('hex');
+const ASSET = 'https://github.com/Ordi-Logic/OlogicOS/releases/download/android-v0.5.0/OlogicOS.apk';
+
+/** GitHub simulé : liste des releases, redirection vers le stockage, puis le fichier. */
+function github({ location = 'https://release-assets.githubusercontent.com/f', body = APK } = {}) {
+  const asked = [];
+  const release = (tag, extra) => ({ tag_name: tag, assets: [{ name: 'OlogicOS.apk', size: APK.length, digest: `sha256:${SHA}`, browser_download_url: ASSET }], ...extra });
+  return {
+    asked,
+    async request({ url }) {
+      asked.push(url);
+      if (url.startsWith('https://api.github.com/')) return { ok: true, status: 200, headers: {}, body: [release('v9.9.9'), release('android-v0.4.0'), release('android-v0.5.0'), release('android-v0.6.0', { draft: true })] };
+      if (url === ASSET) return { ok: false, status: 302, headers: { location }, body: Buffer.alloc(0) };
+      return { ok: true, status: 200, headers: {}, body };
+    },
+  };
+}
+
+test('versions : comparaison numérique, version illisible ignorée', () => {
+  assert.ok(compareVersions('0.10.0', '0.9.9') > 0);
+  assert.equal(compareVersions('1.0.0', '1.0.0'), 0);
+  assert.equal(compareVersions('1.0', '1.0.0'), null);
+  assert.deepEqual(updateInfo({ device: { appVersion: '0.3.2' } }, { version: '0.5.0' }), { latest: '0.5.0', available: true, supported: false });
+  assert.equal(updateInfo({ device: {} }, { version: '0.5.0' }).available, false);
+});
+
+test('APK : dernière release Android, redirection GitHub suivie, un seul téléchargement', async () => {
+  const rest = github();
+  const releases = createReleases({ connectors: { rest } });
+  const [a, b] = await Promise.all([releases.apk(), releases.apk()]);
+  assert.equal(a.version, '0.5.0');
+  assert.deepEqual(b.body, APK);
+  assert.equal(rest.asked.length, 3);
+});
+
+test('APK : redirection hors GitHub ou empreinte différente refusées', async () => {
+  for (const options of [{ location: 'https://exemple.com/f' }, { location: 'http://release-assets.githubusercontent.com/f' }, { body: Buffer.from('autre') }]) {
+    const rest = github(options);
+    await assert.rejects(createReleases({ connectors: { rest } }).apk(), { code: 'APK_UNAVAILABLE' });
+    assert.ok(!rest.asked.some((u) => u.startsWith('https://exemple.com') || u.startsWith('http://')));
+  }
+});
+
+test('GitHub injoignable : aucune version proposée, sans erreur', async () => {
+  const releases = createReleases({ connectors: { rest: { request: async () => { throw new Error('réseau'); } } } });
+  assert.equal(await releases.latest(), null);
+});
+
+test('mise à jour : refusée à une application trop ancienne ou à jour, sinon mise en file sans adresse', async () => {
+  const ctx = context();
+  const hub = createHub(ctx);
+  const releases = createReleases({ connectors: { rest: github() } });
+  const { deviceId } = await paired(ctx);
+  const inst = ctx.instancesMap.get(deviceId);
+  const version = (v) => { ctx.cols.devices.rows[0].device = { appVersion: v }; };
+  version('0.3.2');
+  await assert.rejects(sendUpdate(ctx, hub, releases, inst, undefined), { code: 'APP_TOO_OLD' });
+  version('0.5.0');
+  await assert.rejects(sendUpdate(ctx, hub, releases, inst, undefined), { code: 'NO_UPDATE' });
+  version('0.4.0');
+  await assert.rejects(sendUpdate(ctx, hub, releases, inst, { userId: 'u2', role: 'operator' }), { code: 'FORBIDDEN' });
+  await sendUpdate(ctx, hub, releases, inst, undefined);
+  assert.deepEqual(ctx.cols.messages.rows[0].data, { version: '0.5.0', size: APK.length, sha256: SHA });
+});
+
+test('mise à jour automatique : seulement si activée, et une fois par jour', async () => {
+  const ctx = context();
+  const updates = { hub: createHub(ctx), releases: createReleases({ connectors: { rest: github() } }) };
+  const { deviceId } = await paired(ctx);
+  const inst = ctx.instancesMap.get(deviceId);
+  ctx.cols.devices.rows[0].device = { appVersion: '0.4.0' };
+  await presence(inst, ctx, {}, updates);
+  assert.equal(ctx.cols.messages?.rows.length ?? 0, 0);
+  inst.config = { autoUpdate: true };
+  await presence(inst, ctx, {}, updates);
+  await presence(inst, ctx, {}, updates);
+  assert.equal(ctx.cols.messages.rows.length, 1);
+  ctx.cols.devices.rows[0].updateProposed.at = new Date(Date.now() - 2 * 86_400_000);
+  await presence(inst, ctx, {}, updates);
+  assert.equal(ctx.cols.messages.rows.length, 2);
 });

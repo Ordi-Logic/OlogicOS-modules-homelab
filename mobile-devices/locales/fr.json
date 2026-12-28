@@ -6,6 +6,7 @@
       "telemetryMin": "Intervalle d'envoi (minutes)",
       "offlineAfterMin": "Hors ligne après (minutes)",
       "historyDays": "Historique conservé (jours)",
+      "autoUpdate": "Mettre à jour l’application automatiquement",
       "shareLocation": "Recevoir la position",
       "shareNetwork": "Recevoir le réseau (opérateur, type, Wi-Fi)",
       "shareUsage": "Recevoir la consommation de données",
@@ -70,6 +71,15 @@
     "data_quota": "{{name}} ({{value}} % du quota)",
     "zone_enter": "{{name}} : {{zone}}",
     "zone_exit": "{{name}} : {{zone}}"
+  },
+  "update": {
+    "title": "Mise à jour",
+    "available": "La version {{version}} de l'application est disponible.",
+    "action": "Mettre à jour",
+    "tooOld": "La version installée ne sait pas se mettre à jour : installez la nouvelle à la main, une fois.",
+    "delivered": "Envoyée au téléphone : suivez l'installation sur son écran.",
+    "queued": "Téléphone injoignable : la mise à jour sera proposée à sa prochaine connexion (dans les 24 heures).",
+    "failed": "Envoi impossible."
   },
   "commands": {
     "title": "Actions",

@@ -3,8 +3,9 @@ import QRCode from 'qrcode';
 import { pair, createPairing, authenticate } from './pairing.js';
 import { applyTelemetry, telemetrySchema, deviceSchema } from './telemetry.js';
 import { messages } from './hub.js';
-import { sendRing, sendLocate, sendMessage, MESSAGE_MAX } from './commands.js';
+import { sendRing, sendLocate, sendMessage, sendUpdate, MESSAGE_MAX } from './commands.js';
 import { policyOf } from './policy.js';
+import { updateInfo } from './release.js';
 import { listZones, replaceZones, zones, MAX_ZONES } from './zones.js';
 import { devices, samples, deviceOf, snapshot } from './store.js';
 
@@ -13,7 +14,7 @@ const uid = (u) => String(u._id ?? u.id);
 export const canSee = (user, inst) => user.role === 'admin' || String(inst.ownerId ?? '') === uid(user) || inst.visibility !== 'private';
 export const canManage = (user, inst) => user.role === 'admin' || String(inst.ownerId ?? '') === uid(user);
 
-export async function createRoutes(ctx, hub, tiles) {
+export async function createRoutes(ctx, hub, tiles, releases) {
   const { router, getInstance } = ctx;
   const operate = router.requireRole('admin', 'operator');
   const params = { type: 'object', required: ['id'], properties: { id: { type: 'string', maxLength: 64 } } };
@@ -79,6 +80,14 @@ export async function createRoutes(ctx, hub, tiles) {
     } catch (e) { return sendError(reply, e); }
   });
 
+  router.get('/device/apk', { logLevel: 'silent', config: { rateLimit: { max: 6, timeWindow: '1 minute' } } }, async (req, reply) => {
+    try {
+      await authenticate(ctx, req.headers.authorization);
+      const { body } = await releases.apk();
+      return reply.header('cache-control', 'no-store').type('application/vnd.android.package-archive').send(body);
+    } catch (e) { return sendError(reply, e); }
+  });
+
   const command = (path, action, body, run) => router.post(`/instances/:id/${path}`, {
     preHandler: operate, config: { rateLimit: { max: 10, timeWindow: '1 minute' } }, schema: { params, ...(body ? { body } : {}) },
   }, async (req, reply) => {
@@ -91,13 +100,15 @@ export async function createRoutes(ctx, hub, tiles) {
   });
   command('ring', 'mobile-devices.ring', null, (inst, who) => sendRing(ctx, hub, inst, who));
   command('locate', 'mobile-devices.locate', null, (inst, who) => sendLocate(ctx, hub, inst, who));
+  command('update', 'mobile-devices.update', null, (inst, who) => sendUpdate(ctx, hub, releases, inst, who));
   command('message', 'mobile-devices.message', { type: 'object', required: ['text'], additionalProperties: false, properties: { text: { type: 'string', minLength: 1, maxLength: MESSAGE_MAX } } },
     (inst, who, b) => sendMessage(ctx, hub, inst, who, b.text));
 
   router.get('/instances/:id/state', { schema: { params } }, async (req, reply) => {
     try {
       const inst = await visible(req);
-      return { instanceId: inst.id, canManage: canManage(req.currentUser, inst), reachable: hub.connected(inst.id), policy: policyOf(inst), ...snapshot(await deviceOf(ctx, inst.id)) };
+      const dev = await deviceOf(ctx, inst.id);
+      return { instanceId: inst.id, canManage: canManage(req.currentUser, inst), reachable: hub.connected(inst.id), policy: policyOf(inst), ...snapshot(dev), update: updateInfo(dev, dev ? await releases.latest() : null) };
     } catch (e) { return sendError(reply, e); }
   });
 

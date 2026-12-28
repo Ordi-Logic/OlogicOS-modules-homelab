@@ -1,6 +1,6 @@
 {
   "id": "mobile-devices",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "apiVersion": 1,
   "name": "module.name",
   "description": "module.description",
@@ -14,6 +14,7 @@
     { "method": "POST", "path": "/pair" },
     { "method": "POST", "path": "/device/telemetry" },
     { "method": "GET", "path": "/device/stream" },
+    { "method": "GET", "path": "/device/apk" },
     { "method": "POST", "path": "/device/messages/:mid/ack" }
   ],
   "instanceConfig": {
@@ -22,6 +23,7 @@
       { "key": "telemetryMin", "type": "number", "label": "module.fields.telemetryMin", "min": 5, "max": 720, "default": 15 },
       { "key": "offlineAfterMin", "type": "number", "label": "module.fields.offlineAfterMin", "min": 15, "max": 10080, "default": 120 },
       { "key": "historyDays", "type": "number", "label": "module.fields.historyDays", "min": 1, "max": 365, "default": 30 },
+      { "key": "autoUpdate", "type": "boolean", "label": "module.fields.autoUpdate", "default": false },
       { "key": "shareLocation", "type": "boolean", "label": "module.fields.shareLocation", "default": true },
       { "key": "shareNetwork", "type": "boolean", "label": "module.fields.shareNetwork", "default": true },
       { "key": "shareUsage", "type": "boolean", "label": "module.fields.shareUsage", "default": true },
