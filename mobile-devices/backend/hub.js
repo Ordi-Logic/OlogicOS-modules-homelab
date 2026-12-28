@@ -3,7 +3,7 @@
 import { authenticate } from './pairing.js';
 import { newSecret } from './store.js';
 
-export const TTL_MS = { ring: 2 * 60_000, message: 7 * 86_400_000, alert: 86_400_000 };
+export const TTL_MS = { ring: 2 * 60_000, locate: 2 * 60_000, message: 7 * 86_400_000, alert: 86_400_000 };
 export const MAX_PENDING = 100;
 const HEARTBEAT_MS = 50_000; // sous le délai d'inactivité habituel des proxys
 

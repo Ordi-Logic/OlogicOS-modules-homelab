@@ -1,11 +1,17 @@
 {
   "module": {
     "name": "Téléphones",
-    "description": "Téléphones Android appairés : présence, batterie et stockage",
+    "description": "Téléphones Android appairés : présence, batterie, stockage, position et réseau",
     "fields": {
       "telemetryMin": "Intervalle d'envoi (minutes)",
       "offlineAfterMin": "Hors ligne après (minutes)",
-      "historyDays": "Historique conservé (jours)"
+      "historyDays": "Historique conservé (jours)",
+      "shareLocation": "Recevoir la position",
+      "shareNetwork": "Recevoir le réseau (opérateur, type, Wi-Fi)",
+      "shareUsage": "Recevoir la consommation de données",
+      "trackFrom": "Suivi de position à partir de (HH:MM)",
+      "trackTo": "Suivi de position jusqu'à (HH:MM)",
+      "dataQuotaGb": "Quota mensuel de données mobiles (Go, 0 = aucun)"
     }
   },
   "title": "Téléphones",
@@ -50,14 +56,20 @@
     "online": "Téléphone de retour en ligne",
     "low_storage": "Stockage presque plein",
     "low_battery": "Batterie faible",
-    "sample": "Données reçues"
+    "sample": "Données reçues",
+    "data_quota": "Quota de données atteint",
+    "zone_enter": "Entrée dans une zone",
+    "zone_exit": "Sortie de zone"
   },
   "eventDetails": {
     "paired": "{{name}}",
     "offline": "{{name}}",
     "online": "{{name}}",
     "low_storage": "{{name}} ({{value}} % libre)",
-    "low_battery": "{{name}} ({{value}} %)"
+    "low_battery": "{{name}} ({{value}} %)",
+    "data_quota": "{{name}} ({{value}} % du quota)",
+    "zone_enter": "{{name}} : {{zone}}",
+    "zone_exit": "{{name}} : {{zone}}"
   },
   "commands": {
     "title": "Actions",
@@ -67,5 +79,55 @@
     "delivered": "Envoyé au téléphone.",
     "queued": "Téléphone injoignable : la demande partira à sa prochaine connexion (sonnerie : abandonnée après 2 minutes).",
     "failed": "Envoi impossible."
+  },
+  "location": {
+    "title": "Position",
+    "map": "Carte de la position du téléphone",
+    "zoomIn": "Zoomer",
+    "zoomOut": "Dézoomer",
+    "notShared": "La position n'est pas partagée (refusée sur le téléphone ou désactivée dans la configuration).",
+    "last": "Relevée le {{time}}, à {{accuracy}} m près",
+    "none": "Aucune position connue.",
+    "locate": "Localiser maintenant",
+    "range": "Période du trajet",
+    "last24": "24 heures",
+    "last168": "7 jours",
+    "last720": "30 jours",
+    "recenter": "Centrer sur le téléphone",
+    "erase": "Effacer les positions",
+    "erased": "Positions effacées.",
+    "asked": "Demande envoyée.",
+    "failed": "Action impossible.",
+    "zones": "Zones",
+    "noZone": "Aucune zone. Placez la croix sur la carte, puis ajoutez une zone.",
+    "metres": "{{value}} m",
+    "remove": "Retirer",
+    "zoneName": "Nom de la zone",
+    "radius": "Rayon (m)",
+    "addZone": "Ajouter la zone au centre",
+    "zonesSaved": "Zones enregistrées."
+  },
+  "network": {
+    "title": "Réseau",
+    "type": "Connexion",
+    "types": {
+      "wifi": "Wi-Fi",
+      "cellular": "Cellulaire",
+      "other": "Autre",
+      "none": "Aucune"
+    },
+    "operator": "Opérateur",
+    "signal": "Signal",
+    "mobile": "Données mobiles (mois)",
+    "wifi": "Wi-Fi (mois)",
+    "gb": "{{value}} Go"
+  },
+  "mapSettings": {
+    "title": "Fond de carte",
+    "intro": "Les tuiles sont téléchargées et mises en cache par le serveur. Le fournisseur voit l'adresse du serveur et les zones affichées.",
+    "tileUrl": "Adresse des tuiles (https, avec {z}, {x}, {y})",
+    "attribution": "Mention affichée sur la carte",
+    "save": "Enregistrer",
+    "failed": "Adresse refusée ou enregistrement impossible."
   }
 }

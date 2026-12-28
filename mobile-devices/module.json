@@ -1,6 +1,6 @@
 {
   "id": "mobile-devices",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "apiVersion": 1,
   "name": "module.name",
   "description": "module.description",
@@ -8,6 +8,7 @@
   "category": "system",
   "minCoreVersion": "0.42.1",
   "permissions": ["instances:manage", "users:resolve", "notifications:deliver"],
+  "connectors": ["rest"],
   "instanceQuota": { "communityLimit": 3 },
   "publicRoutes": [
     { "method": "POST", "path": "/pair" },
@@ -20,14 +21,23 @@
     "schema": [
       { "key": "telemetryMin", "type": "number", "label": "module.fields.telemetryMin", "min": 5, "max": 720, "default": 15 },
       { "key": "offlineAfterMin", "type": "number", "label": "module.fields.offlineAfterMin", "min": 15, "max": 10080, "default": 120 },
-      { "key": "historyDays", "type": "number", "label": "module.fields.historyDays", "min": 1, "max": 365, "default": 30 }
+      { "key": "historyDays", "type": "number", "label": "module.fields.historyDays", "min": 1, "max": 365, "default": 30 },
+      { "key": "shareLocation", "type": "boolean", "label": "module.fields.shareLocation", "default": true },
+      { "key": "shareNetwork", "type": "boolean", "label": "module.fields.shareNetwork", "default": true },
+      { "key": "shareUsage", "type": "boolean", "label": "module.fields.shareUsage", "default": true },
+      { "key": "trackFrom", "type": "string", "label": "module.fields.trackFrom" },
+      { "key": "trackTo", "type": "string", "label": "module.fields.trackTo" },
+      { "key": "dataQuotaGb", "type": "number", "label": "module.fields.dataQuotaGb", "min": 0, "max": 10000, "default": 0 }
     ]
   },
   "jobs": [{ "id": "presence", "handler": "presence", "defaultInterval": "60s", "configurable": false }],
-  "events": ["mobile-devices.paired", "mobile-devices.sample", "mobile-devices.offline", "mobile-devices.online", "mobile-devices.low_storage", "mobile-devices.low_battery"],
+  "events": ["mobile-devices.paired", "mobile-devices.sample", "mobile-devices.offline", "mobile-devices.online", "mobile-devices.low_storage", "mobile-devices.low_battery", "mobile-devices.data_quota", "mobile-devices.zone_enter", "mobile-devices.zone_exit"],
   "alertDefinitions": [
     { "eventKey": "mobile-devices.low_storage", "label": { "fr": "Stockage du téléphone presque plein", "en": "Phone storage almost full" }, "description": { "fr": "L'espace libre passe sous le seuil.", "en": "Free space drops below the threshold." }, "defaultEnabled": true, "defaultSeverity": "warning", "defaultConsecutiveCount": 1, "defaultThreshold": { "value": 10, "unit": "%", "min": 1, "max": 50 } },
     { "eventKey": "mobile-devices.low_battery", "label": { "fr": "Batterie faible", "en": "Low battery" }, "description": { "fr": "La batterie passe sous le seuil hors recharge.", "en": "Battery drops below the threshold while not charging." }, "defaultEnabled": true, "defaultSeverity": "warning", "defaultConsecutiveCount": 1, "defaultThreshold": { "value": 15, "unit": "%", "min": 1, "max": 50 } },
+    { "eventKey": "mobile-devices.data_quota", "label": { "fr": "Quota de données mobiles", "en": "Mobile data quota" }, "description": { "fr": "La consommation du mois atteint ce pourcentage du quota.", "en": "This month's usage reaches this percentage of the quota." }, "defaultEnabled": true, "defaultSeverity": "warning", "defaultConsecutiveCount": 1, "defaultThreshold": { "value": 80, "unit": "%", "min": 1, "max": 200 } },
+    { "eventKey": "mobile-devices.zone_exit", "label": { "fr": "Sortie de zone", "en": "Left a zone" }, "description": { "fr": "Le téléphone quitte une zone définie sur la carte.", "en": "The phone leaves a zone defined on the map." }, "defaultEnabled": false, "defaultSeverity": "warning", "defaultConsecutiveCount": 1 },
+    { "eventKey": "mobile-devices.zone_enter", "label": { "fr": "Entrée dans une zone", "en": "Entered a zone" }, "description": { "fr": "Le téléphone entre dans une zone définie sur la carte.", "en": "The phone enters a zone defined on the map." }, "defaultEnabled": false, "defaultSeverity": "warning", "defaultConsecutiveCount": 1 },
     { "eventKey": "mobile-devices.offline", "label": { "fr": "Téléphone hors ligne", "en": "Phone offline" }, "description": { "fr": "Aucune donnée reçue depuis le délai configuré.", "en": "No data received within the configured delay." }, "defaultEnabled": false, "defaultSeverity": "warning", "defaultConsecutiveCount": 1 }
   ],
   "mcp": {
@@ -37,6 +47,14 @@
         "description": "État d'un téléphone appairé : en ligne, dernière communication, batterie, stockage libre, modèle et version Android.",
         "handler": "getStatus",
         "readOnly": true,
+        "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
+      },
+      {
+        "name": "mobile_devices_location",
+        "description": "Dernière position connue d'un téléphone appairé (latitude, longitude, précision, heure), s'il la partage.",
+        "handler": "location",
+        "readOnly": true,
+        "adminOnly": true,
         "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
       },
       {

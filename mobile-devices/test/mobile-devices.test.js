@@ -7,6 +7,11 @@ import { canSee, canManage } from '../backend/routes.js';
 import { createHub, TTL_MS, MAX_PENDING } from '../backend/hub.js';
 import { sendRing, sendMessage, mayCommand } from '../backend/commands.js';
 import { alertSubscription } from '../backend/notify.js';
+import { policyOf, inSchedule, filterSample } from '../backend/policy.js';
+import { distance, evaluate, replaceZones } from '../backend/zones.js';
+import { createTiles, checkTileUrl } from '../backend/tiles.js';
+import { snapshot } from '../backend/store.js';
+import { sendLocate } from '../backend/commands.js';
 
 /** Mini-collection : égalité, `$gt`, `$set`, upsert. */
 function collection() {
@@ -203,4 +208,73 @@ test('alertes : livrées aux seuls téléphones du destinataire', async () => {
   await sub.deliver('u2', { severity: 'critical', type: 'x.y', moduleId: 'x' });
   await sub.deliver('u1', { severity: 'warning', type: 'x.y', moduleId: 'x' });
   assert.deepEqual(ctx.cols.messages.rows.map((m) => [m.instanceId, m.kind, m.data.type]), [[deviceId, 'alert', 'x.y']]);
+});
+
+const here = { lat: 45.5017, lon: -73.5673, accuracy: 10 };
+const far = { lat: 45.52, lon: -73.5673, accuracy: 10 };
+
+test('politique : le serveur retire ce qu’il n’autorise pas, plage horaire comprise', () => {
+  const at = new Date('2026-12-28T12:00:00Z');
+  const full = { at, tz: -300, location: here, network: { type: 'wifi', ssid: 'maison', ip: '10.0.0.2' }, usage: { since: 'x', mobileBytes: 1, wifiBytes: 1 } };
+  assert.deepEqual(Object.keys(filterSample(full, policyOf({ config: {} }))).sort(), ['at', 'location', 'network', 'usage']);
+  const off = filterSample(full, policyOf({ config: { shareLocation: false, shareUsage: false } }));
+  assert.deepEqual([off.location, off.usage, off.network.ssid, off.network.ip], [undefined, undefined, undefined, '10.0.0.2']);
+  const night = policyOf({ config: { trackFrom: '18:00', trackTo: '06:00' } }); // 7 h locales : hors plage
+  assert.equal(filterSample(full, night).location, undefined);
+  assert.equal(filterSample(full, night).network.ssid, undefined);
+  assert.equal(inSchedule(night, new Date('2026-12-28T06:00:00Z'), -300), true);
+  assert.equal(inSchedule(policyOf({ config: { trackFrom: '8h', trackTo: '17:00' } }), at), true);
+});
+
+test('zones : première position muette, sortie avec marge, position imprécise ignorée', () => {
+  const zone = { zid: 'z', name: 'Bureau', radius: 100, lat: here.lat, lon: here.lon };
+  assert.ok(Math.abs(distance(here, far) - 2035) < 50);
+  const first = evaluate([zone], here);
+  assert.deepEqual([first.state, first.changes], [{ z: true }, []]);
+  const edge = { lat: here.lat + 0.00105, lon: here.lon, accuracy: 40 }; // ~117 m
+  assert.equal(evaluate([zone], edge, first.state).changes.length, 0);
+  assert.equal(evaluate([zone], { ...far, accuracy: 500 }, first.state).state.z, true);
+  assert.deepEqual(evaluate([zone], far, first.state).changes, [{ zone: 'Bureau', inside: false }]);
+});
+
+test('télémétrie : position, zones et quota, puis oubli quand le partage est retiré', async () => {
+  const ctx = context();
+  const { token, deviceId } = await paired(ctx);
+  const inst = ctx.instancesMap.get(deviceId);
+  inst.config = { dataQuotaGb: 1 };
+  await replaceZones(ctx, deviceId, [{ name: 'Bureau', radius: 100, lat: here.lat, lon: here.lon }]);
+  let t = Date.now() - 100_000;
+  const send = async (location, collect, mobileBytes = 0) => {
+    const { dev, instance } = await authenticate(ctx, `Bearer ${token}`);
+    t += 1000;
+    await applyTelemetry(ctx, instance, { ...dev }, { device: { collect }, samples: [{ at: new Date(t).toISOString(), location, network: { type: 'wifi', ssid: 'maison', ip: '10.0.0.2' }, usage: { since: 'x', mobileBytes, wifiBytes: 0 } }] });
+  };
+  await send(here, { location: true });
+  await send(far, { location: true }, 9e8);
+  const types = ctx.emitted.map((e) => e.type);
+  assert.ok(types.includes('mobile-devices.zone_exit') && types.includes('mobile-devices.data_quota'));
+  assert.ok(!JSON.stringify(ctx.emitted).includes(String(far.lat)) && !JSON.stringify(ctx.emitted).includes('maison'));
+  const dev = ctx.cols.devices.rows[0];
+  assert.equal(dev.position.lat, far.lat);
+  const view = JSON.stringify(snapshot(dev));
+  for (const secret of [String(far.lat), 'maison', '10.0.0.2']) assert.ok(!view.includes(secret), secret);
+  await send(undefined, { location: false });
+  assert.equal(ctx.cols.devices.rows[0].position, null);
+  inst.config = { shareLocation: false };
+  await assert.rejects(sendLocate(ctx, createHub(ctx), inst, undefined), { code: 'LOCATION_DISABLED' });
+});
+
+test('tuiles : https obligatoire, coordonnées bornées, cache, réponse non image refusée', async () => {
+  const ctx = context();
+  let calls = 0;
+  let type = 'image/png';
+  ctx.connectors = { rest: { request: async () => { calls += 1; return { ok: true, headers: { 'content-type': type }, body: Buffer.from('x') }; } } };
+  const tiles = createTiles(ctx);
+  await tiles.get(1, 0, 0);
+  await tiles.get(1, 0, 0);
+  assert.equal(calls, 1);
+  await assert.rejects(tiles.get(1, 2, 0), { statusCode: 404 });
+  type = 'text/html';
+  await assert.rejects(tiles.get(1, 1, 0), { statusCode: 502 });
+  for (const bad of ['http://t/{z}/{x}/{y}', 'https://t/{z}/{x}', 'https://a:b@t/{z}/{x}/{y}']) assert.throws(() => checkTileUrl(bad), { code: 'INVALID_URL' });
 });

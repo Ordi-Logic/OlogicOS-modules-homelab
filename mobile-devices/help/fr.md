@@ -1,5 +1,5 @@
 ## À quoi sert ce module
-**Téléphones** relie des téléphones Android à OlogicOS : présence, batterie et stockage libre, avec alertes.
+**Téléphones** relie des téléphones Android à OlogicOS : présence, batterie, stockage libre, position, réseau et données mobiles, avec alertes.
 
 L'application Android (10 ou plus récent) se télécharge depuis les releases GitHub d'OlogicOS ; le lien est dans **Ajouter un téléphone**. Autorisez l'installation d'applications de cette source.
 
@@ -19,6 +19,16 @@ Le téléphone devient une instance **privée** du compte qui a généré le cod
 - **Notifications** : vos alertes OlogicOS (avertissement et plus), avec les mêmes droits et préférences que les notifications du navigateur.
 - **Révoquer l'accès** : le téléphone ne peut plus rien envoyer. Supprimer l'instance fait de même et efface son historique.
 
+## Position, réseau et données
+Rien n'est transmis sans l'accord donné **sur le téléphone**, catégorie par catégorie (application > État > Données partagées). La console peut seulement restreindre.
+
+- **Position** : carte, dernière position avec sa précision, trajet sur 24 heures, 7 ou 30 jours, et **Localiser maintenant**. Visible par le propriétaire du téléphone et les administrateurs seulement ; la consultation du téléphone d'autrui est journalisée. **Effacer les positions** supprime l'historique des positions.
+- **Zones** : placez la croix de la carte, nommez la zone, choisissez le rayon (50 m au minimum, 10 zones par téléphone). L'entrée et la sortie sont des événements, activables comme alertes dans **Règles d'alertes**.
+- **Réseau** : Wi-Fi ou cellulaire, opérateur, génération, signal, consommation du mois. Le nom du Wi-Fi suit les mêmes règles que la position.
+- **Fond de carte** (admin) : OpenStreetMap par défaut, relayé par le serveur.
+
+Pour des appareils d'employés, informer les personnes, justifier la collecte et limiter sa durée reste à la charge de l'organisation (Loi 25, RGPD).
+
 ### Widget
 Batterie et stockage d'un téléphone, ou liste des téléphones.
 
@@ -27,7 +37,10 @@ Batterie et stockage d'un téléphone, ou liste des téléphones.
 | --- | --- |
 | Intervalle d'envoi (minutes) | Fréquence demandée à l'application (15). |
 | Hors ligne après (minutes) | Silence au-delà duquel le téléphone est signalé hors ligne (120). |
-| Historique conservé (jours) | Durée de conservation des mesures (30). |
+| Historique conservé (jours) | Durée de conservation des mesures, positions comprises (30). |
+| Recevoir la position / le réseau / la consommation | Restreint ce que le serveur accepte. |
+| Suivi de position de / à | Plage horaire (heure du téléphone) hors de laquelle aucune position n'est enregistrée. Vide : en tout temps. |
+| Quota mensuel de données mobiles (Go) | Base de l'alerte de quota (0 : aucune). |
 
 Les seuils des alertes se règlent dans l'onglet **Règles d'alertes** de l'instance.
 

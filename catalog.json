@@ -213,10 +213,10 @@
         "en": "Phones"
       },
       "description": {
-        "fr": "Téléphones Android appairés : présence, batterie et stockage",
-        "en": "Paired Android phones: presence, battery and storage"
+        "fr": "Téléphones Android appairés : présence, batterie, stockage, position et réseau",
+        "en": "Paired Android phones: presence, battery, storage, location and network"
       },
-      "version": "0.2.0",
+      "version": "0.3.0",
       "category": "system",
       "minCoreVersion": "0.42.1",
       "singleton": false,

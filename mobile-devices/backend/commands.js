@@ -1,5 +1,6 @@
 // Commandes envoyées à un téléphone depuis la console ou l'IA.
 import { deviceOf } from './store.js';
+import { policyOf } from './policy.js';
 
 export const MESSAGE_MAX = 500;
 const fail = (code, statusCode) => Object.assign(new Error(code), { code, statusCode });
@@ -17,6 +18,12 @@ async function send(ctx, hub, instance, principal, kind, data) {
 }
 
 export const sendRing = (ctx, hub, instance, principal) => send(ctx, hub, instance, principal, 'ring', {});
+
+/** Demande une position immédiate ; le téléphone ne répond que s'il la partage et que l'heure est dans la plage. */
+export async function sendLocate(ctx, hub, instance, principal) {
+  if (!policyOf(instance).location) throw fail('LOCATION_DISABLED', 409);
+  return send(ctx, hub, instance, principal, 'locate', {});
+}
 
 export async function sendMessage(ctx, hub, instance, principal, text) {
   const value = typeof text === 'string' ? text.trim() : '';
