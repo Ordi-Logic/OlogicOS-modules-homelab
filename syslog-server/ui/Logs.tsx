@@ -4,6 +4,8 @@ import { apiFetch, Button, inputClass, sendModuleMessage, useAuthRole, useUserEv
 import { base, errCode, RANGES, severityTone, usePolled, type Message } from './api';
 
 const MAX_LIVE = 500;
+// Le style commun impose w-full : on le retire pour que les filtres tiennent sur une ligne.
+const field = inputClass.replace('w-full ', '');
 interface Filter { range: string; severity: string; q: string; action: string; dport: string; source: string }
 const EMPTY: Filter = { range: '24h', severity: '', q: '', action: '', dport: '', source: '' };
 
@@ -60,15 +62,15 @@ export function Logs({ id }: { id: string }) {
   return (
     <div className="flex flex-col gap-2 p-3" data-testid="syslog-logs">
       <div className="flex flex-wrap items-center gap-2">
-        <select className={`${inputClass} w-32`} aria-label={t('logs.range')} value={filter.range} onChange={(e) => set('range', e.target.value)}>
+        <select className={`${field} w-32`} aria-label={t('logs.range')} value={filter.range} onChange={(e) => set('range', e.target.value)}>
           {RANGES.map((r) => <option key={r} value={r}>{t(`logs.ranges.${r}`)}</option>)}<option value="">{t('logs.allRange')}</option></select>
-        <select className={`${inputClass} w-56`} aria-label={t('logs.severity')} value={filter.severity} onChange={(e) => set('severity', e.target.value)}>
+        <select className={`${field} w-52`} aria-label={t('logs.severity')} value={filter.severity} onChange={(e) => set('severity', e.target.value)}>
           <option value="">{t('logs.allSeverities')}</option>{[0, 1, 2, 3, 4, 5, 6].map((s) => <option key={s} value={s}>{t('logs.atLeast', { level: t(`severity.${s}`) })}</option>)}</select>
-        <select className={`${inputClass} w-44`} aria-label={t('logs.action')} value={filter.action} onChange={(e) => set('action', e.target.value)}>
+        <select className={`${field} w-40`} aria-label={t('logs.action')} value={filter.action} onChange={(e) => set('action', e.target.value)}>
           <option value="">{t('logs.anyAction')}</option><option value="block">{t('logs.actions.block')}</option><option value="pass">{t('logs.actions.pass')}</option></select>
-        <input className={`${inputClass} w-32`} inputMode="numeric" placeholder={t('logs.dport')} aria-label={t('logs.dport')} value={filter.dport} onChange={(e) => set('dport', e.target.value)} />
-        <input className={`${inputClass} w-40`} placeholder={t('logs.source')} aria-label={t('logs.source')} value={filter.source} onChange={(e) => set('source', e.target.value.trim())} />
-        <input className={`${inputClass} min-w-40 flex-1`} placeholder={t('logs.search')} aria-label={t('logs.search')} value={filter.q} onChange={(e) => set('q', e.target.value)} data-testid="syslog-search" />
+        <input className={`${field} w-44`} inputMode="numeric" placeholder={t('logs.dport')} aria-label={t('logs.dport')} value={filter.dport} onChange={(e) => set('dport', e.target.value)} />
+        <input className={`${field} w-36`} placeholder={t('logs.source')} aria-label={t('logs.source')} value={filter.source} onChange={(e) => set('source', e.target.value.trim())} />
+        <input className={`${field} min-w-48 flex-1`} placeholder={t('logs.search')} aria-label={t('logs.search')} value={filter.q} onChange={(e) => set('q', e.target.value)} data-testid="syslog-search" />
         <Button onClick={() => { setOlder(null); void reload(); }}>{t('logs.refresh')}</Button>
         {canLive && <Button onClick={() => (live ? stop() : void start())} data-testid="syslog-live">{live ? t('logs.stopLive') : t('logs.live')}</Button>}
       </div>
