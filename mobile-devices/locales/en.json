@@ -1,0 +1,61 @@
+{
+  "module": {
+    "name": "Phones",
+    "description": "Paired Android phones: presence, battery and storage",
+    "fields": {
+      "telemetryMin": "Send interval (minutes)",
+      "offlineAfterMin": "Offline after (minutes)",
+      "historyDays": "History kept (days)"
+    }
+  },
+  "title": "Phones",
+  "empty": "No paired phone.",
+  "notPaired": "No phone is linked to this instance (never paired, or access revoked).",
+  "loadError": "Unable to load the phone state.",
+  "online": "Online",
+  "offline": "Offline",
+  "state": "State",
+  "battery": "Battery",
+  "batteryHistory": "Battery history",
+  "charging": "charging",
+  "storage": "Storage",
+  "free": "{{size}} GB free",
+  "freeOf": "{{free}} GB free of {{total}} GB",
+  "device": "Device",
+  "model": "Model",
+  "android": "Android",
+  "appVersion": "App version",
+  "lastSeen": "Last contact",
+  "pairedAt": "Paired on",
+  "cancel": "Cancel",
+  "pairing": {
+    "title": "Add a phone",
+    "intro": "Scan this code with the OlogicOS app. The phone will be linked to your account.",
+    "url": "Server address as seen by the phone (https)",
+    "generate": "Generate code",
+    "qrAlt": "Pairing QR code",
+    "expires": "Valid until {{time}}, once only.",
+    "badUrl": "Address rejected: an https address is required.",
+    "failed": "Unable to generate the code."
+  },
+  "revoke": {
+    "action": "Revoke access",
+    "title": "Revoke the phone",
+    "confirm": "The phone will no longer be able to send data. It will have to be paired again."
+  },
+  "events": {
+    "paired": "Phone paired",
+    "offline": "Phone offline",
+    "online": "Phone back online",
+    "low_storage": "Storage almost full",
+    "low_battery": "Low battery",
+    "sample": "Data received"
+  },
+  "eventDetails": {
+    "paired": "{{name}}",
+    "offline": "{{name}}",
+    "online": "{{name}}",
+    "low_storage": "{{name}} ({{value}} % free)",
+    "low_battery": "{{name}} ({{value}} %)"
+  }
+}
