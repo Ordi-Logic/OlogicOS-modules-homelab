@@ -1,0 +1,48 @@
+{
+  "id": "mobile-devices",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "name": "module.name",
+  "description": "module.description",
+  "icon": "smartphone",
+  "category": "system",
+  "minCoreVersion": "0.42.0",
+  "permissions": ["instances:manage", "users:resolve"],
+  "instanceQuota": { "communityLimit": 3 },
+  "publicRoutes": [
+    { "method": "POST", "path": "/pair" },
+    { "method": "POST", "path": "/device/telemetry" }
+  ],
+  "instanceConfig": {
+    "autoGenerateFromSchema": true,
+    "schema": [
+      { "key": "telemetryMin", "type": "number", "label": "module.fields.telemetryMin", "min": 5, "max": 720, "default": 15 },
+      { "key": "offlineAfterMin", "type": "number", "label": "module.fields.offlineAfterMin", "min": 15, "max": 10080, "default": 120 },
+      { "key": "historyDays", "type": "number", "label": "module.fields.historyDays", "min": 1, "max": 365, "default": 30 }
+    ]
+  },
+  "jobs": [{ "id": "presence", "handler": "presence", "defaultInterval": "60s", "configurable": false }],
+  "events": ["mobile-devices.paired", "mobile-devices.sample", "mobile-devices.offline", "mobile-devices.online", "mobile-devices.low_storage", "mobile-devices.low_battery"],
+  "alertDefinitions": [
+    { "eventKey": "mobile-devices.low_storage", "label": { "fr": "Stockage du téléphone presque plein", "en": "Phone storage almost full" }, "description": { "fr": "L'espace libre passe sous le seuil.", "en": "Free space drops below the threshold." }, "defaultEnabled": true, "defaultSeverity": "warning", "defaultConsecutiveCount": 1, "defaultThreshold": { "value": 10, "unit": "%", "min": 1, "max": 50 } },
+    { "eventKey": "mobile-devices.low_battery", "label": { "fr": "Batterie faible", "en": "Low battery" }, "description": { "fr": "La batterie passe sous le seuil hors recharge.", "en": "Battery drops below the threshold while not charging." }, "defaultEnabled": true, "defaultSeverity": "warning", "defaultConsecutiveCount": 1, "defaultThreshold": { "value": 15, "unit": "%", "min": 1, "max": 50 } },
+    { "eventKey": "mobile-devices.offline", "label": { "fr": "Téléphone hors ligne", "en": "Phone offline" }, "description": { "fr": "Aucune donnée reçue depuis le délai configuré.", "en": "No data received within the configured delay." }, "defaultEnabled": false, "defaultSeverity": "warning", "defaultConsecutiveCount": 1 }
+  ],
+  "mcp": {
+    "tools": [
+      {
+        "name": "mobile_devices_get_status",
+        "description": "État d'un téléphone appairé : en ligne, dernière communication, batterie, stockage libre, modèle et version Android.",
+        "handler": "getStatus",
+        "readOnly": true,
+        "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
+      }
+    ]
+  },
+  "ui": { "widget": { "supportsAggregate": true }, "workspace": {} },
+  "copilot": {
+    "recipes": [
+      { "id": "phone-check", "description": "Check a paired phone: online state, battery, free storage", "triggers": ["batterie du téléphone", "espace libre du téléphone", "le téléphone est-il en ligne", "phone battery", "phone storage", "is the phone online"], "tools": ["mobile_devices_get_status"], "steps": ["Call `ologicos_list_instances` for mobile-devices to find the phone.", "`mobile_devices_get_status`: online state, last contact, battery and free storage.", "Report the figures with the time of the last contact; if the phone is offline, say the data may be old."] }
+    ]
+  }
+}

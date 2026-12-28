@@ -1,0 +1,61 @@
+{
+  "module": {
+    "name": "Téléphones",
+    "description": "Téléphones Android appairés : présence, batterie et stockage",
+    "fields": {
+      "telemetryMin": "Intervalle d'envoi (minutes)",
+      "offlineAfterMin": "Hors ligne après (minutes)",
+      "historyDays": "Historique conservé (jours)"
+    }
+  },
+  "title": "Téléphones",
+  "empty": "Aucun téléphone appairé.",
+  "notPaired": "Aucun téléphone n'est relié à cette instance (jamais appairé ou accès révoqué).",
+  "loadError": "Impossible de charger l'état du téléphone.",
+  "online": "En ligne",
+  "offline": "Hors ligne",
+  "state": "État",
+  "battery": "Batterie",
+  "batteryHistory": "Historique de la batterie",
+  "charging": "en charge",
+  "storage": "Stockage",
+  "free": "{{size}} Go libres",
+  "freeOf": "{{free}} Go libres sur {{total}} Go",
+  "device": "Appareil",
+  "model": "Modèle",
+  "android": "Android",
+  "appVersion": "Version de l'application",
+  "lastSeen": "Dernière communication",
+  "pairedAt": "Appairé le",
+  "cancel": "Annuler",
+  "pairing": {
+    "title": "Ajouter un téléphone",
+    "intro": "Scannez ce code avec l'application OlogicOS. Le téléphone sera rattaché à votre compte.",
+    "url": "Adresse du serveur vue par le téléphone (https)",
+    "generate": "Générer le code",
+    "qrAlt": "Code QR d'appairage",
+    "expires": "Valable jusqu'à {{time}}, une seule fois.",
+    "badUrl": "Adresse refusée : une adresse https est requise.",
+    "failed": "Impossible de générer le code."
+  },
+  "revoke": {
+    "action": "Révoquer l'accès",
+    "title": "Révoquer le téléphone",
+    "confirm": "Le téléphone ne pourra plus envoyer de données. Il faudra l'appairer de nouveau."
+  },
+  "events": {
+    "paired": "Téléphone appairé",
+    "offline": "Téléphone hors ligne",
+    "online": "Téléphone de retour en ligne",
+    "low_storage": "Stockage presque plein",
+    "low_battery": "Batterie faible",
+    "sample": "Données reçues"
+  },
+  "eventDetails": {
+    "paired": "{{name}}",
+    "offline": "{{name}}",
+    "online": "{{name}}",
+    "low_storage": "{{name}} ({{value}} % libre)",
+    "low_battery": "{{name}} ({{value}} %)"
+  }
+}
