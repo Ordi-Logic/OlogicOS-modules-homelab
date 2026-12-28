@@ -216,7 +216,7 @@
         "fr": "Téléphones Android appairés : présence, batterie et stockage",
         "en": "Paired Android phones: presence, battery and storage"
       },
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "system",
       "minCoreVersion": "0.42.0",
       "singleton": false,

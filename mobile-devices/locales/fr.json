@@ -33,6 +33,7 @@
     "intro": "Scannez ce code avec l'application OlogicOS. Le téléphone sera rattaché à votre compte.",
     "url": "Adresse du serveur vue par le téléphone (https)",
     "generate": "Générer le code",
+    "getApp": "Télécharger l'application Android (APK)",
     "qrAlt": "Code QR d'appairage",
     "expires": "Valable jusqu'à {{time}}, une seule fois.",
     "badUrl": "Adresse refusée : une adresse https est requise.",

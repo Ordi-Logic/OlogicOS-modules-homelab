@@ -3,6 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { apiFetch, ApiError, Button, Modal, inputClass } from '@ologicos/sdk';
 import { API } from './useDevice';
 
+/** APK signés publiés sous les tags `android-v*`. */
+const APK_URL = 'https://github.com/Ordi-Logic/OlogicOS/releases?q=android&expanded=true';
+
 export function PairingDialog({ onClose }: { onClose: () => void }) {
   const { t, i18n } = useTranslation('mod:mobile-devices');
   const [url, setUrl] = useState(window.location.origin);
@@ -19,6 +22,7 @@ export function PairingDialog({ onClose }: { onClose: () => void }) {
     <Modal title={t('pairing.title')} onClose={onClose}>
       <div className="flex flex-col gap-3 text-sm">
         <p className="text-hud-muted">{t('pairing.intro')}</p>
+        <a className="text-hud-primary underline" href={APK_URL} target="_blank" rel="noreferrer">{t('pairing.getApp')}</a>
         <label className="flex flex-col gap-1">
           <span className="hud-label">{t('pairing.url')}</span>
           <input className={inputClass} value={url} onChange={(e) => { setUrl(e.target.value); setCode(null); }} />
