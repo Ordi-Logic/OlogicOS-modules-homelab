@@ -1,6 +1,7 @@
 // Appairage : un compte connecté crée un code à usage unique (affiché en QR) ; l'application l'échange contre un jeton d'appareil.
 import { devices, pairings, hash, newSecret } from './store.js';
 import { entityOf } from './telemetry.js';
+import { policyOf } from './policy.js';
 
 export const CODE_TTL_MS = 5 * 60_000;
 const fail = (code, statusCode) => Object.assign(new Error(code), { code, statusCode });
@@ -51,7 +52,7 @@ export async function pair(ctx, { code, name, device = {} }, now = Date.now()) {
     throw e;
   }
   ctx.events.emit('mobile-devices.paired', { entity: entityOf(instance), name: instance.name }, { instanceId: instance.id, severity: 'info', persist: true });
-  return { token, deviceId: instance.id, name: instance.name, telemetryMin: Number(instance.config?.telemetryMin) || 15 };
+  return { token, deviceId: instance.id, name: instance.name, telemetryMin: Number(instance.config?.telemetryMin) || 15, policy: policyOf(instance) };
 }
 
 /** Jeton d'appareil (Bearer) → { dev, instance }. 401 uniforme : inconnu, révoqué ou propriétaire désactivé. */

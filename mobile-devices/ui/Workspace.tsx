@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { apiFetch, Button, HudPanel, InstancePicker, Meter, Modal, Sparkline, StatusDot, useAuthRole, useInstances, type WorkspaceProps } from '@ologicos/sdk';
 import { PairingDialog } from './PairingDialog';
 import { Commands } from './Commands';
+import { Location } from './Location';
+import { MapSettings } from './MapSettings';
 import { API, gib, usedPct, useDevice, type Battery } from './useDevice';
 
 function Detail({ instanceId }: { instanceId: string }) {
@@ -37,6 +39,18 @@ function Detail({ instanceId }: { instanceId: string }) {
         </div>
       </HudPanel>
       {canAct && state.canManage && <Commands instanceId={instanceId} />}
+      {state.canManage && <Location instanceId={instanceId} refreshKey={state.lastSeenAt} />}
+      {(state.network || state.usage) && (
+        <HudPanel title={t('network.title')}>
+          <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
+            {state.network && info(t('network.type'), [t(`network.types.${state.network.type}`), state.network.generation?.toUpperCase()].filter(Boolean).join(' · '))}
+            {state.network?.operator && info(t('network.operator'), state.network.operator)}
+            {state.network?.level !== undefined && info(t('network.signal'), `${state.network.level}/4`)}
+            {state.usage && info(t('network.mobile'), t('network.gb', { value: gib(state.usage.mobileBytes) }))}
+            {state.usage && info(t('network.wifi'), t('network.gb', { value: gib(state.usage.wifiBytes) }))}
+          </div>
+        </HudPanel>
+      )}
       <HudPanel title={t('device')}>
         <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
           {info(t('model'), [state.device?.manufacturer, state.device?.model].filter(Boolean).join(' '))}
@@ -64,6 +78,8 @@ export default function Workspace({ initialInstanceId }: WorkspaceProps) {
   const { data = [] } = useInstances('mobile-devices');
   const [id, setId] = useState<string | undefined>(initialInstanceId);
   const [pairing, setPairing] = useState(false);
+  const [mapSettings, setMapSettings] = useState(false);
+  const isAdmin = useAuthRole(['admin']);
   const canAct = useAuthRole(['admin', 'operator']);
   const current = data.some((i) => i.id === id) ? id : data[0]?.id;
   return (
@@ -72,8 +88,10 @@ export default function Workspace({ initialInstanceId }: WorkspaceProps) {
         <h2 className="text-hud-primary">{t('title')}</h2>
         <div className="w-60"><InstancePicker moduleId="mobile-devices" value={current} onChange={setId} /></div>
         {canAct && <Button variant="primary" onClick={() => setPairing(true)}>{t('pairing.title')}</Button>}
+        {isAdmin && <Button onClick={() => setMapSettings(true)}>{t('mapSettings.title')}</Button>}
       </div>
       {current ? <Detail key={current} instanceId={current} /> : <p className="text-sm text-hud-muted">{t('empty')}</p>}
+      {mapSettings && <MapSettings onClose={() => setMapSettings(false)} />}
       {pairing && <PairingDialog onClose={() => setPairing(false)} />}
     </div>
   );

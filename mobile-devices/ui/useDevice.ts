@@ -4,7 +4,10 @@ import { apiFetch, useModuleEvents } from '@ologicos/sdk';
 export const API = '/api/modules/mobile-devices';
 export interface Battery { level: number; charging?: boolean }
 export interface Storage { freeBytes: number; totalBytes: number }
+export interface Network { type: string; operator?: string; generation?: string; level?: number }
+export interface Usage { since: string; mobileBytes: number; wifiBytes: number }
 export interface DeviceState {
+  network?: Network | null; usage?: Usage | null;
   canManage: boolean; reachable?: boolean; paired: boolean; online: boolean; pairedAt?: string; lastSeenAt: string | null;
   device: { manufacturer?: string; model?: string; androidVersion?: string; appVersion?: string } | null;
   battery: Battery | null; storage: Storage | null;

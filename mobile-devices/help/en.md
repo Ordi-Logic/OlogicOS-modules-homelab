@@ -1,5 +1,5 @@
 ## What this module does
-**Phones** links Android phones to OlogicOS: presence, battery and free storage, with alerts.
+**Phones** links Android phones to OlogicOS: presence, battery, free storage, location, network and mobile data, with alerts.
 
 The Android app (10 or later) is downloaded from the OlogicOS GitHub releases; the link is in **Add a phone**. Allow installing apps from that source.
 
@@ -19,6 +19,16 @@ The phone becomes a **private** instance of the account that generated the code:
 - **Notifications**: your OlogicOS alerts (warning and above), with the same rights and preferences as browser notifications.
 - **Revoke access**: the phone can no longer send anything. Deleting the instance does the same and erases its history.
 
+## Location, network and data
+Nothing is sent without consent given **on the phone**, category by category (app > Status > Shared data). The console can only restrict.
+
+- **Location**: map, last position with its accuracy, track over 24 hours, 7 or 30 days, and **Locate now**. Visible to the phone owner and administrators only; viewing someone else's phone is logged. **Erase locations** deletes the location history.
+- **Zones**: put the map cross, name the zone, choose the radius (50 m minimum, 10 zones per phone). Entering and leaving are events that can be turned into alerts in **Alert rules**.
+- **Network**: Wi-Fi or cellular, operator, generation, signal, usage for the month. The Wi-Fi name follows the same rules as the location.
+- **Map background** (admin): OpenStreetMap by default, relayed by the server.
+
+For employee devices, informing people, justifying the collection and limiting its retention remain the organisation's responsibility (Law 25, GDPR).
+
 ### Widget
 Battery and storage of one phone, or the list of phones.
 
@@ -27,7 +37,10 @@ Battery and storage of one phone, or the list of phones.
 | --- | --- |
 | Send interval (minutes) | Frequency requested from the app (15). |
 | Offline after (minutes) | Silence after which the phone is reported offline (120). |
-| History kept (days) | How long measurements are kept (30). |
+| History kept (days) | How long measurements are kept, locations included (30). |
+| Receive location / network / data usage | Restricts what the server accepts. |
+| Track location from / until | Time window (phone time) outside which no location is recorded. Empty: always. |
+| Monthly mobile data quota (GB) | Basis of the quota alert (0: none). |
 
 Alert thresholds are set in the **Alert rules** tab of the instance.
 

@@ -1,11 +1,17 @@
 {
   "module": {
     "name": "Phones",
-    "description": "Paired Android phones: presence, battery and storage",
+    "description": "Paired Android phones: presence, battery, storage, location and network",
     "fields": {
       "telemetryMin": "Send interval (minutes)",
       "offlineAfterMin": "Offline after (minutes)",
-      "historyDays": "History kept (days)"
+      "historyDays": "History kept (days)",
+      "shareLocation": "Receive location",
+      "shareNetwork": "Receive network (operator, type, Wi-Fi)",
+      "shareUsage": "Receive data usage",
+      "trackFrom": "Track location from (HH:MM)",
+      "trackTo": "Track location until (HH:MM)",
+      "dataQuotaGb": "Monthly mobile data quota (GB, 0 = none)"
     }
   },
   "title": "Phones",
@@ -50,14 +56,20 @@
     "online": "Phone back online",
     "low_storage": "Storage almost full",
     "low_battery": "Low battery",
-    "sample": "Data received"
+    "sample": "Data received",
+    "data_quota": "Data quota reached",
+    "zone_enter": "Entered a zone",
+    "zone_exit": "Left a zone"
   },
   "eventDetails": {
     "paired": "{{name}}",
     "offline": "{{name}}",
     "online": "{{name}}",
     "low_storage": "{{name}} ({{value}} % free)",
-    "low_battery": "{{name}} ({{value}} %)"
+    "low_battery": "{{name}} ({{value}} %)",
+    "data_quota": "{{name}} ({{value}} % of the quota)",
+    "zone_enter": "{{name}}: {{zone}}",
+    "zone_exit": "{{name}}: {{zone}}"
   },
   "commands": {
     "title": "Actions",
@@ -67,5 +79,55 @@
     "delivered": "Sent to the phone.",
     "queued": "Phone unreachable: the request will go out at its next connection (ringing: dropped after 2 minutes).",
     "failed": "Unable to send."
+  },
+  "location": {
+    "title": "Location",
+    "map": "Map of the phone location",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "notShared": "Location is not shared (refused on the phone or disabled in the settings).",
+    "last": "Recorded on {{time}}, within {{accuracy}} m",
+    "none": "No known location.",
+    "locate": "Locate now",
+    "range": "Track period",
+    "last24": "24 hours",
+    "last168": "7 days",
+    "last720": "30 days",
+    "recenter": "Centre on the phone",
+    "erase": "Erase locations",
+    "erased": "Locations erased.",
+    "asked": "Request sent.",
+    "failed": "Action failed.",
+    "zones": "Zones",
+    "noZone": "No zone. Put the cross on the map, then add a zone.",
+    "metres": "{{value}} m",
+    "remove": "Remove",
+    "zoneName": "Zone name",
+    "radius": "Radius (m)",
+    "addZone": "Add zone at the centre",
+    "zonesSaved": "Zones saved."
+  },
+  "network": {
+    "title": "Network",
+    "type": "Connection",
+    "types": {
+      "wifi": "Wi-Fi",
+      "cellular": "Cellular",
+      "other": "Other",
+      "none": "None"
+    },
+    "operator": "Operator",
+    "signal": "Signal",
+    "mobile": "Mobile data (month)",
+    "wifi": "Wi-Fi (month)",
+    "gb": "{{value}} GB"
+  },
+  "mapSettings": {
+    "title": "Map background",
+    "intro": "Tiles are downloaded and cached by the server. The provider sees the server address and the areas displayed.",
+    "tileUrl": "Tile address (https, with {z}, {x}, {y})",
+    "attribution": "Notice shown on the map",
+    "save": "Save",
+    "failed": "Address rejected or unable to save."
   }
 }

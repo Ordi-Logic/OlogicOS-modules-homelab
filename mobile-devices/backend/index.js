@@ -3,12 +3,13 @@ import { ensureIndexes } from './store.js';
 import { createHub } from './hub.js';
 import { alertSubscription } from './notify.js';
 import { createTools } from './mcp.js';
+import { createTiles } from './tiles.js';
 import * as jobs from './jobs.js';
 
 export async function register(ctx) {
   await ensureIndexes(ctx);
   const hub = createHub(ctx);
-  await createRoutes(ctx, hub);
+  await createRoutes(ctx, hub, createTiles(ctx));
   ctx.notifications?.onAlert(alertSubscription(ctx, hub));
   // Suppression d'une instance : le cœur purge les collections du module (dont le jeton d'appareil) ; on coupe le flux ouvert.
   return {
