@@ -2,6 +2,8 @@
 import QRCode from 'qrcode';
 import { pair, createPairing, authenticate } from './pairing.js';
 import { applyTelemetry, telemetrySchema, deviceSchema } from './telemetry.js';
+import { messages } from './hub.js';
+import { sendRing, sendMessage, MESSAGE_MAX } from './commands.js';
 import { devices, samples, deviceOf, snapshot } from './store.js';
 
 const uid = (u) => String(u._id ?? u.id);
@@ -9,7 +11,7 @@ const uid = (u) => String(u._id ?? u.id);
 export const canSee = (user, inst) => user.role === 'admin' || String(inst.ownerId ?? '') === uid(user) || inst.visibility !== 'private';
 export const canManage = (user, inst) => user.role === 'admin' || String(inst.ownerId ?? '') === uid(user);
 
-export async function createRoutes(ctx) {
+export async function createRoutes(ctx, hub) {
   const { router, getInstance } = ctx;
   const operate = router.requireRole('admin', 'operator');
   const params = { type: 'object', required: ['id'], properties: { id: { type: 'string', maxLength: 64 } } };
@@ -52,10 +54,47 @@ export async function createRoutes(ctx) {
     } catch (e) { return sendError(reply, e); }
   });
 
+  router.get('/device/stream', { logLevel: 'silent', config: { rateLimit: { max: 30, timeWindow: '1 minute' } } }, async (req, reply) => {
+    let instance;
+    try { ({ instance } = await authenticate(ctx, req.headers.authorization)); } catch (e) { return sendError(reply, e); }
+    reply.hijack();
+    reply.raw.writeHead(200, { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store', 'x-accel-buffering': 'no' });
+    try { await hub.attach(instance.id, reply.raw, req.headers.authorization); } catch (e) {
+      ctx.logger?.warn?.({ err: e?.code ?? 'error' }, 'mobile-devices: flux interrompu');
+      hub.drop(instance.id);
+    }
+    return reply;
+  });
+
+  router.post('/device/messages/:mid/ack', {
+    logLevel: 'silent', config: { rateLimit: { max: 240, timeWindow: '1 minute' } },
+    schema: { params: { type: 'object', required: ['mid'], properties: { mid: { type: 'string', pattern: '^[A-Za-z0-9_-]{8,32}$' } } } },
+  }, async (req, reply) => {
+    try {
+      const { instance } = await authenticate(ctx, req.headers.authorization);
+      await hub.ack(instance.id, req.params.mid);
+      return { ok: true };
+    } catch (e) { return sendError(reply, e); }
+  });
+
+  const command = (path, action, body, run) => router.post(`/instances/:id/${path}`, {
+    preHandler: operate, config: { rateLimit: { max: 10, timeWindow: '1 minute' } }, schema: { params, ...(body ? { body } : {}) },
+  }, async (req, reply) => {
+    try {
+      const inst = await visible(req, canManage);
+      const out = await run(inst, { userId: uid(req.currentUser), role: req.currentUser.role }, req.body);
+      router.audit?.(req, action, { target: { type: 'mobile-device', id: inst.id } }); // jamais le texte du message
+      return out;
+    } catch (e) { return sendError(reply, e); }
+  });
+  command('ring', 'mobile-devices.ring', null, (inst, who) => sendRing(ctx, hub, inst, who));
+  command('message', 'mobile-devices.message', { type: 'object', required: ['text'], additionalProperties: false, properties: { text: { type: 'string', minLength: 1, maxLength: MESSAGE_MAX } } },
+    (inst, who, b) => sendMessage(ctx, hub, inst, who, b.text));
+
   router.get('/instances/:id/state', { schema: { params } }, async (req, reply) => {
     try {
       const inst = await visible(req);
-      return { instanceId: inst.id, canManage: canManage(req.currentUser, inst), ...snapshot(await deviceOf(ctx, inst.id)) };
+      return { instanceId: inst.id, canManage: canManage(req.currentUser, inst), reachable: hub.connected(inst.id), ...snapshot(await deviceOf(ctx, inst.id)) };
     } catch (e) { return sendError(reply, e); }
   });
 
@@ -71,6 +110,8 @@ export async function createRoutes(ctx) {
     try {
       const inst = await visible(req, canManage);
       await devices(ctx).deleteOne({ instanceId: inst.id });
+      await messages(ctx).deleteMany({ instanceId: inst.id });
+      hub.drop(inst.id);
       router.audit?.(req, 'mobile-devices.revoke', { target: { type: 'mobile-device', id: inst.id } });
       return { ok: true };
     } catch (e) { return sendError(reply, e); }

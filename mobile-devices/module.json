@@ -1,17 +1,19 @@
 {
   "id": "mobile-devices",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "apiVersion": 1,
   "name": "module.name",
   "description": "module.description",
   "icon": "smartphone",
   "category": "system",
-  "minCoreVersion": "0.42.0",
-  "permissions": ["instances:manage", "users:resolve"],
+  "minCoreVersion": "0.42.1",
+  "permissions": ["instances:manage", "users:resolve", "notifications:deliver"],
   "instanceQuota": { "communityLimit": 3 },
   "publicRoutes": [
     { "method": "POST", "path": "/pair" },
-    { "method": "POST", "path": "/device/telemetry" }
+    { "method": "POST", "path": "/device/telemetry" },
+    { "method": "GET", "path": "/device/stream" },
+    { "method": "POST", "path": "/device/messages/:mid/ack" }
   ],
   "instanceConfig": {
     "autoGenerateFromSchema": true,
@@ -36,13 +38,28 @@
         "handler": "getStatus",
         "readOnly": true,
         "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
+      },
+      {
+        "name": "mobile_devices_ring",
+        "description": "Fait sonner un téléphone appairé (pour le retrouver), même en mode silencieux. La demande expire après 2 minutes si le téléphone est injoignable.",
+        "handler": "ring",
+        "destructive": false,
+        "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
+      },
+      {
+        "name": "mobile_devices_message",
+        "description": "Affiche un message en notification sur un téléphone appairé. Conservé 7 jours si le téléphone est injoignable.",
+        "handler": "message",
+        "destructive": false,
+        "inputSchema": { "type": "object", "required": ["text"], "properties": { "text": { "type": "string", "minLength": 1, "maxLength": 500 } }, "additionalProperties": false }
       }
     ]
   },
   "ui": { "widget": { "supportsAggregate": true }, "workspace": {} },
   "copilot": {
     "recipes": [
-      { "id": "phone-check", "description": "Check a paired phone: online state, battery, free storage", "triggers": ["batterie du téléphone", "espace libre du téléphone", "le téléphone est-il en ligne", "phone battery", "phone storage", "is the phone online"], "tools": ["mobile_devices_get_status"], "steps": ["Call `ologicos_list_instances` for mobile-devices to find the phone.", "`mobile_devices_get_status`: online state, last contact, battery and free storage.", "Report the figures with the time of the last contact; if the phone is offline, say the data may be old."] }
+      { "id": "phone-check", "description": "Check a paired phone: online state, battery, free storage", "triggers": ["batterie du téléphone", "espace libre du téléphone", "le téléphone est-il en ligne", "phone battery", "phone storage", "is the phone online"], "tools": ["mobile_devices_get_status"], "steps": ["Call `ologicos_list_instances` for mobile-devices to find the phone.", "`mobile_devices_get_status`: online state, last contact, battery and free storage.", "Report the figures with the time of the last contact; if the phone is offline, say the data may be old."] },
+      { "id": "phone-reach", "description": "Ring a paired phone or send it a message", "triggers": ["fais sonner le téléphone", "trouve mon téléphone", "envoie un message au téléphone", "ring my phone", "find my phone", "send a message to the phone"], "tools": ["mobile_devices_get_status", "mobile_devices_ring", "mobile_devices_message"], "steps": ["Call `ologicos_list_instances` for mobile-devices to find the phone.", "`mobile_devices_ring` to make it ring, or `mobile_devices_message` with the exact text the user asked for.", "If `delivered` is false, say the phone is not reachable right now and when the request expires."] }
     ]
   }
 }

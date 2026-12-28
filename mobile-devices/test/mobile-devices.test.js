@@ -4,6 +4,9 @@ import { pair, createPairing, authenticate, serverUrl, CODE_TTL_MS } from '../ba
 import { applyTelemetry, accept } from '../backend/telemetry.js';
 import { presence } from '../backend/jobs.js';
 import { canSee, canManage } from '../backend/routes.js';
+import { createHub, TTL_MS, MAX_PENDING } from '../backend/hub.js';
+import { sendRing, sendMessage, mayCommand } from '../backend/commands.js';
+import { alertSubscription } from '../backend/notify.js';
 
 /** Mini-collection : égalité, `$gt`, `$set`, upsert. */
 function collection() {
@@ -15,6 +18,12 @@ function collection() {
     async findOne(f) { return rows.find((r) => match(r, f)) ?? null; },
     async findOneAndDelete(f) { const i = rows.findIndex((r) => match(r, f)); return i < 0 ? null : rows.splice(i, 1)[0]; },
     async updateOne(f, u, o) { const r = rows.find((x) => match(x, f)); if (r) Object.assign(r, u.$set); else if (o?.upsert) rows.push({ ...u.$set }); },
+    async deleteOne(f) { const i = rows.findIndex((r) => match(r, f)); if (i >= 0) rows.splice(i, 1); },
+    find(f) {
+      let out = rows.filter((r) => match(r, f));
+      const cursor = { sort: (s) => { const [k, dir] = Object.entries(s)[0]; out = [...out].sort((a, b) => (a[k] - b[k]) * dir); return cursor; }, toArray: async () => out };
+      return cursor;
+    },
     async deleteMany(f) { for (let i = rows.length - 1; i >= 0; i -= 1) if (match(rows[i], f)) rows.splice(i, 1); },
   };
 }
@@ -125,4 +134,73 @@ test('instance privée : invisible à un autre compte, gérée par son propriét
   assert.equal(canSee({ _id: 'u1', role: 'operator' }, inst), true);
   assert.equal(canSee({ _id: 'u2', role: 'admin' }, inst), true);
   assert.equal(canManage({ _id: 'u2', role: 'operator' }, { ...inst, visibility: 'shared' }), false);
+});
+
+/** Réponse HTTP minimale d'un flux SSE. */
+function stream() {
+  const listeners = [];
+  const out = { text: '', ended: false, write(s) { out.text += s; }, on: (_e, fn) => listeners.push(fn), end() { out.ended = true; listeners.forEach((fn) => fn()); } };
+  return out;
+}
+const ids = (s) => [...s.text.matchAll(/"id":"([^"]+)"/g)].map((m) => m[1]);
+
+test('flux : message en attente livré à la connexion, accusé, commande expirée abandonnée', async (t) => {
+  const ctx = context();
+  let clock = Date.now();
+  const hub = createHub(ctx, { now: () => clock });
+  t.after(() => hub.closeAll());
+  const { token, deviceId } = await paired(ctx);
+  const inst = ctx.instancesMap.get(deviceId);
+  assert.equal((await sendMessage(ctx, hub, inst, undefined, '  Bonjour  ')).delivered, false);
+  await sendRing(ctx, hub, inst, undefined);
+  clock += TTL_MS.ring + 1;
+  const first = stream();
+  await hub.attach(deviceId, first, `Bearer ${token}`);
+  assert.match(first.text, /event: message\ndata: \{"text":"Bonjour"/);
+  assert.doesNotMatch(first.text, /event: ring/);
+  await hub.ack(deviceId, ids(first)[0]);
+  const second = stream();
+  await hub.attach(deviceId, second, `Bearer ${token}`);
+  assert.equal(first.ended, true);
+  assert.deepEqual(ids(second), []);
+  assert.equal((await sendRing(ctx, hub, inst, undefined)).delivered, true);
+});
+
+test('flux : rien n’est écrit après révocation, et la file reste bornée', async (t) => {
+  const ctx = context();
+  const hub = createHub(ctx);
+  t.after(() => hub.closeAll());
+  const { token, deviceId } = await paired(ctx);
+  const res = stream();
+  await hub.attach(deviceId, res, `Bearer ${token}`);
+  await ctx.cols.devices.deleteMany({ instanceId: deviceId });
+  assert.equal((await hub.enqueue(deviceId, 'message', { text: 'secret' })).delivered, false);
+  assert.equal(res.ended, true);
+  assert.doesNotMatch(res.text, /secret/);
+  for (let i = 0; i < MAX_PENDING + 5; i += 1) await hub.enqueue(deviceId, 'message', { text: String(i) });
+  assert.equal(ctx.cols.messages.rows.length, MAX_PENDING);
+});
+
+test('commandes : propriétaire ou admin, téléphone actif et appairé, texte borné', async () => {
+  const ctx = context();
+  const hub = createHub(ctx);
+  const { deviceId } = await paired(ctx);
+  const inst = ctx.instancesMap.get(deviceId);
+  assert.equal(mayCommand({ userId: 'u2', role: 'operator' }, inst), false);
+  assert.equal(mayCommand({ userId: 'u2', role: 'admin' }, inst), true);
+  await assert.rejects(sendRing(ctx, hub, inst, { userId: 'u2', role: 'operator' }), { statusCode: 403 });
+  for (const bad of ['', '   ', 'x'.repeat(501), 4]) await assert.rejects(sendMessage(ctx, hub, inst, undefined, bad), { code: 'INVALID_MESSAGE' });
+  await assert.rejects(sendRing(ctx, hub, { ...inst, enabled: false }, undefined), { code: 'DISABLED' });
+  await assert.rejects(sendRing(ctx, hub, { id: 'autre', enabled: true }, undefined), { code: 'NOT_PAIRED' });
+});
+
+test('alertes : livrées aux seuls téléphones du destinataire', async () => {
+  const ctx = context();
+  const hub = createHub(ctx);
+  const { deviceId } = await paired(ctx);
+  const sub = alertSubscription(ctx, hub);
+  assert.deepEqual(await sub.users(), ['u1']);
+  await sub.deliver('u2', { severity: 'critical', type: 'x.y', moduleId: 'x' });
+  await sub.deliver('u1', { severity: 'warning', type: 'x.y', moduleId: 'x' });
+  assert.deepEqual(ctx.cols.messages.rows.map((m) => [m.instanceId, m.kind, m.data.type]), [[deviceId, 'alert', 'x.y']]);
 });
