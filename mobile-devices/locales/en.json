@@ -60,7 +60,8 @@
     "sample": "Data received",
     "data_quota": "Data quota reached",
     "zone_enter": "Entered a zone",
-    "zone_exit": "Left a zone"
+    "zone_exit": "Left a zone",
+    "file_transfer": "File transferred"
   },
   "eventDetails": {
     "paired": "{{name}}",
@@ -70,7 +71,8 @@
     "low_battery": "{{name}} ({{value}} %)",
     "data_quota": "{{name}} ({{value}} % of the quota)",
     "zone_enter": "{{name}}: {{zone}}",
-    "zone_exit": "{{name}}: {{zone}}"
+    "zone_exit": "{{name}}: {{zone}}",
+    "file_transfer": "{{name}}: {{path}}"
   },
   "update": {
     "title": "Update",
@@ -139,5 +141,24 @@
     "attribution": "Notice shown on the map",
     "save": "Save",
     "failed": "Address rejected or unable to save."
+  },
+  "files": {
+    "title": "Accessible files",
+    "intro": "Storages this phone can open from the app (Files menu). The phone cannot delete, rename or overwrite.",
+    "none": "No storage linked: the phone has no access to any file.",
+    "unknown": "Storage unavailable",
+    "storage": "Storage",
+    "folder": "Folder (optional)",
+    "folderHint": "Whole storage",
+    "access": "Access",
+    "read": "Read",
+    "write": "Read and upload",
+    "add": "Link",
+    "remove": "Remove",
+    "blocked": "Inactive: the phone owner has no access to this storage.",
+    "readOnlyForOwner": "Read only: owner's permission.",
+    "noStorage": "No storage available. Add one in the file manager, or ask an administrator to open one to you.",
+    "loadError": "Could not load the storages.",
+    "saveError": "Change refused: check the folder and your permission on this storage."
   }
 }

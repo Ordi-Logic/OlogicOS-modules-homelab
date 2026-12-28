@@ -8,6 +8,7 @@ import { policyOf } from './policy.js';
 import { updateInfo } from './release.js';
 import { listZones, replaceZones, zones, MAX_ZONES } from './zones.js';
 import { devices, samples, deviceOf, snapshot } from './store.js';
+import { createFileRoutes, shares } from './files.js';
 
 const uid = (u) => String(u._id ?? u.id);
 /** Instances privées : propriétaire ou admin. Le cœur ne filtre pas les routes de module, c'est à faire ici. */
@@ -28,6 +29,8 @@ export async function createRoutes(ctx, hub, tiles, releases) {
     if (!check(req.currentUser, inst)) throw Object.assign(new Error('not_found'), { statusCode: 404, code: 'not_found' });
     return inst;
   };
+
+  if (ctx.storage) createFileRoutes(ctx, { visible, canManage, operate, params, uid });
 
   router.post('/pairing', {
     preHandler: operate, config: { rateLimit: { max: 10, timeWindow: '1 minute' } },
@@ -210,6 +213,7 @@ export async function createRoutes(ctx, hub, tiles, releases) {
       await devices(ctx).deleteOne({ instanceId: inst.id });
       await messages(ctx).deleteMany({ instanceId: inst.id });
       await zones(ctx).deleteMany({ instanceId: inst.id });
+      await shares(ctx).deleteMany({ instanceId: inst.id });
       hub.drop(inst.id);
       router.audit?.(req, 'mobile-devices.revoke', { target: { type: 'mobile-device', id: inst.id } });
       return { ok: true };

@@ -4,6 +4,7 @@ import { apiFetch, Button, HudPanel, InstancePicker, Meter, Modal, Sparkline, St
 import { PairingDialog } from './PairingDialog';
 import { Commands } from './Commands';
 import { Update } from './Update';
+import { Shares } from './Shares';
 import { Location } from './Location';
 import { MapSettings } from './MapSettings';
 import { API, gib, usedPct, useDevice, type Battery } from './useDevice';
@@ -41,6 +42,7 @@ function Detail({ instanceId }: { instanceId: string }) {
       </HudPanel>
       {state.update?.available && <Update instanceId={instanceId} update={state.update} canSend={canAct && state.canManage} />}
       {canAct && state.canManage && <Commands instanceId={instanceId} />}
+      {canAct && state.canManage && <Shares instanceId={instanceId} />}
       {state.canManage && <Location instanceId={instanceId} refreshKey={state.lastSeenAt} />}
       {(state.network || state.usage) && (
         <HudPanel title={t('network.title')}>

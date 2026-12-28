@@ -13,6 +13,7 @@ import { createTiles, checkTileUrl } from '../backend/tiles.js';
 import { snapshot } from '../backend/store.js';
 import { sendLocate, sendUpdate } from '../backend/commands.js';
 import { createHash } from 'node:crypto';
+import { replaceShares, deviceShares, browse, openShare, freeName } from '../backend/files.js';
 import { createReleases, compareVersions, updateInfo } from '../backend/release.js';
 
 /** Mini-collection : égalité, `$gt`, `$set`, upsert. */
@@ -362,4 +363,82 @@ test('mise à jour automatique : seulement si activée, et une fois par jour', a
   ctx.cols.devices.rows[0].updateProposed.at = new Date(Date.now() - 2 * 86_400_000);
   await presence(inst, ctx, {}, updates);
   assert.equal(ctx.cols.messages.rows.length, 2);
+});
+
+// --- Échange de fichiers ---
+/** Stockage en mémoire : `files` (chemin → 'dir' | 'link' | contenu), droits par rôle. */
+function storage(files, rights = { admin: 'write', operator: 'write' }) {
+  const level = (role) => rights[role] ?? 'none';
+  const err = (code) => Object.assign(new Error(code), { code });
+  return {
+    rights, files,
+    async list({ role }) { return level(role) === 'none' ? [] : [{ ref: 'file-manager:s1', name: 'NAS', type: 'local', access: level(role) }]; },
+    async open({ role }, ref, { write = false } = {}) {
+      if (ref !== 'file-manager:s1' || level(role) === 'none') throw err('NOT_FOUND');
+      if (write && level(role) !== 'write') throw err('READ_ONLY');
+      const stat = async (p) => { if (!(p in files)) throw err('NOT_FOUND'); return { type: ['dir', 'link'].includes(files[p]) ? files[p] : 'file' }; };
+      return {
+        access: level(role), stat, close: async () => {},
+        listAll: async (p) => Object.keys(files).filter((k) => k !== p && k.slice(0, Math.max(0, k.lastIndexOf('/'))) === p)
+          .map((k) => ({ name: k.split('/').pop(), ...(files[k] === 'dir' || files[k] === 'link' ? { type: files[k] } : { type: 'file', size: files[k].length }) })),
+      };
+    },
+  };
+}
+
+const owner = { _id: 'u1', role: 'operator', allowedModules: '*' };
+async function withShare(folder = 'docs', access = 'write') {
+  const ctx = context();
+  const { token, deviceId } = await paired(ctx);
+  ctx.storage = storage({ docs: 'dir', 'docs/a.txt': 'abc', 'docs/out': 'link', secret: 'dir', 'secret/k.txt': 'x' });
+  const inst = ctx.instancesMap.get(deviceId);
+  const [share] = await replaceShares(ctx, inst, owner, [{ ref: 'file-manager:s1', folder, access }]);
+  return { ctx, inst, share, who: await authenticate(ctx, `Bearer ${token}`) };
+}
+
+test('fichiers : rien par défaut, partage limité à son dossier, liens et « .. » refusés', async () => {
+  const { ctx, share, who } = await withShare();
+  assert.deepEqual((await browse(ctx, who, share.id)).entries.map((e) => e.name), ['a.txt']);
+  for (const bad of ['..', '../secret', 'x/../../secret', './a', 'a\\b']) await assert.rejects(browse(ctx, who, share.id, bad), { code: 'INVALID_INPUT' });
+  await assert.rejects(browse(ctx, who, share.id, 'out'), { code: 'NOT_FOUND' });
+  await ctx.cols.shares.deleteMany({ instanceId: who.instance.id });
+  assert.deepEqual(await deviceShares(ctx, who), []);
+  await assert.rejects(browse(ctx, who, share.id), { code: 'NOT_FOUND' });
+});
+
+test('fichiers : le partage d’un téléphone est invisible à un autre', async () => {
+  const { ctx, share } = await withShare();
+  const { token } = await paired(ctx, 'Autre');
+  await assert.rejects(browse(ctx, await authenticate(ctx, `Bearer ${token}`), share.id), { code: 'NOT_FOUND' });
+});
+
+test('fichiers : droit du téléphone plafonné par le droit actuel du propriétaire', async () => {
+  const { ctx, share, who } = await withShare('docs', 'read');
+  await assert.rejects(openShare(ctx, who, share.id, { write: true }), { code: 'READ_ONLY' });
+  const rw = await withShare();
+  rw.ctx.storage.rights.operator = 'read';
+  assert.equal((await deviceShares(rw.ctx, rw.who))[0].access, 'read');
+  await assert.rejects(openShare(rw.ctx, rw.who, rw.share.id, { write: true }), { code: 'READ_ONLY' });
+  rw.ctx.storage.rights.operator = 'none';
+  assert.deepEqual(await deviceShares(rw.ctx, rw.who), []);
+  await assert.rejects(browse(rw.ctx, rw.who, rw.share.id), { code: 'NOT_FOUND' });
+  ctx.accounts.get('u1').allowedModules = ['mobile-devices'];
+  await assert.rejects(browse(ctx, who, share.id), { code: 'NOT_FOUND' });
+});
+
+test('fichiers : on n’accorde que ce qu’on a, l’existant peut être conservé ou réduit', async () => {
+  const { ctx, inst } = await withShare();
+  const nobody = { _id: 'u9', role: 'viewer', allowedModules: '*' };
+  const ref = 'file-manager:s1';
+  await assert.rejects(replaceShares(ctx, inst, nobody, [{ ref, folder: 'secret', access: 'read' }]), { code: 'FORBIDDEN' });
+  assert.equal((await replaceShares(ctx, inst, nobody, [{ ref, folder: 'docs', access: 'read' }])).length, 1);
+  await assert.rejects(replaceShares(ctx, inst, nobody, [{ ref, folder: 'docs', access: 'write' }]), { code: 'FORBIDDEN' });
+  await assert.rejects(replaceShares(ctx, inst, owner, [{ ref, folder: '../x', access: 'read' }]), { code: 'INVALID_INPUT' });
+});
+
+test('fichiers : un nom existant n’est jamais écrasé', async () => {
+  const { ctx, share, who } = await withShare();
+  const { handle } = await openShare(ctx, who, share.id);
+  assert.equal(await freeName(handle, ['docs'], 'a.txt'), 'a (2).txt');
+  assert.equal(await freeName(handle, ['docs'], 'b.txt'), 'b.txt');
 });

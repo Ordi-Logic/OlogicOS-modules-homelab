@@ -26,6 +26,20 @@ Le téléphone devient une instance **privée** du compte qui a généré le cod
 - **Notifications** : vos alertes OlogicOS (avertissement et plus), avec les mêmes droits et préférences que les notifications du navigateur.
 - **Révoquer l'accès** : le téléphone ne peut plus rien envoyer. Supprimer l'instance fait de même et efface son historique.
 
+## Échange de fichiers
+Sur la fiche d'un téléphone, **Fichiers accessibles** associe des stockages à **ce téléphone** : tout le stockage ou un seul dossier, en **lecture** ou en **lecture et envoi**. Rien n'est accessible par défaut.
+
+Sur le téléphone (application 0.5.0 ou plus récente) :
+- menu **Fichiers** : parcourir, télécharger (dans `Téléchargements/OlogicOS`), envoyer des fichiers, créer un dossier ;
+- depuis une autre application : **Partager → OlogicOS**, choisir le dossier, confirmer.
+
+Sécurité :
+- Le téléphone ne peut **ni supprimer, ni renommer, ni écraser** : un fichier existant donne « nom (2) ».
+- Il n'a jamais plus de droits que son propriétaire. Un opérateur ne voit que les stockages qu'un administrateur lui a ouverts.
+- Retirer l'association, révoquer ou désactiver le téléphone coupe l'accès à la requête suivante (un transfert déjà en cours se termine).
+- L'application demande le déverrouillage du téléphone, s'il en a un.
+- Les envois et téléchargements sont inscrits au journal d'événements.
+
 ## Position, réseau et données
 Rien n'est transmis sans l'accord donné **sur le téléphone**, catégorie par catégorie (application > État > Données partagées). La console peut seulement restreindre.
 

@@ -60,7 +60,8 @@
     "sample": "Données reçues",
     "data_quota": "Quota de données atteint",
     "zone_enter": "Entrée dans une zone",
-    "zone_exit": "Sortie de zone"
+    "zone_exit": "Sortie de zone",
+    "file_transfer": "Fichier transféré"
   },
   "eventDetails": {
     "paired": "{{name}}",
@@ -70,7 +71,8 @@
     "low_battery": "{{name}} ({{value}} %)",
     "data_quota": "{{name}} ({{value}} % du quota)",
     "zone_enter": "{{name}} : {{zone}}",
-    "zone_exit": "{{name}} : {{zone}}"
+    "zone_exit": "{{name}} : {{zone}}",
+    "file_transfer": "{{name}} : {{path}}"
   },
   "update": {
     "title": "Mise à jour",
@@ -139,5 +141,24 @@
     "attribution": "Mention affichée sur la carte",
     "save": "Enregistrer",
     "failed": "Adresse refusée ou enregistrement impossible."
+  },
+  "files": {
+    "title": "Fichiers accessibles",
+    "intro": "Stockages que ce téléphone peut ouvrir depuis l'application (menu Fichiers). Le téléphone ne peut ni supprimer, ni renommer, ni écraser.",
+    "none": "Aucun stockage associé : le téléphone n'a accès à aucun fichier.",
+    "unknown": "Stockage indisponible",
+    "storage": "Stockage",
+    "folder": "Dossier (facultatif)",
+    "folderHint": "Tout le stockage",
+    "access": "Accès",
+    "read": "Lecture",
+    "write": "Lecture et envoi",
+    "add": "Associer",
+    "remove": "Retirer",
+    "blocked": "Inactif : le propriétaire du téléphone n'a pas accès à ce stockage.",
+    "readOnlyForOwner": "Lecture seule : droit du propriétaire.",
+    "noStorage": "Aucun stockage disponible. Ajoutez-en un dans le gestionnaire de fichiers, ou demandez à un administrateur de vous en ouvrir un.",
+    "loadError": "Impossible de charger les stockages.",
+    "saveError": "Enregistrement refusé : vérifiez le dossier et vos droits sur ce stockage."
   }
 }
