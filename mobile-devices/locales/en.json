@@ -58,5 +58,14 @@
     "online": "{{name}}",
     "low_storage": "{{name}} ({{value}} % free)",
     "low_battery": "{{name}} ({{value}} %)"
+  },
+  "commands": {
+    "title": "Actions",
+    "ring": "Make it ring",
+    "message": "Message",
+    "send": "Send",
+    "delivered": "Sent to the phone.",
+    "queued": "Phone unreachable: the request will go out at its next connection (ringing: dropped after 2 minutes).",
+    "failed": "Unable to send."
   }
 }

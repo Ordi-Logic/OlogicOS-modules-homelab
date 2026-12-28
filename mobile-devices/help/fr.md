@@ -14,6 +14,9 @@ Le téléphone devient une instance **privée** du compte qui a généré le cod
 - En ligne ou hors ligne, dernière communication, modèle et version Android.
 - Batterie, historique de la batterie et stockage libre.
 - Alertes : stockage presque plein, batterie faible, téléphone hors ligne (désactivée par défaut).
+- **Faire sonner** : le téléphone sonne 30 secondes au volume d'alarme, même en silencieux. La demande est abandonnée s'il reste injoignable 2 minutes.
+- **Message** : texte affiché en notification, conservé 7 jours tant que le téléphone est injoignable.
+- **Notifications** : vos alertes OlogicOS (avertissement et plus), avec les mêmes droits et préférences que les notifications du navigateur.
 - **Révoquer l'accès** : le téléphone ne peut plus rien envoyer. Supprimer l'instance fait de même et efface son historique.
 
 ### Widget
@@ -34,4 +37,5 @@ Les téléphones ne comptent pas dans le quota d'instances : 3 en édition Commu
 ## Dépannage
 - **Adresse refusée** : l'adresse doit commencer par `https://`.
 - **Code refusé par l'application** : il a expiré ou a déjà servi ; générez-en un autre.
+- **Pas de notification** : autorisez les notifications de l'application et son fonctionnement en arrière-plan.
 - **Téléphone hors ligne** : vérifiez qu'il joint le serveur et que l'application n'est pas bloquée par l'économie de batterie.

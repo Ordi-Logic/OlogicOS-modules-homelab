@@ -14,6 +14,9 @@ The phone becomes a **private** instance of the account that generated the code:
 - Online or offline, last contact, model and Android version.
 - Battery, battery history and free storage.
 - Alerts: storage almost full, low battery, phone offline (disabled by default).
+- **Make it ring**: the phone rings for 30 seconds at alarm volume, even when silenced. The request is dropped if the phone stays unreachable for 2 minutes.
+- **Message**: text shown as a notification, kept for 7 days while the phone is unreachable.
+- **Notifications**: your OlogicOS alerts (warning and above), with the same rights and preferences as browser notifications.
 - **Revoke access**: the phone can no longer send anything. Deleting the instance does the same and erases its history.
 
 ### Widget
@@ -34,4 +37,5 @@ Phones do not count towards the instance quota: 3 in the Community edition, unli
 ## Troubleshooting
 - **Address rejected**: the address must start with `https://`.
 - **Code rejected by the app**: it expired or was already used; generate another one.
+- **No notification**: allow the app's notifications and let it run in the background.
 - **Phone offline**: check that it can reach the server and that battery saving does not stop the app.

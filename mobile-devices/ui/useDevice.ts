@@ -5,7 +5,7 @@ export const API = '/api/modules/mobile-devices';
 export interface Battery { level: number; charging?: boolean }
 export interface Storage { freeBytes: number; totalBytes: number }
 export interface DeviceState {
-  canManage: boolean; paired: boolean; online: boolean; pairedAt?: string; lastSeenAt: string | null;
+  canManage: boolean; reachable?: boolean; paired: boolean; online: boolean; pairedAt?: string; lastSeenAt: string | null;
   device: { manufacturer?: string; model?: string; androidVersion?: string; appVersion?: string } | null;
   battery: Battery | null; storage: Storage | null;
 }

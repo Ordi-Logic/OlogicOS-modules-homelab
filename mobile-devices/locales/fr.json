@@ -58,5 +58,14 @@
     "online": "{{name}}",
     "low_storage": "{{name}} ({{value}} % libre)",
     "low_battery": "{{name}} ({{value}} %)"
+  },
+  "commands": {
+    "title": "Actions",
+    "ring": "Faire sonner",
+    "message": "Message",
+    "send": "Envoyer",
+    "delivered": "Envoyé au téléphone.",
+    "queued": "Téléphone injoignable : la demande partira à sa prochaine connexion (sonnerie : abandonnée après 2 minutes).",
+    "failed": "Envoi impossible."
   }
 }

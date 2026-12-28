@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { apiFetch, Button, HudPanel, InstancePicker, Meter, Modal, Sparkline, StatusDot, useAuthRole, useInstances, type WorkspaceProps } from '@ologicos/sdk';
 import { PairingDialog } from './PairingDialog';
+import { Commands } from './Commands';
 import { API, gib, usedPct, useDevice, type Battery } from './useDevice';
 
 function Detail({ instanceId }: { instanceId: string }) {
@@ -35,6 +36,7 @@ function Detail({ instanceId }: { instanceId: string }) {
           <Sparkline values={history.map((s) => s.battery?.level ?? null)} min={0} max={100} height={72} label={t('batteryHistory')} className="text-hud-primary" />
         </div>
       </HudPanel>
+      {canAct && state.canManage && <Commands instanceId={instanceId} />}
       <HudPanel title={t('device')}>
         <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
           {info(t('model'), [state.device?.manufacturer, state.device?.model].filter(Boolean).join(' '))}
