@@ -34,7 +34,7 @@ export function Shares({ instanceId }: { instanceId: string }) {
 
   const selected = data?.storages.find((s) => s.ref === (ref || data.storages[0]?.ref));
   return (
-    <HudPanel title={t('files.title')}>
+    <HudPanel title={t('files.title')} collapsible defaultOpen={false}>
       <div className="flex flex-col gap-3 text-sm">
         <p className="text-hud-muted">{t('files.intro')}</p>
         {data && data.shares.length === 0 && <p>{t('files.none')}</p>}
@@ -47,7 +47,7 @@ export function Shares({ instanceId }: { instanceId: string }) {
         ))}
         {data && data.storages.length === 0 && <p className="text-hud-muted">{t('files.noStorage')}</p>}
         {data && selected && (
-          <div className="grid gap-2 sm:grid-cols-4 sm:items-end">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] items-end gap-2">
             <label className="flex flex-col gap-1">
               <span className="hud-label">{t('files.storage')}</span>
               <select className={inputClass} value={selected.ref} onChange={(e) => setRef(e.target.value)}>

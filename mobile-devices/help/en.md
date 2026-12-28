@@ -18,6 +18,8 @@ When a newer version is released, the phone's page says so: **Update** sends it 
 The phone becomes a **private** instance of the account that generated the code: only that account and administrators can see it.
 
 ## Features
+- **Phones shown**: tick one or more phones; each gets its own column (at least one stays ticked).
+- Sections are closed when the window opens: click a title to open it, column by column.
 - Online or offline, last contact, model and Android version.
 - Battery, battery history and free storage.
 - Alerts: storage almost full, low battery, phone offline (disabled by default).
@@ -43,7 +45,8 @@ Security:
 ## Location, network and data
 Nothing is sent without consent given **on the phone**, category by category (app > Status > Shared data). The console can only restrict.
 
-- **Location**: map, last position with its accuracy, track over 24 hours, 7 or 30 days, and **Locate now**. Visible to the phone owner and administrators only; viewing someone else's phone is logged. **Erase locations** deletes the location history.
+- **Map**: a single one for all ticked phones, each in its own colour, with track over 24 hours, 7 or 30 days and zones. It frames every position; after moving it, **Show all** brings them back.
+- **Location and zones** (per phone): last position with its accuracy, **Locate now** and **Centre on the phone**. Visible to the phone owner and administrators only; viewing someone else's phone is logged. **Erase locations** deletes the location history.
 - **Zones**: put the map cross, name the zone, choose the radius (50 m minimum, 10 zones per phone). Entering and leaving are events that can be turned into alerts in **Alert rules**.
 - **Network**: Wi-Fi or cellular, operator, generation, signal, usage for the month. The Wi-Fi name follows the same rules as the location.
 - **Map background** (admin): OpenStreetMap by default, relayed by the server.
