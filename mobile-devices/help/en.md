@@ -1,7 +1,7 @@
 ## What this module does
 **Phones** links Android phones to OlogicOS: presence, battery and free storage, with alerts.
 
-The Android app is not published yet: this module is the server side.
+The Android app (10 or later) is downloaded from the OlogicOS GitHub releases; the link is in **Add a phone**. Allow installing apps from that source.
 
 ## Getting started
 1. Open **Phones**, then **Add a phone**.

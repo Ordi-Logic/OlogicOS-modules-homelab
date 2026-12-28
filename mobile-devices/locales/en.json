@@ -33,6 +33,7 @@
     "intro": "Scan this code with the OlogicOS app. The phone will be linked to your account.",
     "url": "Server address as seen by the phone (https)",
     "generate": "Generate code",
+    "getApp": "Download the Android app (APK)",
     "qrAlt": "Pairing QR code",
     "expires": "Valid until {{time}}, once only.",
     "badUrl": "Address rejected: an https address is required.",

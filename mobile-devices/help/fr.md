@@ -1,7 +1,7 @@
 ## À quoi sert ce module
 **Téléphones** relie des téléphones Android à OlogicOS : présence, batterie et stockage libre, avec alertes.
 
-L'application Android n'est pas encore publiée : ce module est la partie serveur.
+L'application Android (10 ou plus récent) se télécharge depuis les releases GitHub d'OlogicOS ; le lien est dans **Ajouter un téléphone**. Autorisez l'installation d'applications de cette source.
 
 ## Mise en route
 1. Ouvrez **Téléphones** puis **Ajouter un téléphone**.
