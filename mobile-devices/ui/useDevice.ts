@@ -11,6 +11,7 @@ export interface DeviceState {
   canManage: boolean; reachable?: boolean; paired: boolean; online: boolean; pairedAt?: string; lastSeenAt: string | null;
   device: { manufacturer?: string; model?: string; androidVersion?: string; appVersion?: string } | null;
   battery: Battery | null; storage: Storage | null;
+  update?: { latest: string | null; available: boolean; supported: boolean };
 }
 
 export const usedPct = (s: Storage | null) => (s ? (1 - s.freeBytes / s.totalBytes) * 100 : null);

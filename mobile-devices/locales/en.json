@@ -6,6 +6,7 @@
       "telemetryMin": "Send interval (minutes)",
       "offlineAfterMin": "Offline after (minutes)",
       "historyDays": "History kept (days)",
+      "autoUpdate": "Update the app automatically",
       "shareLocation": "Receive location",
       "shareNetwork": "Receive network (operator, type, Wi-Fi)",
       "shareUsage": "Receive data usage",
@@ -70,6 +71,15 @@
     "data_quota": "{{name}} ({{value}} % of the quota)",
     "zone_enter": "{{name}}: {{zone}}",
     "zone_exit": "{{name}}: {{zone}}"
+  },
+  "update": {
+    "title": "Update",
+    "available": "Version {{version}} of the app is available.",
+    "action": "Update",
+    "tooOld": "The installed version cannot update itself: install the new one by hand, once.",
+    "delivered": "Sent to the phone: follow the installation on its screen.",
+    "queued": "Phone unreachable: the update will be offered at its next connection (within 24 hours).",
+    "failed": "Could not send."
   },
   "commands": {
     "title": "Actions",

@@ -3,6 +3,13 @@
 
 The Android app (10 or later) is downloaded from the OlogicOS GitHub releases; the link is in **Add a phone**. Allow installing apps from that source.
 
+## Updating the app
+When a newer version is released, the phone's page says so: **Update** sends it to the phone, which downloads the APK from your server. The **Update the app automatically** option (phone settings, off by default) does it without a click, at most once a day.
+
+- The first time, Android asks you to allow OlogicOS to install apps, then to confirm. Tap the notification. After that, from Android 12, the installation may need no confirmation.
+- An app older than version 0.4.0 cannot update itself: install the new one by hand, once.
+- The server must be able to reach GitHub. Android rejects any APK signed with another key.
+
 ## Getting started
 1. Open **Phones**, then **Add a phone**.
 2. Check the server address: it is the one the phone will use, over `https`, also reachable away from home if you need that (reverse proxy or VPN).
@@ -38,6 +45,7 @@ Battery and storage of one phone, or the list of phones.
 | Send interval (minutes) | Frequency requested from the app (15). |
 | Offline after (minutes) | Silence after which the phone is reported offline (120). |
 | History kept (days) | How long measurements are kept, locations included (30). |
+| Update the app automatically | Offers each new version to the phone (off). |
 | Receive location / network / data usage | Restricts what the server accepts. |
 | Track location from / until | Time window (phone time) outside which no location is recorded. Empty: always. |
 | Monthly mobile data quota (GB) | Basis of the quota alert (0: none). |

@@ -2,9 +2,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { apiFetch, ApiError, Button, Modal, inputClass } from '@ologicos/sdk';
 import { API } from './useDevice';
+import { APK_URL } from './release';
 
-/** APK signés publiés sous les tags `android-v*`. */
-const APK_URL = 'https://github.com/Ordi-Logic/OlogicOS/releases?q=android&expanded=true';
 
 export function PairingDialog({ onClose }: { onClose: () => void }) {
   const { t, i18n } = useTranslation('mod:mobile-devices');

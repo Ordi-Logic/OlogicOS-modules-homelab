@@ -3,6 +3,13 @@
 
 L'application Android (10 ou plus récent) se télécharge depuis les releases GitHub d'OlogicOS ; le lien est dans **Ajouter un téléphone**. Autorisez l'installation d'applications de cette source.
 
+## Mise à jour de l'application
+Quand une version plus récente est publiée, la fiche du téléphone l'indique : **Mettre à jour** l'envoie au téléphone, qui télécharge l'APK depuis votre serveur. L'option **Mettre à jour l'application automatiquement** (configuration du téléphone, désactivée par défaut) le fait sans clic, au plus une fois par jour.
+
+- La première fois, Android demande d'autoriser OlogicOS à installer des applications, puis de confirmer. Touchez la notification. Ensuite, à partir d'Android 12, l'installation peut se faire sans confirmation.
+- Une application antérieure à la version 0.4.0 ne sait pas se mettre à jour : installez la nouvelle à la main, une fois.
+- Le serveur doit pouvoir joindre GitHub. Android refuse tout APK signé avec une autre clé.
+
 ## Mise en route
 1. Ouvrez **Téléphones** puis **Ajouter un téléphone**.
 2. Vérifiez l'adresse du serveur : c'est celle que le téléphone utilisera, en `https`, joignable aussi hors de chez vous si vous le souhaitez (reverse proxy ou VPN).
@@ -38,6 +45,7 @@ Batterie et stockage d'un téléphone, ou liste des téléphones.
 | Intervalle d'envoi (minutes) | Fréquence demandée à l'application (15). |
 | Hors ligne après (minutes) | Silence au-delà duquel le téléphone est signalé hors ligne (120). |
 | Historique conservé (jours) | Durée de conservation des mesures, positions comprises (30). |
+| Mettre à jour l'application automatiquement | Propose chaque nouvelle version au téléphone (désactivé). |
 | Recevoir la position / le réseau / la consommation | Restreint ce que le serveur accepte. |
 | Suivi de position de / à | Plage horaire (heure du téléphone) hors de laquelle aucune position n'est enregistrée. Vide : en tout temps. |
 | Quota mensuel de données mobiles (Go) | Base de l'alerte de quota (0 : aucune). |

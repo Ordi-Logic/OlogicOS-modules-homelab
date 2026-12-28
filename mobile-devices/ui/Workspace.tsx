@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { apiFetch, Button, HudPanel, InstancePicker, Meter, Modal, Sparkline, StatusDot, useAuthRole, useInstances, type WorkspaceProps } from '@ologicos/sdk';
 import { PairingDialog } from './PairingDialog';
 import { Commands } from './Commands';
+import { Update } from './Update';
 import { Location } from './Location';
 import { MapSettings } from './MapSettings';
 import { API, gib, usedPct, useDevice, type Battery } from './useDevice';
@@ -38,6 +39,7 @@ function Detail({ instanceId }: { instanceId: string }) {
           <Sparkline values={history.map((s) => s.battery?.level ?? null)} min={0} max={100} height={72} label={t('batteryHistory')} className="text-hud-primary" />
         </div>
       </HudPanel>
+      {state.update?.available && <Update instanceId={instanceId} update={state.update} canSend={canAct && state.canManage} />}
       {canAct && state.canManage && <Commands instanceId={instanceId} />}
       {state.canManage && <Location instanceId={instanceId} refreshKey={state.lastSeenAt} />}
       {(state.network || state.usage) && (
