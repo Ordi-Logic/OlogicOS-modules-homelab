@@ -18,6 +18,8 @@ Quand une version plus récente est publiée, la fiche du téléphone l'indique 
 Le téléphone devient une instance **privée** du compte qui a généré le code : seuls ce compte et les administrateurs la voient.
 
 ## Fonctionnalités
+- **Téléphones affichés** : cochez un ou plusieurs téléphones ; chacun a sa colonne (au moins un reste coché).
+- Les sections sont fermées à l'ouverture : cliquez sur un titre pour l'ouvrir, colonne par colonne.
 - En ligne ou hors ligne, dernière communication, modèle et version Android.
 - Batterie, historique de la batterie et stockage libre.
 - Alertes : stockage presque plein, batterie faible, téléphone hors ligne (désactivée par défaut).
@@ -43,7 +45,8 @@ Sécurité :
 ## Position, réseau et données
 Rien n'est transmis sans l'accord donné **sur le téléphone**, catégorie par catégorie (application > État > Données partagées). La console peut seulement restreindre.
 
-- **Position** : carte, dernière position avec sa précision, trajet sur 24 heures, 7 ou 30 jours, et **Localiser maintenant**. Visible par le propriétaire du téléphone et les administrateurs seulement ; la consultation du téléphone d'autrui est journalisée. **Effacer les positions** supprime l'historique des positions.
+- **Carte** : une seule pour tous les téléphones cochés, chacun de sa couleur, avec trajet sur 24 heures, 7 ou 30 jours et zones. Elle cadre toutes les positions ; après un déplacement, **Voir tout** les réaffiche.
+- **Position et zones** (par téléphone) : dernière position avec sa précision, **Localiser maintenant** et **Centrer sur le téléphone**. Visible par le propriétaire du téléphone et les administrateurs seulement ; la consultation du téléphone d'autrui est journalisée. **Effacer les positions** supprime l'historique des positions.
 - **Zones** : placez la croix de la carte, nommez la zone, choisissez le rayon (50 m au minimum, 10 zones par téléphone). L'entrée et la sortie sont des événements, activables comme alertes dans **Règles d'alertes**.
 - **Réseau** : Wi-Fi ou cellulaire, opérateur, génération, signal, consommation du mois. Le nom du Wi-Fi suit les mêmes règles que la position.
 - **Fond de carte** (admin) : OpenStreetMap par défaut, relayé par le serveur.

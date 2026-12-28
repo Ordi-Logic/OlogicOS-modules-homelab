@@ -18,7 +18,7 @@ export function Commands({ instanceId }: { instanceId: string }) {
     } catch { setResult('failed'); } finally { setBusy(false); }
   };
   return (
-    <HudPanel title={t('commands.title')}>
+    <HudPanel title={t('commands.title')} collapsible defaultOpen={false}>
       <div className="flex flex-col gap-3 text-sm">
         <div><Button disabled={busy} onClick={() => void send('ring')}>{t('commands.ring')}</Button></div>
         <label className="flex flex-col gap-1">

@@ -17,7 +17,7 @@ export function Update({ instanceId, update, canSend }: { instanceId: string; up
     } catch { setResult('failed'); } finally { setBusy(false); }
   };
   return (
-    <HudPanel title={t('update.title')}>
+    <HudPanel title={t('update.title')} collapsible defaultOpen={false}>
       <div className="flex flex-col gap-3 text-sm">
         <p>{t('update.available', { version: update.latest })}</p>
         {!update.supported && (

@@ -16,6 +16,8 @@
     }
   },
   "title": "Phones",
+  "selection": "Phones shown",
+  "configure": "Configure {{name}}",
   "empty": "No paired phone.",
   "notPaired": "No phone is linked to this instance (never paired, or access revoked).",
   "loadError": "Unable to load the phone state.",
@@ -93,8 +95,10 @@
     "failed": "Unable to send."
   },
   "location": {
-    "title": "Location",
-    "map": "Map of the phone location",
+    "fitAll": "Show all",
+    "title": "Location and zones",
+    "mapTitle": "Map",
+    "map": "Map of the phones",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "notShared": "Location is not shared (refused on the phone or disabled in the settings).",

@@ -16,6 +16,8 @@
     }
   },
   "title": "Téléphones",
+  "selection": "Téléphones affichés",
+  "configure": "Configurer {{name}}",
   "empty": "Aucun téléphone appairé.",
   "notPaired": "Aucun téléphone n'est relié à cette instance (jamais appairé ou accès révoqué).",
   "loadError": "Impossible de charger l'état du téléphone.",
@@ -93,8 +95,10 @@
     "failed": "Envoi impossible."
   },
   "location": {
-    "title": "Position",
-    "map": "Carte de la position du téléphone",
+    "fitAll": "Voir tout",
+    "title": "Position et zones",
+    "mapTitle": "Carte",
+    "map": "Carte des téléphones",
     "zoomIn": "Zoomer",
     "zoomOut": "Dézoomer",
     "notShared": "La position n'est pas partagée (refusée sur le téléphone ou désactivée dans la configuration).",
