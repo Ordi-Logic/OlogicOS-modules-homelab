@@ -1,4 +1,4 @@
-// Collections : `devices` (un par téléphone appairé : hash du jeton, dernier état), `samples` (historique, TTL), `pairings` (codes à usage unique), `messages` (file d'envoi vers le téléphone, voir hub.js).
+// Collections : `devices` (un par téléphone appairé : hash du jeton, dernier état), `samples` (historique, TTL), `pairings` (codes à usage unique), `messages` (file d'envoi vers le téléphone, voir hub.js), `shares` (stockages associés, voir files.js).
 import { createHash, randomBytes } from 'node:crypto';
 
 export const hash = (s) => createHash('sha256').update(String(s)).digest('hex');
@@ -16,6 +16,7 @@ export async function ensureIndexes(ctx) {
     await samples(ctx).createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }); // rétention propre à chaque instance
     await ctx.db.collection('messages').createIndex({ instanceId: 1, createdAt: 1 });
     await ctx.db.collection('zones').createIndex({ instanceId: 1 });
+    await ctx.db.collection('shares').createIndex({ instanceId: 1, order: 1 });
     await ctx.db.collection('messages').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
     await pairings(ctx).createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
   } catch (e) {

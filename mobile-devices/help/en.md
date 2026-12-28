@@ -26,6 +26,20 @@ The phone becomes a **private** instance of the account that generated the code:
 - **Notifications**: your OlogicOS alerts (warning and above), with the same rights and preferences as browser notifications.
 - **Revoke access**: the phone can no longer send anything. Deleting the instance does the same and erases its history.
 
+## File exchange
+On a phone's page, **Accessible files** links storages to **that phone**: a whole storage or a single folder, **read** or **read and upload**. Nothing is accessible by default.
+
+On the phone (app 0.5.0 or newer):
+- **Files** menu: browse, download (into `Downloads/OlogicOS`), upload files, create a folder;
+- from another app: **Share → OlogicOS**, pick the folder, confirm.
+
+Security:
+- The phone can **neither delete, rename nor overwrite**: an existing file yields "name (2)".
+- It never has more rights than its owner. An operator only sees the storages an administrator opened to them.
+- Removing the link, revoking or disabling the phone cuts access at the next request (a transfer already running completes).
+- The app asks for the phone to be unlocked, when it has a screen lock.
+- Uploads and downloads are recorded in the event log.
+
 ## Location, network and data
 Nothing is sent without consent given **on the phone**, category by category (app > Status > Shared data). The console can only restrict.
 

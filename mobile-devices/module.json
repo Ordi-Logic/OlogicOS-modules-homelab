@@ -1,13 +1,13 @@
 {
   "id": "mobile-devices",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "apiVersion": 1,
   "name": "module.name",
   "description": "module.description",
   "icon": "smartphone",
   "category": "system",
   "minCoreVersion": "0.42.1",
-  "permissions": ["instances:manage", "users:resolve", "notifications:deliver"],
+  "permissions": ["instances:manage", "users:resolve", "notifications:deliver", "storage:access"],
   "connectors": ["rest"],
   "instanceQuota": { "communityLimit": 3 },
   "publicRoutes": [
@@ -15,7 +15,12 @@
     { "method": "POST", "path": "/device/telemetry" },
     { "method": "GET", "path": "/device/stream" },
     { "method": "GET", "path": "/device/apk" },
-    { "method": "POST", "path": "/device/messages/:mid/ack" }
+    { "method": "POST", "path": "/device/messages/:mid/ack" },
+    { "method": "GET", "path": "/device/files/shares" },
+    { "method": "GET", "path": "/device/files" },
+    { "method": "GET", "path": "/device/files/content" },
+    { "method": "POST", "path": "/device/files/content" },
+    { "method": "POST", "path": "/device/files/folder" }
   ],
   "instanceConfig": {
     "autoGenerateFromSchema": true,
@@ -33,7 +38,7 @@
     ]
   },
   "jobs": [{ "id": "presence", "handler": "presence", "defaultInterval": "60s", "configurable": false }],
-  "events": ["mobile-devices.paired", "mobile-devices.sample", "mobile-devices.offline", "mobile-devices.online", "mobile-devices.low_storage", "mobile-devices.low_battery", "mobile-devices.data_quota", "mobile-devices.zone_enter", "mobile-devices.zone_exit"],
+  "events": ["mobile-devices.paired", "mobile-devices.sample", "mobile-devices.offline", "mobile-devices.online", "mobile-devices.low_storage", "mobile-devices.low_battery", "mobile-devices.data_quota", "mobile-devices.zone_enter", "mobile-devices.zone_exit", "mobile-devices.file_transfer"],
   "alertDefinitions": [
     { "eventKey": "mobile-devices.low_storage", "label": { "fr": "Stockage du téléphone presque plein", "en": "Phone storage almost full" }, "description": { "fr": "L'espace libre passe sous le seuil.", "en": "Free space drops below the threshold." }, "defaultEnabled": true, "defaultSeverity": "warning", "defaultConsecutiveCount": 1, "defaultThreshold": { "value": 10, "unit": "%", "min": 1, "max": 50 } },
     { "eventKey": "mobile-devices.low_battery", "label": { "fr": "Batterie faible", "en": "Low battery" }, "description": { "fr": "La batterie passe sous le seuil hors recharge.", "en": "Battery drops below the threshold while not charging." }, "defaultEnabled": true, "defaultSeverity": "warning", "defaultConsecutiveCount": 1, "defaultThreshold": { "value": 15, "unit": "%", "min": 1, "max": 50 } },
