@@ -393,6 +393,23 @@
       "dependencies": []
     },
     {
+      "id": "syslog-server",
+      "name": {
+        "fr": "Serveur Syslog",
+        "en": "Syslog Server"
+      },
+      "description": {
+        "fr": "Reçoit et conserve les journaux des appareils (OPNsense, commutateurs, NAS…)",
+        "en": "Receives and keeps device logs (OPNsense, switches, NAS…)"
+      },
+      "version": "0.1.0",
+      "category": "server",
+      "minCoreVersion": "0.41.0",
+      "singleton": false,
+      "interactions": [],
+      "dependencies": []
+    },
+    {
       "id": "truenas",
       "name": {
         "fr": "TrueNAS",
