@@ -252,9 +252,9 @@
         "fr": "Inventaire des hôtes, scan de ports, identification de services et détection de dérive par segment réseau.",
         "en": "Host inventory, port scan, service identification and drift detection per network segment."
       },
-      "version": "1.2.0",
+      "version": "1.2.1",
       "category": "network",
-      "minCoreVersion": null,
+      "minCoreVersion": "0.46.0",
       "singleton": false,
       "interactions": [],
       "dependencies": []
