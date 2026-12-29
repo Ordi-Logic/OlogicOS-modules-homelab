@@ -12,6 +12,7 @@ import * as D from '../backend/dns.js';
 import * as Z from '../backend/zone.js';
 import { parseNames } from '../backend/ddns.js';
 import { mapError, setThrottle } from '../backend/client.js';
+import { loadLatest } from '../backend/state.js';
 
 setThrottle(0);
 const ROOT = 'root-key-0123456789-abcdefghij';
@@ -266,4 +267,17 @@ test('MCP : outils déclarés, lecture, écriture bénigne vs destructive', asyn
   assert.equal(status.counts.zones, 1); assert.equal(JSON.stringify(status).includes(TOKEN), false);
   const bad = await c.callTool({ name: 'cloudflare_delete_dns_record', arguments: { instanceId: inst.id, zone: 'example.com', recordId: 'z'.repeat(32) } });
   assert.equal(bad.isError, true);
+});
+
+test('collecte en échec dès la première fois : instantané de forme complète', async () => {
+  const { mk, call, db, world } = await setup();
+  const inst = await mk('CF-KO');
+  world.forceStatus = 403;
+  await call(inst, 'POST', '/refresh');
+  const { snapshot: s } = (await call(inst, 'GET', '/latest')).json();
+  assert.equal(s.status, 'down'); assert.equal(s.error, 'FORBIDDEN');
+  assert.deepEqual([s.zones, s.tunnels, s.counts.zones, s.counts.records], [[], null, 0, 0]);
+  // Instantané incomplet déjà persisté par une version antérieure : complété à la lecture.
+  const ctx = { db: { forInstance: () => ({ collection: () => ({ findOne: async () => ({ value: { ts: s.ts, status: 'down' } }) }) }) } };
+  assert.deepEqual((await loadLatest(ctx, 'ancienne')).zones, []);
 });

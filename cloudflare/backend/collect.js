@@ -4,7 +4,7 @@ import { createClient } from './client.js';
 import { pickZone } from './dns.js';
 import { listTunnels } from './security.js';
 import { runDdns, parseNames } from './ddns.js';
-import { stateOf, persistSnapshot } from './state.js';
+import { stateOf, persistSnapshot, withShape } from './state.js';
 
 const FAIL_BEFORE_DOWN = 2;
 const MAX_ZONES = 25;
@@ -111,7 +111,7 @@ async function finish(instance, ctx, st, status, error, snap) {
   if (status === 'down' && st.prevStatus !== 'down') emit('cloudflare.down', { error }, 'warning');
   else if (status !== 'down' && st.prevStatus === 'down') emit('cloudflare.recovered', {}, 'info');
   st.prevStatus = status;
-  const snapshot = snap ?? { ...(st.snapshot ?? {}), ts: new Date().toISOString(), status, ...(error ? { error } : {}) };
+  const snapshot = snap ?? withShape({ ...st.snapshot, ts: new Date().toISOString(), status, ...(error ? { error } : {}) });
   if (snap) delete snapshot.error;
   st.snapshot = snapshot;
   await persistSnapshot(ctx, instance.id, snapshot);

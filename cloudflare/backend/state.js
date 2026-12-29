@@ -21,6 +21,10 @@ export function withLock(id, fn) {
   return run;
 }
 
+const NO_COUNTS = { zones: 0, activeZones: 0, records: 0, tunnels: null, tunnelsDown: null, ddnsRecords: 0 };
+/** Forme complète garantie à l'UI, même si aucune collecte n'a jamais abouti (jeton refusé, API injoignable). */
+export const withShape = (s) => ({ token: null, zones: [], tunnels: null, ddns: null, unavailable: [], ...s, counts: { ...NO_COUNTS, ...s.counts } });
+
 const col = (ctx, id, name) => { try { return ctx.db?.forInstance(id).collection(name) ?? null; } catch { return null; } };
 
 export async function persistSnapshot(ctx, id, snapshot) {
@@ -33,7 +37,7 @@ export async function loadLatest(ctx, id) {
   if (s.snapshot) return s.snapshot;
   try {
     const doc = await col(ctx, id, 'state')?.findOne({ key: 'last' });
-    if (doc?.value) { s.snapshot = doc.value; return s.snapshot; }
+    if (doc?.value) { s.snapshot = withShape(doc.value); return s.snapshot; }
   } catch { /* base indisponible */ }
   return null;
 }
