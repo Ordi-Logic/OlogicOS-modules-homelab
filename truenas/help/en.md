@@ -37,3 +37,6 @@ Over HTTP the API key travels in clear text: prefer HTTPS.
 - **Enter the API key**: required after a URL change.
 - **Action forbidden on this service**: the module protects that service.
 - **Degraded pool**: check the Disks & SMART tab.
+
+### System power off (MCP)
+The `truenas_shutdown_system` tool powers the server off (human approval). The API key must be allowed to do it.

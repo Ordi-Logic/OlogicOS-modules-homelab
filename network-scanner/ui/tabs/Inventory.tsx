@@ -1,13 +1,24 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StatusDot } from '@ologicos/sdk';
+import { Button, StatusDot } from '@ologicos/sdk';
 import PortBadge from '../components/PortBadge';
-import { displayName, isNew, type Host } from '../useScanner';
+import { displayName, errCode, isNew, wake, type Host } from '../useScanner';
 
-export default function Inventory({ hosts, rangeNames, onSelect }: { hosts: Host[]; rangeNames: Record<string, string>; onSelect: (h: Host) => void }) {
+export default function Inventory({ hosts, rangeNames, canAct, onSelect }: { canAct: boolean; hosts: Host[]; rangeNames: Record<string, string>; onSelect: (h: Host) => void }) {
   const { t } = useTranslation('mod:network-scanner');
   const multi = Object.keys(rangeNames).length > 1;
+  const [woken, setWoken] = useState<{ ok: boolean; text: string } | null>(null);
+  const wakeUp = async (h: Host) => {
+    setWoken(null);
+    try {
+      await wake(h.instanceId, h.ip);
+      setWoken({ ok: true, text: t('host.wakeSentTo', { ip: h.ip }) });
+    } catch (e) { setWoken({ ok: false, text: t(`errors.${errCode(e)}`, { defaultValue: t('errors.error') }) }); }
+  };
   if (!hosts.length) return <p className="text-sm text-hud-muted" data-testid="inventory-empty">{t('host.none')}</p>;
   return (
+    <>
+    {woken && <p role="status" className={`text-sm ${woken.ok ? 'text-hud-ok' : 'text-hud-danger'}`}>{woken.text}</p>}
     <table className="w-full text-left text-sm" data-testid="inventory">
       <thead className="text-xs text-hud-muted">
         <tr>
@@ -31,10 +42,14 @@ export default function Inventory({ hosts, rangeNames, onSelect }: { hosts: Host
             <td className="px-2 py-1.5 text-xs">
               <span className={h.isTrusted ? 'text-hud-ok' : 'text-hud-warn'}>{h.isTrusted ? t('host.trusted') : isNew(h) ? t('host.new') : t('host.untrusted')}</span>
               {h.status === 'offline' && <span className="block text-hud-muted">{t('host.offline')}</span>}
+              {canAct && h.status === 'offline' && h.macAddress && (
+                <Button onClick={(e) => { e.stopPropagation(); void wakeUp(h); }} onKeyDown={(e) => e.stopPropagation()}>{t('host.wake')}</Button>
+              )}
             </td>
           </tr>
         ))}
       </tbody>
     </table>
+    </>
   );
 }

@@ -37,3 +37,6 @@ En HTTP, la clé d'API circule en clair : préférez HTTPS.
 - **Saisissez la clé d'API** : requise après un changement d'URL.
 - **Action interdite sur ce service** : ce service est protégé par le module.
 - **Pool dégradé** : vérifiez l'onglet Disques & SMART.
+
+### Extinction du système (MCP)
+L'outil `truenas_shutdown_system` éteint le serveur (validation humaine). La clé d'API doit en avoir le droit.

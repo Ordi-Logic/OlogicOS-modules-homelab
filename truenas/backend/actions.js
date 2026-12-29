@@ -70,6 +70,15 @@ export async function serviceAction(api, name, action) {
   return { service: svc, action: act };
 }
 
+/** TrueNAS SCALE 25.04+ exige un motif ; les versions antérieures le refusent. */
+export async function shutdownSystem(api) {
+  try { await api.post('system/shutdown', { reason: 'OlogicOS' }); } catch (e) {
+    if (e.code !== 'invalid_request') throw e;
+    await api.post('system/shutdown', {});
+  }
+  return { scheduled: true };
+}
+
 export async function setServiceEnabled(api, name, enable) {
   const svc = V.service(name);
   if (typeof enable !== 'boolean') throw Object.assign(new Error('invalid_input'), { code: 'invalid_input' });

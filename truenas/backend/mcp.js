@@ -86,3 +86,8 @@ export const getTopologyFacts = (_a, ctx) => guard(async () => {
   const ipv4 = (h) => (/^\d{1,3}(\.\d{1,3}){3}$/.test(String(h ?? '')) ? [String(h)] : []);
   return { factsVersion: 1, priority: 60, ts: Date.now(), devices: [{ key: 'self', role: 'storage', name: s?.system?.hostname || ctx.instance.name, macs: [], ips: ipv4(host), status: s?.status === 'down' ? 'down' : s?.status === 'degraded' ? 'degraded' : s ? 'up' : 'unknown', meta: { flavor: s?.flavor ?? null } }] };
 });
+
+export const shutdownSystem = (_args, ctx) => guard(async () => {
+  const r = await audited(ctx, 'system.shutdown', 'host', () => A.shutdownSystem(api(ctx)));
+  return { instanceId: ctx.instance.id, ...r };
+});

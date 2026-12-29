@@ -3,6 +3,7 @@ import * as S from './state.js';
 import * as V from './validate.js';
 import { startScan, scopeInstance } from './scanner.js';
 import { loadServices } from './services.js';
+import { wakeHost as sendWake } from './wake.js';
 import { ipToInt, resolveTargets, contains } from './ranges.js';
 import { viewHost, viewChange, filterHosts, findByService } from './view.js';
 
@@ -43,6 +44,15 @@ export const triggerScan = (args, ctx) => guard(async () => {
   await S.audit(ctx, ctx.instance, 'mcp.scan', onlyIp ?? 'range', r.ok ? 'ok' : r.error);
   if (!r.ok) throw Object.assign(new Error(r.error), { code: r.error });
   return onlyIp ? { instanceId: ctx.instance.id, targetIp: onlyIp, hostsUp: r.hostsUp, openPorts: r.openPorts } : { instanceId: ctx.instance.id, started: true, scanId: r.scanId, targets: r.targets };
+});
+
+export const wakeHost = (args, ctx) => guard(async () => {
+  const target = args.ip ?? args.mac ?? '';
+  try {
+    const r = await sendWake(ctx, ctx.instance, { ip: args.ip, mac: args.mac });
+    await S.audit(ctx, ctx.instance, 'mcp.wake', target, 'ok');
+    return r;
+  } catch (e) { await S.audit(ctx, ctx.instance, 'mcp.wake', target, e.code ?? 'error'); throw e; }
 });
 
 /** Faits de topologie (factsVersion 1) : hôtes découverts de l'instance (priorité basse : les modules dédiés l'emportent). Lecture seule. */

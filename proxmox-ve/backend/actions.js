@@ -14,6 +14,12 @@ export async function power(api, node, type, vmid, action) {
   return { upid };
 }
 
+/** Extinction d'un nœud : Proxmox arrête d'abord ses invités, selon leur ordre d'arrêt. */
+export async function shutdownNode(api, node) {
+  await api.post(`nodes/${enc(V.checkNode(node))}/status`, { command: 'shutdown' });
+  return { node, scheduled: true };
+}
+
 export async function listSnapshots(api, node, type, vmid) {
   return C.normSnapshots(await api.get(`${V.guestPath(node, type, vmid)}/snapshot`));
 }

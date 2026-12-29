@@ -1,6 +1,6 @@
 {
   "id": "proxmox-ve",
-  "version": "1.5.2",
+  "version": "1.6.0",
   "minCoreVersion": "0.37.0",
   "apiVersion": 1,
   "collections": [{ "name": "samples", "timeField": "ts" }],
@@ -203,6 +203,7 @@
           }
         }
       },
+      {"name": "proxmox_ve_node_power", "description": "Éteint un nœud Proxmox VE : ses VM et conteneurs sont arrêtés, puis la machine s'éteint. Le rallumage demande Wake-on-LAN ou une intervention. Le jeton doit avoir Sys.PowerMgmt.", "handler": "nodePower", "destructive": true, "inputSchema": {"type": "object", "required": ["node", "action"], "additionalProperties": false, "properties": {"node": {"type": "string", "maxLength": 63}, "action": {"enum": ["shutdown"]}}}},
       {
         "name": "proxmox_ve_guest_power",
         "description": "Exécute une action d'alimentation (start, shutdown, stop, reboot) sur une VM ou un conteneur LXC identifié par son vmid. `stop` et `reboot` coupent le service : à utiliser avec précaution.",

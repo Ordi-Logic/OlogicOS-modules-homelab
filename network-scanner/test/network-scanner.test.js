@@ -20,6 +20,7 @@ import { parseNmapXml } from '../backend/nmap.js';
 import { lookupVendor, ouiInfo, setUpdatedTable, updateFromIeee } from '../backend/oui.js';
 import { parseIeeeCsv } from '../backend/oui-parse.js';
 import { PORTS, describePort } from '../backend/signatures.js';
+import { wakeHost, broadcastsFor } from '../backend/wake.js';
 
 const ROOT = 'root-key-0123456789-abcdefghij';
 const cleanups = [];
@@ -282,7 +283,7 @@ test('configuration invalide, scan concurrent et hors portée', async () => {
   const inst = await mk('LAN3', [sshP]);
   const c = await client();
   const names = (await c.listTools()).tools.map((t) => t.name).filter((n) => n.startsWith('network_scanner_')).sort();
-  assert.deepEqual(names, ['network_scanner_discover_services', 'network_scanner_find_service', 'network_scanner_get_host_details', 'network_scanner_list_hosts', 'network_scanner_list_services', 'network_scanner_trigger_scan']);
+  assert.deepEqual(names, ['network_scanner_discover_services', 'network_scanner_find_service', 'network_scanner_get_host_details', 'network_scanner_list_hosts', 'network_scanner_list_services', 'network_scanner_trigger_scan', 'network_scanner_wake_host']);
   // IP hors des plages de l'instance : refus (la clé MCP n'est pas un scanner arbitraire)
   const r = await c.callTool({ name: 'network_scanner_trigger_scan', arguments: { instanceId: inst.id, targetIp: '10.1.2.3' } });
   assert.equal(r.isError, true); assert.match(r.content[0].text, /out_of_scope/);
@@ -340,4 +341,18 @@ test('scan ad hoc : cible unique, garde-fous, droits', async () => {
   assert.equal((await post(admin, { host: '127.0.0.1;ls', ports: '22' })).statusCode, 400);
   await new Promise((r) => setTimeout(r, 2100));
   assert.equal((await post(admin, { host: '127.0.0.1', ports: '1-600' })).statusCode, 400); // > 500 ports
+});
+
+test('wake : MAC de l\'inventaire, diffusions et refus', async () => {
+  assert.deepEqual(broadcastsFor('192.168.4.0/22, 10.0.0.5', '192.168.5.20'), ['255.255.255.255', '192.168.5.255', '192.168.7.255']);
+  const sent = [];
+  const hosts = [{ instanceId: 'i1', ip: '192.168.5.20', macAddress: 'AA:BB:CC:DD:EE:00' }, { instanceId: 'i1', ip: '192.168.5.21', macAddress: null }];
+  const ctx = { db: { forInstance: () => ({ collection: () => ({ findOne: async (q) => hosts.find((h) => h.ip === q.ip) ?? null }) }) }, connectors: { wol: { wake: async (mac, o) => sent.push([mac, o.broadcasts]) } } };
+  const inst = { id: 'i1', config: { ipRanges: '192.168.4.0/22' } };
+  assert.equal((await wakeHost(ctx, inst, { ip: '192.168.5.20' })).mac, 'aa:bb:cc:dd:ee:00');
+  assert.equal(sent.length, 1);
+  await assert.rejects(wakeHost(ctx, inst, { ip: '192.168.5.21' }), { code: 'mac_unknown' });
+  await assert.rejects(wakeHost(ctx, inst, { ip: '192.168.5.99' }), { code: 'not_found' });
+  await assert.rejects(wakeHost(ctx, inst, {}), { code: 'invalid_input' });
+  await assert.rejects(wakeHost(ctx, inst, { mac: 'zz' }), { code: 'invalid_input' });
 });

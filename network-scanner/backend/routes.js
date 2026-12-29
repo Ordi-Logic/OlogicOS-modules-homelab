@@ -5,6 +5,7 @@ import { nmapAvailable } from './nmap.js';
 import { viewHost, viewChange, filterHosts, buildMatrix } from './view.js';
 import { loadServices, viewService, STATUSES } from './services.js';
 import { ignoreKey } from './dedup.js';
+import { wakeHost } from './wake.js';
 import { loadPersisted, ouiInfo, updateFromIeee } from './oui.js';
 
 // Modules autorisés de l'utilisateur (miroir de la règle du cœur : admin / `allowedModules` absent ou '*' = tout).
@@ -12,7 +13,7 @@ const allowedSet = (u) => (!u || u.role === 'admin' || !Array.isArray(u.allowedM
 
 const params = { type: 'object', required: ['id'], properties: { id: { type: 'string', maxLength: 64 } } };
 const hostParams = { type: 'object', required: ['id', 'ip'], properties: { id: { type: 'string', maxLength: 64 }, ip: { type: 'string', maxLength: 15 } } };
-const CODE_STATUS = { invalid_input: 400, invalid_config: 400, too_many_ports: 400, out_of_scope: 403, scan_in_progress: 409 };
+const CODE_STATUS = { invalid_input: 400, mac_unknown: 409, not_found: 404, invalid_config: 400, too_many_ports: 400, out_of_scope: 403, scan_in_progress: 409 };
 const toHttp = (code) => Object.assign(new Error(code), { statusCode: CODE_STATUS[code] ?? 502 });
 
 export async function createRoutes(ctx) {
@@ -95,6 +96,18 @@ export async function createRoutes(ctx) {
     if (!r.ok) throw toHttp(r.error);
     await S.audit(ctx, inst, 'scan.start', `${r.targets} targets`, 'ok', userOf(req));
     return { ok: true, scanId: r.scanId, targets: r.targets };
+  }));
+
+  router.post('/instances/:id/wake', { schema: { params, body: { type: 'object', additionalProperties: false, properties: { ip: { type: 'string', maxLength: 15 }, mac: { type: 'string', maxLength: 17 } } } }, ...act }, withInst(async (inst, req) => {
+    const target = req.body.ip ?? req.body.mac ?? '';
+    try {
+      const r = await wakeHost(ctx, inst, req.body);
+      await S.audit(ctx, inst, 'wake', target, 'ok', userOf(req));
+      return r;
+    } catch (e) {
+      await S.audit(ctx, inst, 'wake', target, e.code ?? 'error', userOf(req));
+      throw toHttp(e.code ?? 'error');
+    }
   }));
 
   // Scan ciblé sans instance de plage : une seule cible, ports bornés, non persisté, audité. Les garde-fous de plage
