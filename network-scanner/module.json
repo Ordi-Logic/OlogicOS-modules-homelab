@@ -1,6 +1,6 @@
 {
   "id": "network-scanner",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "apiVersion": 1,
   "name": "module.name",
   "description": "module.description",
@@ -8,7 +8,8 @@
   "category": "network",
   "connectors": [
     "net",
-    "rest"
+    "rest",
+    "wol"
   ],
   "satellite": { "bodyInstanceRoutes": ["/adhoc"] },
   "permissions": [
@@ -211,6 +212,20 @@
             }
           },
           "additionalProperties": false
+        }
+      },
+      {
+        "name": "network_scanner_wake_host",
+        "description": "Allume une machine par Wake-on-LAN : `ip` d'un hôte de l'inventaire (MAC connue) OU `mac` saisie, pas les deux. La machine doit avoir le Wake-on-LAN activé.",
+        "handler": "wakeHost",
+        "destructive": false,
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ip": { "type": "string", "maxLength": 15 },
+            "mac": { "type": "string", "maxLength": 17 }
+          }
         }
       },
       {

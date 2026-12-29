@@ -61,6 +61,15 @@ export const guestPower = (args, ctx) => guard(async () => {
   } catch (e) { await audit(ctx, ctx.instance, 'mcp.power', target, e.code ?? 'error'); throw e; }
 });
 
+export const nodePower = (args, ctx) => guard(async () => {
+  const target = `${args.node}:shutdown`;
+  try {
+    const r = await A.shutdownNode(api(ctx), args.node);
+    await audit(ctx, ctx.instance, 'mcp.node.power', target, 'ok');
+    return { instanceId: ctx.instance.id, ...r };
+  } catch (e) { await audit(ctx, ctx.instance, 'mcp.node.power', target, e.code ?? 'error'); throw e; }
+});
+
 export const createSnapshot = (args, ctx) => guard(async () => {
   const target = `${args.type}/${args.vmid}:${args.name}`;
   try {

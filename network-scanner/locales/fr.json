@@ -46,6 +46,8 @@
     }
   },
   "errors": {
+    "mac_unknown": "Adresse MAC inconnue pour cet hôte.",
+    "wake_failed": "Envoi du paquet de réveil impossible.",
     "error": "Erreur inattendue.",
     "bad_format": "Format invalide",
     "range_too_wide": "Plage trop large (maximum /16, 65 536 adresses)",
@@ -107,6 +109,9 @@
     "services": "Par services détectés"
   },
   "host": {
+    "wake": "Réveiller",
+    "wakeSent": "Paquet de réveil envoyé.",
+    "wakeSentTo": "Paquet de réveil envoyé à {{ip}}.",
     "ip": "Adresse IP",
     "name": "Nom",
     "mac": "MAC / constructeur",

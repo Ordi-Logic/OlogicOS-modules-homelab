@@ -75,3 +75,6 @@ Nœuds en ligne, machines actives, alertes et mises à jour.
 | Listes de stockages, ponts ou modèles vides | Le jeton ne les voit pas, ou aucun modèle / ISO n'a été téléversé dans Proxmox. |
 | Redémarrage nécessaire | Proxmox appliquera le réglage au prochain redémarrage de la machine. |
 | apt update a signalé une erreur | Un dépôt est probablement inaccessible : voir les tâches. |
+
+### Extinction d'un nœud (MCP)
+L'outil `proxmox_ve_node_power` éteint un nœud après ses invités. Le jeton d'API doit avoir le privilège `Sys.PowerMgmt`.

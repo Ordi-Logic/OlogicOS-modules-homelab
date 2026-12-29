@@ -9,6 +9,7 @@ import { loadConfig } from '../../../core/backend/src/config/env.js';
 import { createCrypto } from '../../../core/backend/src/crypto/index.js';
 import { hashPassword } from '../../../core/backend/src/auth/password.js';
 import { memoryRepos } from '../../../core/backend/src/test-helpers.js';
+import { shutdownSystem } from '../backend/actions.js';
 import * as V from '../backend/validate.js';
 import * as C from '../backend/collectors.js';
 import { baseUrlOf, enc } from '../backend/client.js';
@@ -288,7 +289,7 @@ test('MCP : outils, clés lecture seule, validation, ssh protégé, audit', asyn
   const { port, world } = await fakeTn();
   const { mk, client, app, admin, repos } = await setup();
   const inst = await mk('M', port);
-  const all = ['truenas_create_zfs_snapshot', 'truenas_get_storage_health', 'truenas_list_alerts', 'truenas_list_datasets_and_snapshots', 'truenas_manage_scrub', 'truenas_manage_service'];
+  const all = ['truenas_create_zfs_snapshot', 'truenas_get_storage_health', 'truenas_list_alerts', 'truenas_list_datasets_and_snapshots', 'truenas_manage_scrub', 'truenas_manage_service', 'truenas_shutdown_system'];
   assert.deepEqual((await (await client()).listTools()).tools.map((t) => t.name).filter((n) => n.startsWith('truenas_')).sort(), all);
   const ro = (await app.inject({ method: 'POST', url: '/api/mcp-keys', headers: admin, payload: { name: 'ro' } })).json().key;
   assert.deepEqual((await (await client(ro)).listTools()).tools.map((t) => t.name).filter((n) => n.startsWith('truenas_')).sort(), ['truenas_get_storage_health', 'truenas_list_alerts', 'truenas_list_datasets_and_snapshots']);
@@ -339,4 +340,12 @@ test('MCP : scrub par nom de pool ; pool inconnu ou action invalide → aucun ap
   const audits = JSON.stringify(repos.events._all.filter((e) => e.type === 'truenas.action'));
   for (const s of ['mcp.pool.scrub', 'tank:start', 'tank:stop', 'NOT_FOUND']) assert.ok(audits.includes(s), s);
   assert.ok(!audits.includes(KEY));
+});
+
+test('extinction : motif exigé par les versions récentes, refusé par les anciennes', async () => {
+  const calls = [];
+  const api = (refuse) => ({ post: async (path, body) => { calls.push([path, body]); if (refuse && body.reason) throw Object.assign(new Error('x'), { code: 'invalid_request' }); } });
+  await shutdownSystem(api(false));
+  await shutdownSystem(api(true));
+  assert.deepEqual(calls, [['system/shutdown', { reason: 'OlogicOS' }], ['system/shutdown', { reason: 'OlogicOS' }], ['system/shutdown', {}]]);
 });

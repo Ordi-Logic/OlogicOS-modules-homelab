@@ -16,6 +16,7 @@ import { loadConfig } from '../../../core/backend/src/config/env.js';
 import { createCrypto } from '../../../core/backend/src/crypto/index.js';
 import { hashPassword } from '../../../core/backend/src/auth/password.js';
 import { memoryRepos } from '../../../core/backend/src/test-helpers.js';
+import { shutdownNode } from '../backend/actions.js';
 import * as C from '../backend/collectors.js';
 import * as V from '../backend/validate.js';
 import { buildSnapshot } from '../backend/collect.js';
@@ -193,7 +194,7 @@ test('manifeste valide, outils MCP ; une clé lecture seule ne voit que les outi
   const m = (await app.inject({ url: '/api/modules', headers: admin })).json().find((x) => x.id === 'proxmox-ve');
   assert.equal(m?.status, 'loaded', m?.error);
   const names = (await (await client()).listTools()).tools.map((t) => t.name).filter((n) => n.startsWith('proxmox_ve_')).sort();
-  assert.deepEqual(names, ['proxmox_ve_clone_guest', 'proxmox_ve_create_container', 'proxmox_ve_create_snapshot', 'proxmox_ve_create_vm', 'proxmox_ve_delete_snapshot', 'proxmox_ve_get_cluster_summary', 'proxmox_ve_get_create_options', 'proxmox_ve_get_guest_config', 'proxmox_ve_get_task', 'proxmox_ve_get_update_status', 'proxmox_ve_guest_power', 'proxmox_ve_install_updates', 'proxmox_ve_list_guests', 'proxmox_ve_list_snapshots', 'proxmox_ve_list_tasks', 'proxmox_ve_list_updates', 'proxmox_ve_manage_disk', 'proxmox_ve_manage_network', 'proxmox_ve_refresh_updates', 'proxmox_ve_rollback_snapshot', 'proxmox_ve_update_guest_config']); // delete_guest : adminOnly, refusé aux clés API
+  assert.deepEqual(names, ['proxmox_ve_clone_guest', 'proxmox_ve_create_container', 'proxmox_ve_create_snapshot', 'proxmox_ve_create_vm', 'proxmox_ve_delete_snapshot', 'proxmox_ve_get_cluster_summary', 'proxmox_ve_get_create_options', 'proxmox_ve_get_guest_config', 'proxmox_ve_get_task', 'proxmox_ve_get_update_status', 'proxmox_ve_guest_power', 'proxmox_ve_install_updates', 'proxmox_ve_list_guests', 'proxmox_ve_list_snapshots', 'proxmox_ve_list_tasks', 'proxmox_ve_list_updates', 'proxmox_ve_manage_disk', 'proxmox_ve_manage_network', 'proxmox_ve_node_power', 'proxmox_ve_refresh_updates', 'proxmox_ve_rollback_snapshot', 'proxmox_ve_update_guest_config']); // delete_guest : adminOnly, refusé aux clés API
   const ro = (await app.inject({ method: 'POST', url: '/api/mcp-keys', headers: admin, payload: { name: 'ro' } })).json().key;
   const roNames = (await (await client(ro)).listTools()).tools.map((t) => t.name).filter((n) => n.startsWith('proxmox_ve_')).sort();
   assert.deepEqual(roNames, ['proxmox_ve_get_cluster_summary', 'proxmox_ve_get_create_options', 'proxmox_ve_get_guest_config', 'proxmox_ve_get_task', 'proxmox_ve_get_update_status', 'proxmox_ve_list_guests', 'proxmox_ve_list_snapshots', 'proxmox_ve_list_tasks', 'proxmox_ve_list_updates', 'proxmox_ve_refresh_updates']);
@@ -755,4 +756,12 @@ test('MCP : création, configuration et cartes réseau', async () => {
   assert.equal(writes(pve).at(-1).body.net0, 'virtio=AA:BB:CC:DD:EE:FF,bridge=vmbr0,queues=4');
   await run('manage_disk', { type: 'qemu', vmid: 100, action: 'add', storage: 'local-zfs', sizeGiB: 2, bus: 'sata' });
   assert.equal(writes(pve).at(-1).body.sata0, 'local-zfs:2');
+});
+
+test('extinction d\'un nœud : commande shutdown, nom validé', async () => {
+  const calls = [];
+  const api = { post: async (path, body) => calls.push([path, body]) };
+  await shutdownNode(api, 'pve1');
+  assert.deepEqual(calls, [['nodes/pve1/status', { command: 'shutdown' }]]);
+  await assert.rejects(shutdownNode(api, '../x'));
 });

@@ -82,7 +82,7 @@ export default function Workspace({ initialInstanceId }: WorkspaceProps) {
               : tab === 'changes' ? <Changes ids={ids} rangeNames={rangeNames} />
               : !loaded ? <p className="text-sm text-hud-muted">{t('loading')}</p>
               : tab === 'matrix' ? <Matrix hosts={shown} onSelect={setSelected} />
-              : <Inventory hosts={shown} rangeNames={rangeNames} onSelect={setSelected} />}
+              : <Inventory canAct={canAct} hosts={shown} rangeNames={rangeNames} onSelect={setSelected} />}
           </div>
         </>
       )}

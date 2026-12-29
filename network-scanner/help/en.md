@@ -11,6 +11,9 @@ Only scan networks you are allowed to test; public ranges are refused.
 ### Host inventory
 Filters (online, untrusted, risky ports), host detail: MAC and vendor, DHCP lease, history, custom name, notes, **Mark as trusted**.
 
+### Wake-on-LAN
+**Wake** button on a host's detail, or in the list for an offline host (MAC known). Wake-on-LAN must be enabled in the BIOS and on the network card, and the packet must reach the local network: with Docker on a bridge network, use `network_mode: host` or a satellite on that network.
+
 ### Ports & services, By detected services
 Open port matrix; recognized services can be configured as a module instance or ignored.
 

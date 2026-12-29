@@ -252,7 +252,7 @@
         "fr": "Inventaire des hôtes, scan de ports, identification de services et détection de dérive par segment réseau.",
         "en": "Host inventory, port scan, service identification and drift detection per network segment."
       },
-      "version": "1.1.0",
+      "version": "1.2.0",
       "category": "network",
       "minCoreVersion": null,
       "singleton": false,
@@ -345,7 +345,7 @@
         "fr": "Supervision et administration de serveurs et clusters Proxmox VE via l'API REST",
         "en": "Monitoring and administration of Proxmox VE servers and clusters through the REST API"
       },
-      "version": "1.5.2",
+      "version": "1.6.0",
       "category": "virtualization",
       "minCoreVersion": "0.37.0",
       "singleton": false,
@@ -438,7 +438,7 @@
         "fr": "Supervision et administration de serveurs TrueNAS Scale / Core : pools ZFS, datasets, disques, snapshots, services et alertes",
         "en": "Monitoring and administration of TrueNAS Scale / Core servers: ZFS pools, datasets, disks, snapshots, services and alerts"
       },
-      "version": "1.0.4",
+      "version": "1.1.0",
       "category": "storage",
       "minCoreVersion": "0.37.0",
       "singleton": false,

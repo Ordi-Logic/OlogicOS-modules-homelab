@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { apiFetch, Button, IconButton, inputClass } from '@ologicos/sdk';
-import { base, displayName, errCode, safeUrl, type Change, type Host } from '../useScanner';
+import { base, displayName, errCode, safeUrl, wake, type Change, type Host } from '../useScanner';
 import { riskClass } from './PortBadge';
 
 /** Tiroir de détail d'un hôte : bannières, description des ports, nom/notes, approbation. Texte non fiable rendu en texte brut. */
@@ -39,6 +39,14 @@ export default function HostDrawer({ host, canAct, onClose, onSaved }: { host: H
     } catch (e) { setMsg({ ok: false, text: t(`errors.${errCode(e)}`, { defaultValue: t('errors.error') }) }); } finally { setBusy(false); }
   };
 
+  const wakeUp = async () => {
+    setBusy(true); setMsg(null);
+    try {
+      await wake(host.instanceId, host.ip);
+      setMsg({ ok: true, text: t('host.wakeSent') });
+    } catch (e) { setMsg({ ok: false, text: t(`errors.${errCode(e)}`, { defaultValue: t('errors.error') }) }); } finally { setBusy(false); }
+  };
+
   return (
     <aside ref={ref} tabIndex={-1} role="dialog" aria-label={t('host.details', { ip: host.ip })} data-testid="host-drawer"
       className="fixed inset-y-0 right-0 z-40 flex w-full max-w-md flex-col gap-3 overflow-auto border-l border-hud-border bg-hud-surface-strong backdrop-blur-md p-4 text-hud-text shadow-hud-glow">
@@ -69,6 +77,7 @@ export default function HostDrawer({ host, canAct, onClose, onSaved }: { host: H
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={trusted} onChange={(e) => setTrusted(e.target.checked)} />{t('host.markTrusted')}</label>
           <div className="flex items-center gap-3">
             <Button variant="primary" disabled={busy} onClick={() => void save()}>{t('host.save')}</Button>
+            {host.macAddress && <Button disabled={busy} onClick={() => void wakeUp()}>{t('host.wake')}</Button>}
             {msg && <span role="status" className={`text-sm ${msg.ok ? 'text-hud-ok' : 'text-hud-danger'}`}>{msg.text}</span>}
           </div>
         </div>

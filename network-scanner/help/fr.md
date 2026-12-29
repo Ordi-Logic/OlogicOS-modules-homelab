@@ -11,6 +11,9 @@ Ne scannez que des réseaux que vous êtes autorisé à tester ; les plages publ
 ### Inventaire des hôtes
 Filtres (en ligne, non approuvés, ports à risque), détail d'un hôte : MAC et constructeur, bail DHCP, historique, nom personnalisé, notes, **Marquer comme approuvé**.
 
+### Réveil (Wake-on-LAN)
+Bouton **Réveiller** sur la fiche d'un hôte, ou dans la liste pour un hôte hors ligne (MAC connue). Le Wake-on-LAN doit être activé dans le BIOS et la carte réseau, et le paquet doit atteindre le réseau local : avec Docker en réseau ponté, utilisez `network_mode: host` ou un satellite sur ce réseau.
+
 ### Ports & services, Par services détectés
 Matrice des ports ouverts ; les services reconnus peuvent être configurés comme instance d'un module ou ignorés.
 

@@ -75,3 +75,6 @@ Online nodes, running machines, alerts and updates.
 | Empty storage, bridge or template lists | The token cannot see them, or no template / ISO has been uploaded to Proxmox. |
 | Restart required | Proxmox will apply the setting at the machine's next restart. |
 | apt update reported an error | A repository is probably unreachable: check the tasks. |
+
+### Node power off (MCP)
+The `proxmox_ve_node_power` tool powers a node off after its guests. The API token needs the `Sys.PowerMgmt` privilege.

@@ -46,6 +46,8 @@
     }
   },
   "errors": {
+    "mac_unknown": "MAC address unknown for this host.",
+    "wake_failed": "The wake packet could not be sent.",
     "error": "Unexpected error.",
     "bad_format": "Invalid format",
     "range_too_wide": "Range too wide (maximum /16, 65,536 addresses)",
@@ -107,6 +109,9 @@
     "services": "By detected services"
   },
   "host": {
+    "wake": "Wake",
+    "wakeSent": "Wake packet sent.",
+    "wakeSentTo": "Wake packet sent to {{ip}}.",
     "ip": "IP address",
     "name": "Name",
     "mac": "MAC / vendor",

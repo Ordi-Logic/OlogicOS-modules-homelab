@@ -40,6 +40,7 @@ export function applyFilter(hosts: Host[], filter: FilterKey, q: string): Host[]
 export const safeUrl = (u: string | null | undefined) => (u && /^https?:\/\/[^\s"'<>]+$/.test(u) ? u : null);
 
 export const post = <T,>(url: string, json: unknown = {}) => apiFetch<T>(url, { method: 'POST', json });
+export const wake = (instanceId: string, ip: string) => post(`${base(instanceId)}/wake`, { ip });
 export const errCode = (e: unknown) => (e instanceof ApiError ? e.message : 'error');
 
 /** Hôtes de plusieurs instances, rechargés (throttle 2 s) à la fin d'un scan ou sur changement. */
