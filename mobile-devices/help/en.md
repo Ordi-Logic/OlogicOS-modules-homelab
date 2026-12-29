@@ -26,6 +26,7 @@ The phone becomes a **private** instance of the account that generated the code:
 - **Make it ring**: the phone rings for 30 seconds at alarm volume, even when silenced. The request is dropped if the phone stays unreachable for 2 minutes.
 - **Message**: text shown as a notification, kept for 7 days while the phone is unreachable.
 - **Notifications**: your OlogicOS alerts (warning and above), with the same rights and preferences as browser notifications.
+- **Approvals** (app 0.6.0): when the Co-Pilot waits for your consent, the notification offers **Approve** and **Reject**. Approving asks you to unlock the phone, if it has a lock. A destructive action only offers **Reject**: tap the notification to see the request.
 - **Revoke access**: the phone can no longer send anything. Deleting the instance does the same and erases its history.
 
 ## File exchange

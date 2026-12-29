@@ -26,6 +26,7 @@ Le téléphone devient une instance **privée** du compte qui a généré le cod
 - **Faire sonner** : le téléphone sonne 30 secondes au volume d'alarme, même en silencieux. La demande est abandonnée s'il reste injoignable 2 minutes.
 - **Message** : texte affiché en notification, conservé 7 jours tant que le téléphone est injoignable.
 - **Notifications** : vos alertes OlogicOS (avertissement et plus), avec les mêmes droits et préférences que les notifications du navigateur.
+- **Approbations** (application 0.6.0) : quand le Co-Pilote attend votre accord, la notification propose **Approuver** et **Refuser**. Approuver demande le déverrouillage du téléphone, s'il en a un. Une action destructive n'offre que **Refuser** : touchez la notification pour voir la demande.
 - **Révoquer l'accès** : le téléphone ne peut plus rien envoyer. Supprimer l'instance fait de même et efface son historique.
 
 ## Échange de fichiers

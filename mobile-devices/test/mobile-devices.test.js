@@ -442,3 +442,25 @@ test('fichiers : un nom existant n’est jamais écrasé', async () => {
   assert.equal(await freeName(handle, ['docs'], 'a.txt'), 'a (2).txt');
   assert.equal(await freeName(handle, ['docs'], 'b.txt'), 'b.txt');
 });
+
+test('approbation : envoyée aux applications à jour, jeton chiffré dans la file, expiration de la demande', async (t) => {
+  const ctx = context();
+  ctx.crypto ??= { encrypt: (v) => ({ ct: Buffer.from(v).toString('base64') }), decrypt: (v) => Buffer.from(v.ct, 'base64').toString() };
+  const hub = createHub(ctx);
+  t.after(() => hub.closeAll());
+  const { token, deviceId } = await paired(ctx);
+  const sub = alertSubscription(ctx, hub);
+  const expiresAt = new Date(Date.now() + 600_000);
+  const notice = { moduleId: 'ologicos-copilot', ref: 'a1', token: 'jeton-secret-0123456789-abcdefghij', expiresAt, title: { fr: 'T', en: 'T' }, body: { fr: 'C', en: 'B' }, actions: ['reject'] };
+  await ctx.cols.devices.updateOne({ instanceId: deviceId }, { $set: { device: { appVersion: '0.5.0' } } });
+  await sub.deliverAction('u1', notice);
+  assert.equal(ctx.cols.messages?.rows.length ?? 0, 0);
+  await ctx.cols.devices.updateOne({ instanceId: deviceId }, { $set: { device: { appVersion: '0.6.0' } } });
+  await sub.deliverAction('u1', notice);
+  const [queued] = ctx.cols.messages.rows;
+  assert.equal(queued.expiresAt.getTime(), expiresAt.getTime());
+  assert.doesNotMatch(JSON.stringify(queued.data), /jeton-secret/);
+  const res = stream();
+  await hub.attach(deviceId, res, `Bearer ${token}`);
+  assert.match(res.text, /event: approval\ndata: .*"token":"jeton-secret/);
+});
