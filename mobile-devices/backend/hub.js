@@ -2,16 +2,20 @@
 // et supprimée à l'accusé de réception. Rien n'est envoyé sans revérifier le jeton : un appareil révoqué est coupé.
 import { authenticate } from './pairing.js';
 import { newSecret } from './store.js';
+import { approvalAad } from './notify.js';
 
 export const TTL_MS = { ring: 2 * 60_000, locate: 2 * 60_000, message: 7 * 86_400_000, alert: 86_400_000, update: 86_400_000 };
 export const MAX_PENDING = 100;
 const HEARTBEAT_MS = 50_000; // sous le délai d'inactivité habituel des proxys
 
 export const messages = (ctx) => ctx.db.collection('messages');
-const frame = (m) => `event: ${m.kind}\ndata: ${JSON.stringify({ ...m.data, id: m.mid, kind: m.kind, createdAt: m.createdAt })}\n\n`;
 
 export function createHub(ctx, { heartbeatMs = HEARTBEAT_MS, now = Date.now } = {}) {
   const open = new Map(); // instanceId → { res, header, timer } ; un seul flux par téléphone
+  const frame = (m) => {
+    const data = m.kind === 'approval' ? { ...m.data, token: ctx.crypto.decrypt(m.data.token, approvalAad(m.data.ref)) } : m.data;
+    return `event: ${m.kind}\ndata: ${JSON.stringify({ ...data, id: m.mid, kind: m.kind, createdAt: m.createdAt })}\n\n`;
+  };
 
   function drop(instanceId) {
     const conn = open.get(String(instanceId));
@@ -61,10 +65,10 @@ export function createHub(ctx, { heartbeatMs = HEARTBEAT_MS, now = Date.now } = 
       await push(id, await pending(id));
     },
 
-    async enqueue(instanceId, kind, data = {}) {
+    async enqueue(instanceId, kind, data = {}, { expiresAt } = {}) {
       const id = String(instanceId);
       const at = now();
-      const msg = { mid: newSecret(12), instanceId: id, kind, data, createdAt: new Date(at), expiresAt: new Date(at + TTL_MS[kind]) };
+      const msg = { mid: newSecret(12), instanceId: id, kind, data, createdAt: new Date(at), expiresAt: expiresAt ?? new Date(at + TTL_MS[kind]) };
       await messages(ctx).insertOne(msg);
       const rows = await pending(id);
       for (const old of rows.slice(0, Math.max(0, rows.length - MAX_PENDING))) await messages(ctx).deleteOne({ instanceId: id, mid: old.mid });
