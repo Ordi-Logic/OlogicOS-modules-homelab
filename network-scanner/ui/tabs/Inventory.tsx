@@ -41,6 +41,7 @@ export default function Inventory({ hosts, rangeNames, canAct, onSelect }: { can
             <td className="px-2 py-1.5"><span className="flex flex-wrap gap-1">{h.openPorts.length ? h.openPorts.map((p) => <PortBadge key={p.port} p={p} />) : <span className="text-xs text-hud-muted">{t('host.noPorts')}</span>}</span></td>
             <td className="px-2 py-1.5 text-xs">
               <span className={h.isTrusted ? 'text-hud-ok' : 'text-hud-warn'}>{h.isTrusted ? t('host.trusted') : isNew(h) ? t('host.new') : t('host.untrusted')}</span>
+              {h.isWatched && <span className="block text-hud-primary">{t('host.watched')}</span>}
               {h.status === 'offline' && <span className="block text-hud-muted">{t('host.offline')}</span>}
               {canAct && h.status === 'offline' && h.macAddress && (
                 <Button onClick={(e) => { e.stopPropagation(); void wakeUp(h); }} onKeyDown={(e) => e.stopPropagation()}>{t('host.wake')}</Button>

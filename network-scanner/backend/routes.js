@@ -49,12 +49,12 @@ export async function createRoutes(ctx) {
   }));
 
   router.patch('/instances/:id/hosts/:ip', {
-    schema: { params: hostParams, body: { type: 'object', additionalProperties: false, properties: { isTrusted: { type: 'boolean' }, customLabel: { type: 'string', maxLength: 80 }, notes: { type: 'string', maxLength: 1000 } } } }, ...act,
+    schema: { params: hostParams, body: { type: 'object', additionalProperties: false, properties: { isTrusted: { type: 'boolean' }, isWatched: { type: 'boolean' }, customLabel: { type: 'string', maxLength: 80 }, notes: { type: 'string', maxLength: 1000 } } } }, ...act,
   }, withInst(async (inst, req) => {
     try { V.ip(req.params.ip); } catch (e) { throw toHttp(e.code); }
     const b = req.body ?? {};
-    if (b.isTrusted === undefined && b.customLabel === undefined && b.notes === undefined) throw toHttp('invalid_input');
-    const updated = await S.patchHost(ctx, inst.id, req.params.ip, { isTrusted: b.isTrusted, customLabel: b.customLabel === undefined ? undefined : V.label(b.customLabel), notes: b.notes === undefined ? undefined : V.notes(b.notes) });
+    if (b.isTrusted === undefined && b.isWatched === undefined && b.customLabel === undefined && b.notes === undefined) throw toHttp('invalid_input');
+    const updated = await S.patchHost(ctx, inst.id, req.params.ip, { isTrusted: b.isTrusted, isWatched: b.isWatched, customLabel: b.customLabel === undefined ? undefined : V.label(b.customLabel), notes: b.notes === undefined ? undefined : V.notes(b.notes) });
     if (!updated) throw Object.assign(new Error('not_found'), { statusCode: 404 });
     await S.audit(ctx, inst, 'host.update', req.params.ip, 'ok', userOf(req));
     return { host: viewHost(updated) };

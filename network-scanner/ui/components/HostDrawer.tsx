@@ -10,13 +10,14 @@ export default function HostDrawer({ host, canAct, onClose, onSaved }: { host: H
   const [label, setLabel] = useState(host.customLabel);
   const [notes, setNotes] = useState(host.notes);
   const [trusted, setTrusted] = useState(host.isTrusted);
+  const [watched, setWatched] = useState(host.isWatched);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [history, setHistory] = useState<Change[]>([]);
   const ref = useRef<HTMLElement>(null);
   const date = (v: string | null) => (v ? new Date(v).toLocaleString(i18n.language) : '—');
 
-  useEffect(() => { setLabel(host.customLabel); setNotes(host.notes); setTrusted(host.isTrusted); }, [host.ip, host.instanceId, host.customLabel, host.notes, host.isTrusted]);
+  useEffect(() => { setLabel(host.customLabel); setNotes(host.notes); setTrusted(host.isTrusted); setWatched(host.isWatched); }, [host.ip, host.instanceId, host.customLabel, host.notes, host.isTrusted, host.isWatched]);
   useEffect(() => { setMsg(null); }, [host.ip, host.instanceId]); // le message de confirmation survit au rafraîchissement de l'hôte enregistré
   useEffect(() => {
     let live = true;
@@ -33,7 +34,7 @@ export default function HostDrawer({ host, canAct, onClose, onSaved }: { host: H
   const save = async () => {
     setBusy(true); setMsg(null);
     try {
-      const r = await apiFetch<{ host: Host }>(`${base(host.instanceId)}/hosts/${host.ip}`, { method: 'PATCH', json: { isTrusted: trusted, customLabel: label, notes } });
+      const r = await apiFetch<{ host: Host }>(`${base(host.instanceId)}/hosts/${host.ip}`, { method: 'PATCH', json: { isTrusted: trusted, isWatched: watched, customLabel: label, notes } });
       onSaved({ ...r.host, instanceId: host.instanceId });
       setMsg({ ok: true, text: t('host.saved') });
     } catch (e) { setMsg({ ok: false, text: t(`errors.${errCode(e)}`, { defaultValue: t('errors.error') }) }); } finally { setBusy(false); }
@@ -75,6 +76,7 @@ export default function HostDrawer({ host, canAct, onClose, onSaved }: { host: H
           <label className="flex flex-col gap-1 text-sm"><span className="hud-label">{t('host.notes')}</span>
             <textarea className={inputClass} rows={3} value={notes} maxLength={1000} onChange={(e) => setNotes(e.target.value)} /></label>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={trusted} onChange={(e) => setTrusted(e.target.checked)} />{t('host.markTrusted')}</label>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={watched} onChange={(e) => setWatched(e.target.checked)} />{t('host.markWatched')}</label>
           <div className="flex items-center gap-3">
             <Button variant="primary" disabled={busy} onClick={() => void save()}>{t('host.save')}</Button>
             {host.macAddress && <Button disabled={busy} onClick={() => void wakeUp()}>{t('host.wake')}</Button>}
