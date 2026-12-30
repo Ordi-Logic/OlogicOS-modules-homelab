@@ -90,7 +90,8 @@
     "status": "État",
     "traffic": "Trafic",
     "log": "Journal d'accès",
-    "access": "Accès"
+    "access": "Accès",
+    "repository": "Dépôt"
   },
   "status": {
     "listening": "à l'écoute",
@@ -411,7 +412,25 @@
     "DB_ERROR": "Erreur de base de données.",
     "TOO_MANY_TAGS": "Trop de balises dans la page.",
     "BODY_INVALID": "Corps invalide.",
-    "ENGINE_UNSUPPORTED": "Moteur non pris en charge."
+    "ENGINE_UNSUPPORTED": "Moteur non pris en charge.",
+    "no_repository_link": "Aucun dépôt lié à ce site, ou sources indisponibles",
+    "publish_in_progress": "Une publication est déjà en cours",
+    "source_read_only": "Écriture interdite sur la source du site : à autoriser dans le gestionnaire de fichiers",
+    "source_unavailable": "Source du site introuvable ou non autorisée",
+    "write_failed": "Échec de l'écriture dans la source",
+    "invalid_folder": "Dossier invalide",
+    "empty_folder": "Aucun fichier à publier dans ce dossier",
+    "invalid_archive": "Archive du dépôt illisible",
+    "unsafe_archive": "Archive refusée (chemin ou lien symbolique)",
+    "archive_too_big": "Dépôt trop volumineux",
+    "repo_source_not_found": "Instance de dépôts introuvable ou non autorisée",
+    "repo_not_found": "Dépôt introuvable",
+    "repo_auth": "Jeton de dépôt refusé ou droits insuffisants",
+    "repo_invalid_ref": "Branche, tag ou commit invalide",
+    "repo_rate_limit": "Limite de requêtes atteinte",
+    "repo_too_large": "Dépôt trop volumineux",
+    "repo_unreachable": "Serveur de dépôts injoignable",
+    "repo_unavailable_on_satellite": "Sources de dépôts indisponibles sur satellite"
   },
   "events": {
     "site_down": "Site hors service",
@@ -429,5 +448,13 @@
     "bind_recovered": "Port rétabli",
     "cert_restored": "Certificat rétabli",
     "api_write": "Écriture via l’API"
+  },
+  "repository": {
+    "hint": "Copie les fichiers d'un dépôt dans la source de ce site (et son dossier racine). Les fichiers existants de même nom sont remplacés, rien n'est supprimé, aucun build. Les fichiers cachés sont ignorés.",
+    "subdir": "Dossier du dépôt à publier (facultatif)",
+    "publish": "Publier",
+    "publishing": "Publication…",
+    "redeploy": "Redéployer",
+    "done": "{{count}} fichier(s) publié(s)"
   }
 }

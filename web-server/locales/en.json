@@ -90,7 +90,8 @@
     "status": "Status",
     "traffic": "Traffic",
     "log": "Access log",
-    "access": "Access"
+    "access": "Access",
+    "repository": "Repository"
   },
   "status": {
     "listening": "listening",
@@ -411,7 +412,25 @@
     "DB_ERROR": "Database error.",
     "TOO_MANY_TAGS": "Too many tags in the page.",
     "BODY_INVALID": "Invalid body.",
-    "ENGINE_UNSUPPORTED": "Unsupported engine."
+    "ENGINE_UNSUPPORTED": "Unsupported engine.",
+    "no_repository_link": "No repository linked to this site, or sources unavailable",
+    "publish_in_progress": "A publication is already running",
+    "source_read_only": "Writing to the site source is not allowed: enable it in the file manager",
+    "source_unavailable": "Site source not found or not allowed",
+    "write_failed": "Writing to the source failed",
+    "invalid_folder": "Invalid folder",
+    "empty_folder": "No file to publish in this folder",
+    "invalid_archive": "Unreadable repository archive",
+    "unsafe_archive": "Archive rejected (path or symbolic link)",
+    "archive_too_big": "Repository too large",
+    "repo_source_not_found": "Repository instance not found or not allowed",
+    "repo_not_found": "Repository not found",
+    "repo_auth": "Repository token rejected or insufficient rights",
+    "repo_invalid_ref": "Invalid branch, tag or commit",
+    "repo_rate_limit": "Request limit reached",
+    "repo_too_large": "Repository too large",
+    "repo_unreachable": "Repository server unreachable",
+    "repo_unavailable_on_satellite": "Repository sources not available on a satellite"
   },
   "events": {
     "site_down": "Site down",
@@ -429,5 +448,13 @@
     "bind_recovered": "Port recovered",
     "cert_restored": "Certificate restored",
     "api_write": "API write"
+  },
+  "repository": {
+    "hint": "Copies a repository's files into this site's source (and root folder). Files with the same name are replaced, nothing is deleted, no build. Hidden files are skipped.",
+    "subdir": "Repository folder to publish (optional)",
+    "publish": "Publish",
+    "publishing": "Publishing…",
+    "redeploy": "Redeploy",
+    "done": "{{count}} file(s) published"
   }
 }

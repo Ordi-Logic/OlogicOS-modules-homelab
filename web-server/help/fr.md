@@ -22,6 +22,9 @@ Les balises `<ol-data …/>` des pages HTML sont remplacées par des données lu
 ### API REST
 Endpoints déclarés sur une base (lister, lire, créer, modifier, supprimer), avec documentation OpenAPI. Elle exige un site protégé.
 
+### Publier un dépôt
+Onglet **Dépôt** (opérateur ou administrateur), si le module GitHub ou Gitea a une instance : choisissez instance, dépôt, branche et au besoin un sous-dossier (`dist`, `public`…), puis **Publier**. Les fichiers sont copiés dans la source du site (sous son dossier racine) : les fichiers de même nom sont remplacés, rien n'est supprimé, aucun build n'est lancé, les fichiers cachés sont ignorés et les liens symboliques refusés. La source doit autoriser l'écriture pour votre rôle. **Redéployer** recopie la dernière version. Attention : qui peut pousser sur la branche choisit le contenu publié au prochain redéploiement, balises `<ol-data>` comprises.
+
 ### Widget
 Requêtes par minute, erreurs et échéance du certificat.
 
