@@ -1,4 +1,5 @@
 // Module home-assistant : filtre, cache et session WebSocket face à un faux serveur Home Assistant.
+import { createServer } from 'node:net';
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { WebSocketServer } from 'ws';
@@ -231,16 +232,17 @@ test('session : perte → connection_lost une fois, reconnexion + resynchro → 
 });
 
 test('session : serveur injoignable → reconnexions avec backoff, un seul connection_lost', async () => {
-  const h = await fakeHa();
-  const port = h.port;
-  await h.close();
-  const { s, events } = makeSession({ port });
+  // Le port reste réservé et coupe chaque connexion : un port libéré pourrait être repris par un autre test en parallèle.
+  let attempts = 0;
+  const dead = createServer((sock) => { attempts++; sock.destroy(); });
+  await new Promise((r) => dead.listen(0, '127.0.0.1', r));
+  cleanups.push(() => new Promise((r) => dead.close(r)));
+  const { s, events } = makeSession({ port: dead.address().port });
   s.start();
-  await until(() => events.some((e) => e.type === 'home-assistant.connection_lost'));
-  await wait(250); // plusieurs reconnexions : toujours un seul événement
+  await until(() => attempts >= 3); // plusieurs reconnexions : toujours un seul événement
   assert.equal(s.live, false);
   assert.equal(events.filter((e) => e.type === 'home-assistant.connection_lost').length, 1);
-  assert.equal(s.status().state === 'reconnecting' || s.status().state === 'connecting', true);
+  assert.ok(['reconnecting', 'connecting'].includes(s.status().state), s.status().state);
 });
 
 test('session : call_service via WebSocket, erreurs génériques', async () => {
