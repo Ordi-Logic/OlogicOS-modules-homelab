@@ -58,9 +58,10 @@ export async function audit(ctx, instance, action, target, result, userId) {
 }
 
 /** Champs édités par l'utilisateur : jamais écrasés par un scan. */
-export async function patchHost(ctx, id, ip, { isTrusted, customLabel, notes }) {
+export async function patchHost(ctx, id, ip, { isTrusted, isWatched, customLabel, notes }) {
   const $set = {};
   if (typeof isTrusted === 'boolean') $set.isTrusted = isTrusted;
+  if (typeof isWatched === 'boolean') $set.isWatched = isWatched;
   if (typeof customLabel === 'string') $set.customLabel = customLabel.slice(0, 80);
   if (typeof notes === 'string') $set.notes = notes.slice(0, 1000);
   if (!Object.keys($set).length) return null;
@@ -116,7 +117,7 @@ export function diffHost(prev, ip, seen, { now = new Date(), offlineAfterMisses 
 export async function saveHost(ctx, id, ip, ipNum, doc, now) {
   if (!doc) return;
   try {
-    await col(ctx, id, 'hosts')?.updateOne({ ip }, { $set: { ...doc, ip, ipNum }, $setOnInsert: { firstSeenAt: now, isTrusted: false, customLabel: '', notes: '' } }, { upsert: true });
+    await col(ctx, id, 'hosts')?.updateOne({ ip }, { $set: { ...doc, ip, ipNum }, $setOnInsert: { firstSeenAt: now, isTrusted: false, isWatched: false, customLabel: '', notes: '' } }, { upsert: true });
   } catch { /* best-effort */ }
 }
 

@@ -8,7 +8,7 @@ export type Risk = 'info' | 'low' | 'medium' | 'high';
 export interface Port { port: number; protocol: string; serviceName: string; category: string; detectedApp: string | null; banner: string | null; webUrl: string | null; riskLevel: Risk; firstSeenAt: string | null }
 export interface Host {
   instanceId: string; ip: string; hostname: string | null; macAddress: string | null; macReason?: 'not-local-segment' | 'unresolved' | null; vendor: string | null; status: 'online' | 'offline';
-  firstSeenAt: string | null; lastSeenAt: string | null; latencyMs: number | null; isTrusted: boolean; customLabel: string; notes: string; openPorts: Port[];
+  firstSeenAt: string | null; lastSeenAt: string | null; latencyMs: number | null; isTrusted: boolean; isWatched: boolean; customLabel: string; notes: string; openPorts: Port[];
   dhcp?: { name: string | null; type: 'reserved' | 'dynamic' | null; port: string | null; device: string | null } | null;
 }
 export interface Change { at: string; type: string; ip: string; port: number | null; detail: Record<string, unknown> | null; instanceId?: string }

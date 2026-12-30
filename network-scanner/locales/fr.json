@@ -137,6 +137,8 @@
     "labelPlaceholder": "ex. Serveur Dell R730xd",
     "notes": "Notes",
     "markTrusted": "Marquer comme approuvé",
+    "markWatched": "Surveiller (alerte si hors ligne)",
+    "watched": "Surveillé",
     "save": "Enregistrer",
     "saved": "Enregistré",
     "close": "Fermer",

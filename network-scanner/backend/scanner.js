@@ -170,7 +170,7 @@ export async function runScan(instance, ctx, { signal, trigger = 'schedule', onl
         }
         else if (c.type === 'port-opened' && plan.alertOnNewPort) emit('port-opened', { ip: c.ip, port: c.port, service: c.detail?.service ?? null, risk: c.detail?.risk ?? 'info' }, 'warning', true);
         else if (c.type === 'port-closed') emit('port-closed', { ip: c.ip, port: c.port }, 'info');
-        else if (c.type === 'host-offline') emit('host-offline', { ip: c.ip }, 'info');
+        else if (c.type === 'host-offline' && prev?.isWatched === true) emit('host-offline', { ip: c.ip }, 'info');
         else if (c.type === 'host-recovered') emit('host-recovered', { ip: c.ip }, 'info');
         if (plan.alertOnRiskyPort && (c.type === 'port-opened' || (c.type === 'host-discovered' && !prev))) {
           const list = c.type === 'port-opened' ? risky((seen?.openPorts ?? []).filter((p) => p.port === c.port)) : risky(seen?.openPorts ?? []);

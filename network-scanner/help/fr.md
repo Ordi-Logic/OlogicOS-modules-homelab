@@ -11,6 +11,9 @@ Ne scannez que des réseaux que vous êtes autorisé à tester ; les plages publ
 ### Inventaire des hôtes
 Filtres (en ligne, non approuvés, ports à risque), détail d'un hôte : MAC et constructeur, bail DHCP, historique, nom personnalisé, notes, **Marquer comme approuvé**.
 
+### Alerte « Hôte surveillé hors ligne »
+Cochez **Surveiller** sur la fiche d'un hôte puis **Enregistrer** : seuls les hôtes surveillés déclenchent cette alerte. Aucun hôte ne l'est par défaut. Le journal des changements note toutes les disparitions. Les alertes déjà ouvertes restent à fermer à la main.
+
 ### Réveil (Wake-on-LAN)
 Bouton **Réveiller** sur la fiche d'un hôte, ou dans la liste pour un hôte hors ligne (MAC connue). Le Wake-on-LAN doit être activé dans le BIOS et la carte réseau, et le paquet doit atteindre le réseau local : avec Docker en réseau ponté, utilisez `network_mode: host` ou un satellite sur ce réseau.
 

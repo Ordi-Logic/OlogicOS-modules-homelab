@@ -269,6 +269,25 @@ test('dérive réelle : port ouvert après la baseline → alerte persistée et 
   // alertOnNewPort désactivé : plus d'événement (le journal reste)
 });
 
+test('alerte hors ligne : seuls les hôtes surveillés émettent l\'événement', async () => {
+  const { app, mk, call, db } = await setup();
+  const offline = []; app.modules.bus.on('network-scanner.host-offline', (e) => offline.push(e.payload.ip)); // événement « info » : non persisté, lu sur le bus
+  const [plain, watched] = ['10.255.255.1', '10.255.255.2'];
+  const inst = await mk('LAN3', [await freePort()], { ipRanges: `${plain}-${watched}`, offlineAfterMisses: 1, timeoutMs: 100 });
+  const hosts = db.collection('mod_network_scanner_hosts');
+  for (const ip of [plain, watched]) await hosts.insertOne({ instanceId: inst.id, ip, status: 'online', openPorts: [], isWatched: false });
+  await db.collection('mod_network_scanner_scans').insertOne({ instanceId: inst.id, status: 'ok', startedAt: new Date(Date.now() - 60_000), endedAt: new Date(Date.now() - 59_000) }); // référence déjà faite
+  const patched = await call(inst, 'PATCH', `/hosts/${watched}`, undefined, { isWatched: true });
+  assert.equal(patched.json().host?.isWatched, true, patched.body);
+  await call(inst, 'POST', '/scan');
+  for (let i = 0; i < 100 && (await call(inst, 'GET', '/scan')).json().scans.length < 2; i++) await new Promise((r) => setTimeout(r, 100));
+  await new Promise((r) => setTimeout(r, 100));
+  assert.deepEqual(offline, [watched]);
+  const changes = (await call(inst, 'GET', '/changes')).json().changes;
+  assert.deepEqual(changes.filter((c) => c.type === 'host-offline').map((c) => c.ip).sort(), [plain, watched]);
+  assert.equal((await call(inst, 'GET', `/hosts/${watched}`)).json().host.isWatched, true); // conservé après le scan
+});
+
 test('configuration invalide, scan concurrent et hors portée', async () => {
   const { mk, call, waitScan, client, app, admin } = await setup();
   const sshP = await fakeSsh();

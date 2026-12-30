@@ -137,6 +137,8 @@
     "labelPlaceholder": "e.g. Dell R730xd server",
     "notes": "Notes",
     "markTrusted": "Mark as trusted",
+    "markWatched": "Watch (alert when offline)",
+    "watched": "Watched",
     "save": "Save",
     "saved": "Saved",
     "close": "Close",

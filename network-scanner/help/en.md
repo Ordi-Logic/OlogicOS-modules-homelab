@@ -11,6 +11,9 @@ Only scan networks you are allowed to test; public ranges are refused.
 ### Host inventory
 Filters (online, untrusted, risky ports), host detail: MAC and vendor, DHCP lease, history, custom name, notes, **Mark as trusted**.
 
+### "Monitored host offline" alert
+Tick **Watch** on a host's sheet, then **Save**: only watched hosts raise this alert. No host is watched by default. The change log records every disappearance. Alerts already open must be closed by hand.
+
 ### Wake-on-LAN
 **Wake** button on a host's detail, or in the list for an offline host (MAC known). Wake-on-LAN must be enabled in the BIOS and on the network card, and the packet must reach the local network: with Docker on a bridge network, use `network_mode: host` or a satellite on that network.
 
