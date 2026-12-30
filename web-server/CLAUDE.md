@@ -3,6 +3,7 @@
 Publie en lecture seule les fichiers d'une source du gestionnaire de fichiers ; 1 instance = 1 site. Détail : `docs/serveurs-web.md`.
 
 - **Aucun socket ici** : tout via `ctx.listeners` ; jamais `http`/`https`/`net` pour écouter.
+- **Publication d'un dépôt** (`repository.js`, `archive.js`, `git:consume`) : seule écriture du module, action explicite (route ou outil MCP), avec les droits de l'appelant sur le stockage ; le moteur de site ne l'utilise jamais.
 - **Source** : `ctx.storage.open({ serve: true, node }, ref)`, `node = instance.satelliteId ?? null` ; jamais d'écriture. `source` en `storageSource` (disponible sur tous les nœuds).
 - **Runtime** : job `sync` (10 s) seule voie d'application (+ route `apply`) ; port occupé/source injoignable = résultat `down`/`degraded`. Multi-nœuds : `sync` par nœud ; stats et journaux portent `node` ; route `endpoints` pour un répartiteur.
 - **Requête** (`site.js`) : méthode → HTTPS → IP → débit → décodage unique des segments (`%2f`, `%5c`, NUL, `..` = 400) → `/_ologicos/*` (`POST` ≤ 4 Kio) → auth (cookie sans état) → API `{préfixe}/*` (seule autre route acceptant POST/PUT/PATCH/DELETE, jamais publique) → dotfiles/motifs → source (+ balises sur les pages HTML). Erreurs source = 404/502/503 génériques.

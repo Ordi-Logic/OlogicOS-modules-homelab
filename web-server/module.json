@@ -1,7 +1,7 @@
 {
   "id": "web-server",
-  "version": "0.2.1",
-  "minCoreVersion": "0.36.0",
+  "version": "0.3.0",
+  "minCoreVersion": "0.51.0",
   "apiVersion": 1,
   "name": "module.name",
   "description": "module.description",
@@ -11,7 +11,8 @@
     "net:listen",
     "storage:access",
     "sso:portal",
-    "databases:resolve"
+    "databases:resolve",
+    "git:consume"
   ],
   "collections": [
     {
@@ -539,6 +540,9 @@
   ],
   "mcp": {
     "tools": [
+      {"name": "web_server_list_repositories", "description": "Dépôts publiables : sans argument, les instances des modules GitHub / Gitea ; avec source, leurs dépôts ; avec source et repo, les branches.", "handler": "listRepositories", "readOnly": true, "noInstance": true, "inputSchema": {"type": "object", "additionalProperties": false, "properties": {"source": {"type": "string", "maxLength": 100}, "repo": {"type": "string", "maxLength": 141}}}},
+      {"name": "web_server_deploy_repository", "description": "Copie les fichiers d'un dépôt GitHub / Gitea dans la source du site (par-dessus l'existant, rien n'est supprimé, pas de build) et mémorise la liaison.", "handler": "deployRepository", "destructive": true, "inputSchema": {"type": "object", "additionalProperties": false, "required": ["source", "repo"], "properties": {"source": {"type": "string", "maxLength": 100}, "repo": {"type": "string", "maxLength": 141}, "ref": {"type": "string", "maxLength": 200}, "subdir": {"type": "string", "maxLength": 300, "description": "Repository folder to publish (default: whole repository)"}}}},
+      {"name": "web_server_redeploy_repository", "description": "Recopie dans la source du site la dernière version du dépôt lié.", "handler": "redeployRepository", "destructive": true, "inputSchema": {"type": "object", "additionalProperties": false, "properties": {}}},
       {
         "name": "web_server_get_status",
         "description": "État d'un site web publié : ports à l'écoute, hôtes, certificat (jours restants), source, problèmes détectés.",
@@ -677,6 +681,7 @@
   },
   "copilot": {
     "recipes": [
+      {"id": "site-repository", "description": "Publish or update a website from a GitHub or Gitea repository", "triggers": ["publier un dépôt sur le site web", "mettre à jour le site depuis gitea", "publish a repository to the website", "update the website from the repository"], "tools": ["web_server_list_repositories", "web_server_deploy_repository", "web_server_redeploy_repository", "web_server_get_status"], "steps": ["Identify the site with ologicos_list_instances (module web-server).", "A linked site is updated with web_server_redeploy_repository; otherwise web_server_list_repositories, ask which repository, branch and folder, then web_server_deploy_repository (human approval).", "source_read_only or source_unavailable: an administrator must allow writing on that storage source in the file manager.", "Check the site with web_server_get_status."]},
       {
         "id": "site-health",
         "description": "Diagnostiquer un site web publié : ports, certificat, source de fichiers et erreurs récentes",

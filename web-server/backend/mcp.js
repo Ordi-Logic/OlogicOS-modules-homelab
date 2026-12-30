@@ -1,6 +1,7 @@
 import { readConfig } from './config.js';
 import { runtime } from './state.js';
 import { RANGE_KEYS } from './runtime.js';
+import { publishRepository, republish, PublishError } from './repository.js';
 
 // ctx.instance est résolu par le cœur ; on ne renvoie JAMAIS sa configuration brute (clé privée TLS, mots de passe).
 const siteOf = async (ctx) => runtime.get(ctx.instance.id) ?? runtime.apply(ctx.instance);
@@ -66,3 +67,17 @@ export async function listApiEndpoints(_args, ctx) {
     endpoints: cfg.apiEndpoints.map((e) => ({ id: e.id, method: e.method, path: `${cfg.apiPrefix}${e.path}`, op: e.op, table: e.table, summary: e.summary || undefined })),
   };
 }
+
+/** L'IA écrit avec la politique `ai` du stockage, bornée par les droits de l'utilisateur pour qui elle agit. */
+const aiCaller = (ctx) => ({ role: ctx.principal?.role ?? null, ai: true });
+const coded = async (fn) => { try { return await fn(); } catch (e) { throw new Error(e.code ?? 'error'); } };
+
+/** Sans argument : instances de dépôts ; avec `source` : ses dépôts ; avec `repo` en plus : ses branches. */
+export const listRepositories = (args, ctx) => coded(async () => {
+  if (!ctx.repositories) throw new PublishError('no_repository_link');
+  if (!args.source) return { sources: await ctx.repositories.sources(ctx.principal) };
+  const r = args.repo ? await ctx.repositories.branches(args.source, args.repo, ctx.principal) : await ctx.repositories.repos(args.source, ctx.principal);
+  return { source: args.source, untrusted: true, ...r };
+});
+export const deployRepository = (args, ctx) => coded(async () => ({ instanceId: String(ctx.instance.id), ...(await publishRepository(ctx, ctx.instance, args, ctx.principal, aiCaller(ctx))) }));
+export const redeployRepository = (_args, ctx) => coded(async () => ({ instanceId: String(ctx.instance.id), ...(await republish(ctx, ctx.instance, aiCaller(ctx))) }));

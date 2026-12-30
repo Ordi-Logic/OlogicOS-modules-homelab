@@ -4,6 +4,7 @@ import { hashPassword, newToken, signLink } from './auth.js';
 import { generateSelfSigned } from './selfsigned.js';
 import { RANGE_KEYS } from './runtime.js';
 import { readDb } from './data-config.js';
+import { getLink, publishRepository, republish } from './repository.js';
 import { createDbAccess, publicCode } from './db-access.js';
 import { olData } from './tags/ol-data.js';
 import { parseAttrs } from './tags/index.js';
@@ -32,6 +33,27 @@ export async function createRoutes(ctx, runtime) {
     const node = req.query.node ?? '';
     if (!NODE.test(node)) return reply.code(400).send({ error: 'INVALID_INPUT' });
     return { sources: (await ctx.storage.list({ serve: true, node: node || null })).map((s) => ({ ref: s.ref, name: s.name, type: s.type, kind: s.kind })) };
+  });
+
+  // --- publication d'un dépôt dans la source du site : écriture avec les droits de l'appelant sur le stockage -------------------
+  const str = (maxLength) => ({ type: 'string', maxLength });
+  const published = async (reply, fn) => {
+    try { return await fn(); } catch (e) {
+      if (!e?.statusCode || typeof e.code !== 'string') throw e;
+      return reply.code(e.statusCode).send({ error: e.code, message: e.code });
+    }
+  };
+  router.get('/instances/:id/repository', { ...act, ...idParams }, async (req, reply) => {
+    const inst = await instanceOf(req.params.id, reply); if (!inst) return;
+    return { link: await getLink(ctx, inst) };
+  });
+  router.post('/instances/:id/repository', { ...act, schema: { ...idParams, body: { type: 'object', additionalProperties: false, required: ['source', 'repo'], properties: { source: str(100), repo: str(141), ref: str(200), subdir: str(300) } } } }, async (req, reply) => {
+    const inst = await instanceOf(req.params.id, reply); if (!inst) return;
+    return published(reply, async () => ({ link: await publishRepository(ctx, inst, req.body, req.currentUser, { role: role(req) }) }));
+  });
+  router.post('/instances/:id/repository/redeploy', { ...act, ...idParams }, async (req, reply) => {
+    const inst = await instanceOf(req.params.id, reply); if (!inst) return;
+    return published(reply, async () => ({ link: await republish(ctx, inst, { role: role(req) }) }));
   });
 
   router.get('/instances/:id/status', { ...idParams }, async (req, reply) => {

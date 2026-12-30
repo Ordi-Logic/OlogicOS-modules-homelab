@@ -22,6 +22,9 @@ Basic accounts, API tokens (shown only once) and temporary signed links.
 ### REST API
 Declared endpoints over a database (list, read, create, update, delete), with OpenAPI documentation. It requires a protected site.
 
+### Publish a repository
+**Repository** tab (operator or administrator), when the GitHub or Gitea module has an instance: pick the instance, repository, branch and optionally a folder (`dist`, `public`…), then **Publish**. Files are copied into the site source (under its root folder): files with the same name are replaced, nothing is deleted, no build runs, hidden files are skipped and symbolic links rejected. The source must allow writing for your role. **Redeploy** copies the latest version. Note: whoever can push to the branch decides what gets published at the next redeploy, `<ol-data>` tags included.
+
 ### Widget
 Requests per minute, errors and certificate expiry.
 

@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { apiFetch, Button, InstancePicker, Sparkline, StatusDot, inputClass, useAuthRole, useInstances, StaleBadge } from '@ologicos/sdk';
+import RepositoryTab from './RepositoryTab';
 import { base, errCode, fmtBytes, usePolled, type LogEntry, type SiteStatus, type Stats } from './api';
 
-type Tab = 'status' | 'traffic' | 'log' | 'access';
+type Tab = 'status' | 'traffic' | 'log' | 'access' | 'repository';
 const RANGES = ['1h', '24h', '7d', '30d'] as const;
 
 function Row({ k, children }: { k: string; children: React.ReactNode }) {
@@ -174,7 +175,8 @@ export default function Workspace({ initialInstanceId }: { initialInstanceId?: s
   const [picked, setPicked] = useState(initialInstanceId ?? '');
   const [tab, setTab] = useState<Tab>('status');
   const id = picked || instances[0]?.id || '';
-  const tabs: Tab[] = ['status', 'traffic', 'log', 'access'];
+  const operator = useAuthRole(['admin', 'operator']);
+  const tabs: Tab[] = ['status', 'traffic', 'log', 'access', ...(operator ? ['repository' as const] : [])];
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 p-4 text-hud-text">
       <div className="flex items-center gap-3">
@@ -187,7 +189,7 @@ export default function Workspace({ initialInstanceId }: { initialInstanceId?: s
             {tabs.map((k) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={`px-3 py-1.5 text-sm ${tab === k ? 'border-b-2 border-hud-accent text-hud-primary' : 'text-hud-muted'}`} onClick={() => setTab(k)}>{t(`tabs.${k}`)}</button>)}
           </div>
           <div className="min-h-0 flex-1 overflow-auto" role="tabpanel">
-            {tab === 'status' && <Status id={id} />}{tab === 'traffic' && <Traffic id={id} />}{tab === 'log' && <Log id={id} />}{tab === 'access' && <Access id={id} />}
+            {tab === 'status' && <Status id={id} />}{tab === 'traffic' && <Traffic id={id} />}{tab === 'log' && <Log id={id} />}{tab === 'access' && <Access id={id} />}{tab === 'repository' && <RepositoryTab key={id} id={id} />}
           </div>
         </div>
       )}
