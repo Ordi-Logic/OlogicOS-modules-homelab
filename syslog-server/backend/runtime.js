@@ -1,5 +1,4 @@
 import { createHash } from 'node:crypto';
-import { ObjectId } from 'mongodb';
 import { readConfig, stripV6, TRANSPORTS } from './config.js';
 import { parseMessage, createFramer } from './parse.js';
 import { parseFilterlog } from './filterlog.js';
@@ -71,7 +70,7 @@ export function createRuntime({ now = Date.now, writerOptions = {} } = {}) {
     if (!msg) return 'ok';
     const receivedAt = new Date(now());
     const { format, ...fields } = msg;
-    const doc = { _id: new ObjectId(), receivedAt, expiresAt: new Date(receivedAt.getTime() + st.cfg.retentionDays * DAY_MS), sourceIp: ip, sourceName: source.name || null, transport, ...fields };
+    const doc = { _id: ctx.db.objectId(), receivedAt, expiresAt: new Date(receivedAt.getTime() + st.cfg.retentionDays * DAY_MS), sourceIp: ip, sourceName: source.name || null, transport, ...fields };
     if (msg.app === 'filterlog') { const fw = parseFilterlog(msg.message); if (fw) doc.fw = fw; }
     const result = st.writer.push(doc);
     if (result === 'dropped') { st.counters.dropped++; st.pendingDrops++; return 'full'; }
@@ -276,7 +275,7 @@ export function createRuntime({ now = Date.now, writerOptions = {} } = {}) {
     rejected: (st) => [...st.rejected.values()].reverse(),
     clearRejected: (st) => st.rejected.clear(),
     reloadRules: (id) => { const st = servers.get(String(id)); return st ? loadRules(st) : null; },
-    search: (id, query) => search(db(String(id)).collection('messages'), query),
+    search: (id, query) => search(db(String(id)).collection('messages'), query, ctx.db.objectId),
     summary: (id, range) => summarize(ctx.db.collection('messages'), id, range),
   };
 }
