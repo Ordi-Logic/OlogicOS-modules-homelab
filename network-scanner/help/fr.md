@@ -20,6 +20,8 @@ Bouton **Réveiller** sur la fiche d'un hôte, ou dans la liste pour un hôte ho
 ### Ports & services, Par services détectés
 Matrice des ports ouverts ; les services reconnus peuvent être configurés comme instance d'un module ou ignorés.
 
+Les ports d'impression brute (9100 à 9107) sont seulement signalés comme ouverts : rien ne leur est envoyé, car une imprimante imprimerait la requête. Il n'y a donc ni lien web ni identification du service sur ces ports (par exemple Node exporter).
+
 ### Journal des changements
 Hôtes apparus ou disparus, ports ouverts ou fermés, services modifiés.
 

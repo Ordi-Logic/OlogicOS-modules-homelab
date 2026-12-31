@@ -1,4 +1,4 @@
-import { PORTS, TLS_PORTS, APP_RULES, matchRule, describePort } from './signatures.js';
+import { PORTS, TLS_PORTS, RAW_PRINT_PORTS, APP_RULES, matchRule, describePort } from './signatures.js';
 
 const MAX_TEXT = 256;
 /** Texte non fiable → chaîne affichable bornée (jamais interprétée comme HTML côté UI). */
@@ -19,6 +19,7 @@ export function identify(facts) {
 
 /** Faut-il tenter une requête HTTP(S) sur ce port ouvert ? */
 export function isWebCandidate(port, banner) {
+  if (RAW_PRINT_PORTS.has(port)) return false; // une requête HTTP serait imprimée
   if (PORTS[port]?.web) return true;
   if (PORTS[port]) return false; // service connu non web : on ne l'importune pas
   return !banner; // port inconnu muet : il attend peut-être une requête client

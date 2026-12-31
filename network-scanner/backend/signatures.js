@@ -35,11 +35,14 @@ export const PORTS = {
   8086: p('InfluxDB', 'database', 'medium', { web: 'http' }), 8096: p('Jellyfin', 'media', 'info', { web: 'http' }), 8123: p('Home Assistant', 'iot', 'info', { web: 'http' }),
   8200: p('Plex DLNA / Vault', 'media', 'info', { web: 'http' }), 8443: p('HTTPS alt (8443)', 'web', 'info', { web: 'https' }), 8883: p('MQTT (TLS)', 'iot', 'info'),
   8888: p('HTTP alt (8888)', 'web', 'low', { web: 'http' }), 9000: p('Portainer / HTTP alt', 'virtualization', 'low', { web: 'http' }),
-  9090: p('Prometheus / Cockpit', 'network-mgmt', 'low', { web: 'http' }), 9100: p('Node exporter / JetDirect', 'network-mgmt', 'low', { web: 'http' }),
+  9090: p('Prometheus / Cockpit', 'network-mgmt', 'low', { web: 'http' }), 9100: p('Node exporter / JetDirect', 'network-mgmt', 'low'),
   9200: p('Elasticsearch', 'database', 'high', { web: 'http' }), 9443: p('Portainer (HTTPS)', 'virtualization', 'low', { web: 'https' }),
   10000: p('Webmin', 'network-mgmt', 'medium', { web: 'https' }), 11211: p('Memcached', 'database', 'high'), 19999: p('Netdata', 'network-mgmt', 'low', { web: 'http' }),
   27017: p('MongoDB', 'database', 'high'), 32400: p('Plex', 'media', 'info', { web: 'http' }), 51820: p('WireGuard', 'remote-access', 'info', { udp: true }),
 };
+
+/** Impression brute (JetDirect/RAW) : tout octet reçu part à l'impression. Aucune donnée ne doit JAMAIS y être envoyée. */
+export const RAW_PRINT_PORTS = new Set([9100, 9101, 9102, 9103, 9104, 9105, 9106, 9107]);
 
 export const TLS_PORTS = new Set(Object.entries(PORTS).filter(([, v]) => v.web === 'https').map(([k]) => Number(k)));
 

@@ -20,6 +20,8 @@ Tick **Watch** on a host's sheet, then **Save**: only watched hosts raise this a
 ### Ports & services, By detected services
 Open port matrix; recognized services can be configured as a module instance or ignored.
 
+Raw printing ports (9100 to 9107) are only reported as open: nothing is sent to them, because a printer would print the request. These ports therefore get no web link and no service identification (for example Node exporter).
+
 ### Change log
 Hosts appearing or gone, ports opened or closed, services changed.
 
