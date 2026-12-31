@@ -345,7 +345,7 @@
         "fr": "Supervision et administration de serveurs et clusters Proxmox VE via l'API REST",
         "en": "Monitoring and administration of Proxmox VE servers and clusters through the REST API"
       },
-      "version": "1.6.0",
+      "version": "1.6.1",
       "category": "virtualization",
       "minCoreVersion": "0.37.0",
       "singleton": false,
