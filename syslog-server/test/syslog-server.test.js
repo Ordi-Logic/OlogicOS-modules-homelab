@@ -109,6 +109,7 @@ test('recherche : texte échappé, curseur et adresses validés ; visibilité', 
 
 // --- runtime réel ----------------------------------------------------------------------------------------------------------
 function fakeDb() {
+  let seq = 0;
   const cols = new Map();
   const rows = (n) => cols.get(n) ?? cols.set(n, []).get(n);
   const match = (d, f) => Object.entries(f).every(([k, v]) => (v?.$lte !== undefined ? d[k] <= v.$lte : d[k] === v));
@@ -125,7 +126,7 @@ function fakeDb() {
       deleteMany: async (f) => { const gone = new Set(mine(f)); cols.set(name, rows(name).filter((d) => !gone.has(d))); return { deletedCount: gone.size }; },
     };
   };
-  return { rows, forInstance: (id) => ({ collection: (n) => view(n, String(id)) }), collection: () => ({ createIndex: async () => {} }) };
+  return { rows, objectId: () => String(++seq), forInstance: (id) => ({ collection: (n) => view(n, String(id)) }), collection: () => ({ createIndex: async () => {} }) };
 }
 
 const freePort = () => new Promise((resolve) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => resolve(port)); }); });

@@ -1,5 +1,4 @@
 import net from 'node:net';
-import { ObjectId } from 'mongodb';
 
 /** Requêtes sur les messages d'une instance : filtres validés, texte échappé, curseur (date + _id), durée bornée. */
 
@@ -10,7 +9,7 @@ const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const date = (v) => { const d = v ? new Date(v) : null; return d && !Number.isNaN(d.getTime()) ? d : null; };
 const fail = (code) => Object.assign(new Error(code), { code });
 
-export function buildFilter(q = {}) {
+export function buildFilter(q = {}, objectId = String) {
   const f = {};
   const from = date(q.from) ?? (RANGES[q.range] ? new Date(Date.now() - RANGES[q.range]) : null);
   const to = date(q.to);
@@ -28,7 +27,7 @@ export function buildFilter(q = {}) {
     const m = /^(\d{1,15})_([a-f0-9]{24})$/.exec(String(q.cursor));
     if (!m) throw fail('INVALID_INPUT');
     const at = new Date(Number(m[1]));
-    f.$or = [{ receivedAt: { $lt: at } }, { receivedAt: at, _id: { $lt: new ObjectId(m[2]) } }];
+    f.$or = [{ receivedAt: { $lt: at } }, { receivedAt: at, _id: { $lt: objectId(m[2]) } }];
   }
   return f;
 }
@@ -37,9 +36,9 @@ export const view = ({ _id, instanceId, expiresAt, ...doc }) => ({ id: String(_i
 
 const timeouts = (e) => { throw e?.code === 50 ? fail('TIMEOUT') : e; };
 
-export async function search(collection, query) {
+export async function search(collection, query, objectId) {
   const limit = Math.min(Math.max(Number(query.limit) || 100, 1), 500);
-  const rows = await collection.find(buildFilter(query), { maxTimeMS: MAX_TIME_MS }).sort({ receivedAt: -1, _id: -1 }).limit(limit + 1).toArray().catch(timeouts);
+  const rows = await collection.find(buildFilter(query, objectId), { maxTimeMS: MAX_TIME_MS }).sort({ receivedAt: -1, _id: -1 }).limit(limit + 1).toArray().catch(timeouts);
   const page = rows.slice(0, limit);
   const last = page.at(-1);
   return { messages: page.map(view), cursor: rows.length > limit && last ? `${last.receivedAt.getTime()}_${last._id}` : null };

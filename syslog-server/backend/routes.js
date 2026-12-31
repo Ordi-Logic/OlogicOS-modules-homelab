@@ -1,4 +1,3 @@
-import { ObjectId } from 'mongodb';
 import { readConfig, TRANSPORTS } from './config.js';
 import { canSee } from './live.js';
 import { cleanRule } from './rules.js';
@@ -95,14 +94,14 @@ export async function createRoutes(ctx, runtime) {
     const inst = await instanceOf(req, reply); if (!inst) return;
     const { rule, error } = cleanRule(req.body);
     if (error) return reply.code(400).send({ error: `RULE_${error}` });
-    const r = await rules(inst).updateOne({ _id: new ObjectId(req.params.ruleId) }, { $set: rule });
+    const r = await rules(inst).updateOne({ _id: ctx.db.objectId(req.params.ruleId) }, { $set: rule });
     if (!r.matchedCount) return reply.code(404).send({ error: 'NOT_FOUND' });
     await runtime.reloadRules(inst.id);
     return { ok: true };
   });
   router.delete('/instances/:id/rules/:ruleId', { preHandler: act, schema: params(ruleId) }, async (req, reply) => {
     const inst = await instanceOf(req, reply); if (!inst) return;
-    const r = await rules(inst).deleteOne({ _id: new ObjectId(req.params.ruleId) });
+    const r = await rules(inst).deleteOne({ _id: ctx.db.objectId(req.params.ruleId) });
     if (!r.deletedCount) return reply.code(404).send({ error: 'NOT_FOUND' });
     await runtime.reloadRules(inst.id);
     return { ok: true };
