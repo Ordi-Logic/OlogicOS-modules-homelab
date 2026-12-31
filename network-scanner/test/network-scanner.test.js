@@ -14,7 +14,7 @@ import { memoryRepos } from '../../../core/backend/src/test-helpers.js';
 import { createNetConnector } from '../../../core/backend/src/connectors/net.js';
 import { parseRanges, resolveTargets, iterate, contains, ipToInt } from '../backend/ranges.js';
 import { parsePortList, portsForProfile } from '../backend/ports.js';
-import { identify, extractTitle, sanitize } from '../backend/fingerprint.js';
+import { identify, extractTitle, sanitize, fingerprintPort } from '../backend/fingerprint.js';
 import { diffHost } from '../backend/state.js';
 import { parseNmapXml } from '../backend/nmap.js';
 import { lookupVendor, ouiInfo, setUpdatedTable, updateFromIeee } from '../backend/oui.js';
@@ -374,4 +374,17 @@ test('wake : MAC de l\'inventaire, diffusions et refus', async () => {
   await assert.rejects(wakeHost(ctx, inst, { ip: '192.168.5.99' }), { code: 'not_found' });
   await assert.rejects(wakeHost(ctx, inst, {}), { code: 'invalid_input' });
   await assert.rejects(wakeHost(ctx, inst, { mac: 'zz' }), { code: 'invalid_input' });
+});
+
+test('empreinte : aucun octet envoyé aux ports d’impression brute (une imprimante imprimerait la requête)', async () => {
+  const calls = [];
+  const deps = {
+    rest: { request: async () => { calls.push('http'); return { status: 200, headers: {}, body: '' }; } },
+    net: { tcpProbe: async (_ip, _port, opts) => { if (opts.send) calls.push('send'); return { state: 'open', banner: '' }; } },
+  };
+  for (let port = 9100; port <= 9107; port++) {
+    const r = await fingerprintPort('10.0.0.10', port, { banner: '' }, deps);
+    assert.equal(r.webUrl, null);
+  }
+  assert.deepEqual(calls, []);
 });
