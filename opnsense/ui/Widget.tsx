@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Meter, Sparkline, StatusDot, useInstances, type WidgetProps } from '@ologicos/sdk';
 import { fmtBps, fmtUptime, healthText, statusText, useSnapshot, type Snapshot } from './useOpnsense';
+import { NetworkList } from './widgets/NetworkLists';
 
 /** Ligne de synthèse reverse-proxy / SSL : rendue seulement si au moins un plugin est détecté. */
 function ProxyLine({ s }: { s: Snapshot | null }) {
@@ -92,6 +93,7 @@ function Aggregate({ ids }: { ids?: string[] }) {
   );
 }
 
-export default function Widget({ instanceId, instanceIds, mode }: WidgetProps) {
+export default function Widget({ instanceId, instanceIds, mode, variant }: WidgetProps) {
+  if (instanceId && (variant === 'gateways' || variant === 'interfaces')) return <NetworkList instanceId={instanceId} kind={variant} />;
   return mode === 'single' && instanceId ? <Single instanceId={instanceId} /> : <Aggregate ids={instanceIds} />;
 }

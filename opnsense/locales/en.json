@@ -228,7 +228,13 @@
     "process": "Process",
     "message": "Message"
   },
+  "widgetVariants": {
+    "gateways": "Gateways",
+    "interfaces": "Network interfaces"
+  },
   "widget": {
+    "noData": "No data yet",
+    "ifaceDown": "down",
     "updates_one": "{{count}} update available",
     "updates_other": "{{count}} updates available",
     "major": "Major release available",

@@ -33,7 +33,13 @@
     "enable": "Re-enable"
   },
   "pause": { "60": "1 minute", "300": "5 minutes", "900": "15 minutes", "3600": "1 hour", "indefinite": "Disable with no limit" },
+  "widgetVariants": {
+    "top-domains": "Top 10 domains",
+    "top-clients": "Top 10 clients",
+    "top-blocked": "Top 10 blocked domains"
+  },
   "widget": {
+    "noData": "No data yet",
     "queries": "queries / 24 h",
     "pause5": "Pause 5 min",
     "summary": "{{count}} instance(s), {{down}} offline"
