@@ -30,7 +30,7 @@ export function createProvisioner(ctx, { pollMs = 2000, ipTimeoutMs = 90_000 } =
     const instance = await ctx.getInstance(instanceId);
     return { instance, api: createClient(instance.config, ctx) };
   };
-  const pause = () => new Promise((r) => { setTimeout(r, pollMs).unref?.(); });
+  const pause = () => new Promise((r) => { setTimeout(r, pollMs); }); // jamais `unref` : la promesse attendue en dépend
 
   /** Valeurs proposées par le formulaire : nœuds en ligne, puis les listes du nœud choisi. */
   async function options(instanceId, { node } = {}) {
