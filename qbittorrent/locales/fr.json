@@ -22,7 +22,11 @@
   "close": "Fermer",
   "live": { "on": "● Temps réel", "off": "○ Hors ligne" },
   "network": { "connected": "Connecté", "firewalled": "Pare-feu", "disconnected": "Hors ligne" },
+  "widgetVariants": {
+    "active": "Téléchargements en cours"
+  },
   "widget": {
+    "noDownload": "Aucun téléchargement en cours",
     "open": "Ouvrir l'application",
     "offline": "Instance qBittorrent hors ligne",
     "download": "Débit descendant",

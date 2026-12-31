@@ -1,7 +1,7 @@
 {
   "id": "proxmox-ve",
-  "version": "1.6.1",
-  "minCoreVersion": "0.37.0",
+  "version": "1.7.0",
+  "minCoreVersion": "0.54.0",
   "apiVersion": 1,
   "collections": [{ "name": "samples", "timeField": "ts" }],
   "name": "module.name",
@@ -385,6 +385,7 @@
   },
   "ui": {
     "widget": {
+      "variants": [{"id": "top-cpu", "defaultSize": {"w": 4, "h": 4}, "minStackedHeight": 6}, {"id": "top-ram", "defaultSize": {"w": 4, "h": 4}, "minStackedHeight": 6}, {"id": "storages", "defaultSize": {"w": 4, "h": 4}, "minStackedHeight": 6}],
       "supportsAggregate": true
     },
     "workspace": {},

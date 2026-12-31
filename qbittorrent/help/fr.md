@@ -21,6 +21,8 @@ Limite la bande passante en un clic.
 ### Widget
 Débits, mode Turtle, espace libre et torrents en erreur.
 
+Modèles de widget : à l'ajout au bureau, la liste **Modèle** propose, en plus de **Standard** : **Téléchargements en cours**. Le modèle se change ensuite depuis l'en-tête du widget. La vue « toutes les instances » n'existe qu'en Standard.
+
 ## Configuration
 | Champ | Rôle |
 | --- | --- |

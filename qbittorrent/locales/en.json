@@ -22,7 +22,11 @@
   "close": "Close",
   "live": { "on": "● Live", "off": "○ Offline" },
   "network": { "connected": "Connected", "firewalled": "Firewalled", "disconnected": "Offline" },
+  "widgetVariants": {
+    "active": "Active downloads"
+  },
   "widget": {
+    "noDownload": "No active download",
     "open": "Open the application",
     "offline": "qBittorrent instance offline",
     "download": "Download speed",

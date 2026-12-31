@@ -228,7 +228,13 @@
     "process": "Processus",
     "message": "Message"
   },
+  "widgetVariants": {
+    "gateways": "Passerelles",
+    "interfaces": "Interfaces réseau"
+  },
   "widget": {
+    "noData": "Aucune donnée pour le moment",
+    "ifaceDown": "hors service",
     "updates_one": "{{count}} mise à jour disponible",
     "updates_other": "{{count}} mises à jour disponibles",
     "major": "Version majeure disponible",

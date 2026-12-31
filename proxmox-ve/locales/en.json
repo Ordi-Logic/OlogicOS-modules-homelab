@@ -61,7 +61,13 @@
     "hour": "h",
     "min": "min"
   },
+  "widgetVariants": {
+    "top-cpu": "Top 10 CPU (VM/CT)",
+    "top-ram": "Top 10 memory (VM/CT)",
+    "storages": "Storage usage"
+  },
   "widget": {
+    "noData": "No data yet",
     "nodes": "{{online}}/{{total}} nodes online",
     "running": "running",
     "stopped": "stopped",

@@ -1,6 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { Button, Meter, StatusDot, useAuthRole, useInstances, type WidgetProps } from '@ologicos/sdk';
 import { base, errText, fmtClock, fmtInt, post, statusText, useAction, useCountdown, useSnapshot, type Snapshot } from './useAdguard';
+import { TopList, type TopKind } from './widgets/TopList';
+
+const TOPS: Record<string, TopKind> = { 'top-domains': 'domains', 'top-clients': 'clients', 'top-blocked': 'blocked' };
 
 function Single({ instanceId }: { instanceId: string }) {
   const { t, i18n } = useTranslation('mod:adguard-home');
@@ -65,6 +68,8 @@ function Aggregate({ ids }: { ids?: string[] }) {
   );
 }
 
-export default function Widget({ instanceId, instanceIds, mode }: WidgetProps) {
+export default function Widget({ instanceId, instanceIds, mode, variant, compact }: WidgetProps) {
+  const top = variant ? TOPS[variant] : undefined;
+  if (top && instanceId) return <TopList instanceId={instanceId} kind={top} compact={compact} />;
   return mode === 'single' && instanceId ? <Single instanceId={instanceId} /> : <Aggregate ids={instanceIds} />;
 }

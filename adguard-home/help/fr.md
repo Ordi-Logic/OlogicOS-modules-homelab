@@ -21,6 +21,8 @@ Activer, ajouter, retirer et actualiser les listes ; règles personnalisées (`|
 ### Widget
 Activité DNS et pause de 5 minutes.
 
+Modèles de widget : à l'ajout au bureau, la liste **Modèle** propose, en plus de **Standard** : **Top 10 des domaines**, **Top 10 des postes**, **Top 10 des domaines bloqués**. Le modèle se change ensuite depuis l'en-tête du widget. La vue « toutes les instances » n'existe qu'en Standard.
+
 ## Configuration
 | Champ | Rôle |
 | --- | --- |

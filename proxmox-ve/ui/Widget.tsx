@@ -1,6 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { Meter, StatusDot, useInstances, type WidgetProps } from '@ologicos/sdk';
 import { statusText, useSnapshot } from './useProxmox';
+import { ResourceList, type ListKind } from './widgets/Lists';
+
+const LISTS: readonly string[] = ['top-cpu', 'top-ram', 'storages'] satisfies ListKind[];
 
 function Single({ instanceId }: { instanceId: string }) {
   const { t } = useTranslation('mod:proxmox-ve');
@@ -59,6 +62,7 @@ function Aggregate({ ids }: { ids?: string[] }) {
   );
 }
 
-export default function Widget({ instanceId, instanceIds, mode }: WidgetProps) {
+export default function Widget({ instanceId, instanceIds, mode, variant, compact }: WidgetProps) {
+  if (instanceId && variant && LISTS.includes(variant)) return <ResourceList instanceId={instanceId} kind={variant as ListKind} compact={compact} />;
   return mode === 'single' && instanceId ? <Single instanceId={instanceId} /> : <Aggregate ids={instanceIds} />;
 }

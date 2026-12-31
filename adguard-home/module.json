@@ -1,7 +1,7 @@
 {
   "id": "adguard-home",
-  "version": "1.0.3",
-  "minCoreVersion": "0.37.0",
+  "version": "1.1.0",
+  "minCoreVersion": "0.54.0",
   "apiVersion": 1,
   "collections": [{ "name": "samples", "timeField": "ts" }],
   "name": "module.name",
@@ -112,7 +112,7 @@
       }
     ]
   },
-  "ui": { "widget": { "supportsAggregate": true }, "workspace": {}, "settings": {} },
+  "ui": { "widget": { "variants": [{"id": "top-domains", "defaultSize": {"w": 4, "h": 4}, "minStackedHeight": 6}, {"id": "top-clients", "defaultSize": {"w": 4, "h": 4}, "minStackedHeight": 6}, {"id": "top-blocked", "defaultSize": {"w": 4, "h": 4}, "minStackedHeight": 6}], "supportsAggregate": true }, "workspace": {}, "settings": {} },
   "copilot": {
     "recipes": [
       {"id": "dns-diagnostic", "description": "Diagnose a DNS problem (a domain blocked or not resolving) on AdGuard Home and fix it with an allow rule if the user agrees", "triggers": ["domaine bloqué", "site bloqué par adguard", "dns ne résout pas", "domain blocked", "blocked by adguard", "adguard blocking"], "tools": ["adguard_home_get_stats", "adguard_home_search_query_log", "adguard_home_toggle_custom_rule", "adguard_home_list_dns_rewrites", "adguard_home_manage_dns_rewrite"], "steps": ["`ologicos_list_instances` {moduleId:\"adguard-home\"} to pick the instance (ask if several).", "`adguard_home_get_stats`: check the protection is active and note the 24 h block rate.", "`adguard_home_search_query_log` on the domain (and the client IP if given): note whether it was blocked, by which filter or rule, and by which client.", "If the block is wrong, propose the fix (allow rule via `adguard_home_toggle_custom_rule` mode=allow, or a local rewrite via `adguard_home_manage_dns_rewrite` action=add) and apply it only after the user agrees (human approval).", "Re-run `adguard_home_search_query_log` to confirm, then summarise cause and change made."]},

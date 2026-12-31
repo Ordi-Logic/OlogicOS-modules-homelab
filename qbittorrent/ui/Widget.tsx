@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Button, StatusDot, useAuthRole, useInstances, useOpenWorkspace, type WidgetProps } from '@ologicos/sdk';
 import { base, connClass, errText, fmtBytes, fmtEta, fmtPct, fmtSpeed, MODULE, post, statusText, useAction, useSnapshot, type Snapshot } from './useQbit';
+import { ActiveDownloads } from './widgets/ActiveDownloads';
 
 function Single({ instanceId, compact }: { instanceId: string; compact: boolean }) {
   const { t, i18n } = useTranslation('mod:qbittorrent');
@@ -90,6 +91,7 @@ function Aggregate({ ids }: { ids?: string[] }) {
   );
 }
 
-export default function Widget({ instanceId, instanceIds, mode, compact = false }: WidgetProps) {
+export default function Widget({ instanceId, instanceIds, mode, compact = false, variant }: WidgetProps) {
+  if (variant === 'active' && instanceId) return <ActiveDownloads instanceId={instanceId} compact={compact} />;
   return mode === 'single' && instanceId ? <Single instanceId={instanceId} compact={compact} /> : <Aggregate ids={instanceIds} />;
 }

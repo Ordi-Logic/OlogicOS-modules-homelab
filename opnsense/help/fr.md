@@ -27,6 +27,8 @@ Gestion des serveurs, pools, conditions et règles. La configuration est testée
 ### Widget
 État, passerelles et mises à jour.
 
+Modèles de widget : à l'ajout au bureau, la liste **Modèle** propose, en plus de **Standard** : **Passerelles**, **Interfaces réseau**. Le modèle se change ensuite depuis l'en-tête du widget. La vue « toutes les instances » n'existe qu'en Standard.
+
 ## Configuration
 | Champ | Rôle |
 | --- | --- |

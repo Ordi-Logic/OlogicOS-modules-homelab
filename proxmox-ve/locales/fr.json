@@ -61,7 +61,13 @@
     "hour": "h",
     "min": "min"
   },
+  "widgetVariants": {
+    "top-cpu": "Top 10 CPU (VM/CT)",
+    "top-ram": "Top 10 mémoire (VM/CT)",
+    "storages": "Remplissage des stockages"
+  },
   "widget": {
+    "noData": "Aucune donnée pour le moment",
     "nodes": "{{online}}/{{total}} nœuds en ligne",
     "running": "actives",
     "stopped": "arrêtées",

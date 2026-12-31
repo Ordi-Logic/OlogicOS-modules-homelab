@@ -27,6 +27,8 @@ Manage servers, pools, conditions and rules. The configuration is tested (config
 ### Widget
 State, gateways and updates.
 
+Widget models: when adding to the desktop, the **Model** list offers, besides **Standard**: **Gateways**, **Network interfaces**. The model can be changed later from the widget header. The “all instances” view only exists with Standard.
+
 ## Configuration
 | Field | Purpose |
 | --- | --- |
