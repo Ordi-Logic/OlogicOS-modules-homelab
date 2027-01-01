@@ -23,6 +23,8 @@ Vos entités épinglées, la puissance, la température et les mises à jour.
 
 En rôle lecteur, les équipements ne sont pas pilotables.
 
+Autre modèle de widget, **Caméra** (à choisir dans la liste « Modèle », à l'ajout ou depuis l'engrenage) : l'image d'une caméra, actualisée toutes les 10 s (en pause si l'onglet est masqué). Les caméras épinglées sont proposées ; sans épingle, toutes. Le choix est mémorisé sur cet appareil.
+
 ## Configuration
 | Champ | Rôle |
 | --- | --- |

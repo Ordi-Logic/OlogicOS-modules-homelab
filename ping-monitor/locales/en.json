@@ -1,4 +1,5 @@
 {
+  "widgetVariants": { "bands": "Availability bands" },
   "module": {
     "name": "Network monitor",
     "description": "Availability and latency of HTTP(S), TCP and ICMP targets",
@@ -41,6 +42,9 @@
     "up": "Reachable"
   },
   "widget": {
+    "noData": "Waiting",
+    "band_one": "{{uptime}}% over {{count}} check",
+    "band_other": "{{uptime}}% over the last {{count}} checks",
     "summary_one": "{{count}} target · {{down}} down",
     "summary_other": "{{count}} targets · {{down}} down"
   },

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Meter, StatusDot, useInstances, type WidgetProps } from '@ologicos/sdk';
 import { poolTone, tempTone, useSnapshot } from './useTruenas';
+import Trend from './widgets/Trend';
 
 function Single({ instanceId, compact }: { instanceId: string; compact?: boolean }) {
   const { t } = useTranslation('mod:truenas');
@@ -42,6 +43,7 @@ function Single({ instanceId, compact }: { instanceId: string; compact?: boolean
   );
 }
 
-export default function Widget({ instanceId, compact }: WidgetProps) {
+export default function Widget({ instanceId, variant, compact }: WidgetProps) {
+  if (instanceId && variant === 'trend') return <Trend instanceId={instanceId} />;
   return instanceId ? <Single instanceId={instanceId} compact={compact} /> : null;
 }

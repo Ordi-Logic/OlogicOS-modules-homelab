@@ -36,9 +36,9 @@
         "fr": "Certificats TLS Let's Encrypt, autorité interne et auto-signés, rangés dans le coffre-fort et renouvelés automatiquement",
         "en": "Let's Encrypt, internal CA and self-signed TLS certificates, stored in the vault and renewed automatically"
       },
-      "version": "0.1.1",
+      "version": "0.2.0",
       "category": "network",
-      "minCoreVersion": "0.36.0",
+      "minCoreVersion": "0.56.0",
       "singleton": false,
       "interactions": [
         {
@@ -123,9 +123,9 @@
         "fr": "Domotique, énergie et environnement en temps réel : capteurs, prises connectées, thermostats, ouvrants, caméras, scènes et scripts d'instances Home Assistant via WebSocket persistant (sans polling)",
         "en": "Real-time home automation, energy and environment: sensors, smart plugs, thermostats, covers, cameras, scenes and scripts from Home Assistant instances over a persistent WebSocket (no polling)"
       },
-      "version": "1.0.1",
+      "version": "1.1.0",
       "category": "iot",
-      "minCoreVersion": null,
+      "minCoreVersion": "0.54.0",
       "singleton": false,
       "interactions": [],
       "dependencies": []
@@ -216,9 +216,9 @@
         "fr": "Téléphones Android appairés : présence, batterie, stockage, position et réseau",
         "en": "Paired Android phones: presence, battery, storage, location and network"
       },
-      "version": "0.7.0",
+      "version": "0.8.0",
       "category": "system",
-      "minCoreVersion": "0.42.1",
+      "minCoreVersion": "0.56.0",
       "singleton": false,
       "interactions": [],
       "dependencies": [
@@ -252,9 +252,9 @@
         "fr": "Inventaire des hôtes, scan de ports, identification de services et détection de dérive par segment réseau.",
         "en": "Host inventory, port scan, service identification and drift detection per network segment."
       },
-      "version": "1.2.3",
+      "version": "1.3.0",
       "category": "network",
-      "minCoreVersion": "0.46.0",
+      "minCoreVersion": "0.54.0",
       "singleton": false,
       "interactions": [],
       "dependencies": []
@@ -286,9 +286,9 @@
         "fr": "Disponibilité et latence de cibles HTTP(S), TCP et ICMP",
         "en": "Availability and latency of HTTP(S), TCP and ICMP targets"
       },
-      "version": "1.0.1",
+      "version": "1.1.0",
       "category": "network",
-      "minCoreVersion": null,
+      "minCoreVersion": "0.56.0",
       "singleton": false,
       "interactions": [],
       "dependencies": []
@@ -438,9 +438,9 @@
         "fr": "Supervision et administration de serveurs TrueNAS Scale / Core : pools ZFS, datasets, disques, snapshots, services et alertes",
         "en": "Monitoring and administration of TrueNAS Scale / Core servers: ZFS pools, datasets, disks, snapshots, services and alerts"
       },
-      "version": "1.1.0",
+      "version": "1.2.0",
       "category": "storage",
-      "minCoreVersion": "0.37.0",
+      "minCoreVersion": "0.54.0",
       "singleton": false,
       "interactions": [],
       "dependencies": []

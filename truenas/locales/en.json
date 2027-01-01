@@ -1,4 +1,5 @@
 {
+  "widgetVariants": { "trend": "Pool trend" },
   "module": {
     "name": "TrueNAS",
     "description": "Monitoring and administration of TrueNAS Scale / Core servers: ZFS pools, datasets, disks, snapshots, services and alerts",
@@ -26,7 +27,7 @@
   "flavor": { "scale": "SCALE", "core": "CORE" },
   "badge": { "uptime": "Uptime: {{value}}", "ram": "RAM: {{used}} / {{total}}", "ramTotal": "RAM: {{total}}", "arc": "ARC: {{value}}", "alerts": "{{count}} alert(s)" },
   "tabs": { "pools": "ZFS Pools & Datasets", "disks": "Disks & SMART", "snapshots": "Snapshots & Replication", "services": "Shares & Services", "alerts": "Alerts" },
-  "widget": { "maxTemp": "Max. temperature: {{value}} °C", "alerts": "{{count}} alert(s)", "noAlerts": "No alerts", "noPools": "No pools" },
+  "widget": { "trend": "{{pool}} usage over {{days}} days", "fullOn": "Full around {{date}}", "noForecast": "Fill date cannot be estimated", "trendError": "History unavailable.", "maxTemp": "Max. temperature: {{value}} °C", "alerts": "{{count}} alert(s)", "noAlerts": "No alerts", "noPools": "No pools" },
   "pool": {
     "status": { "ONLINE": "Online", "DEGRADED": "Degraded", "FAULTED": "Faulted", "OFFLINE": "Offline", "UNAVAIL": "Unavailable", "REMOVED": "Removed", "UNKNOWN": "Unknown" },
     "capacity": "Capacity",

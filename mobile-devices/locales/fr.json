@@ -1,4 +1,6 @@
 {
+  "widgetVariants": { "map": "Carte des appareils" },
+  "widget": { "loading": "Chargement…", "notShown_one": "{{count}} appareil sans position partagée", "notShown_other": "{{count}} appareils sans position partagée" },
   "module": {
     "name": "Téléphones",
     "description": "Téléphones Android appairés : présence, batterie, stockage, position et réseau",

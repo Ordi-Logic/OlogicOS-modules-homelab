@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { StatusDot, useInstances, useOpenWorkspace, type WidgetProps } from '@ologicos/sdk';
 import { MODULE, connClass, fmtValue, fmtWatts, useHA, useUpdates, watts, type Entity } from './useHomeAssistant';
 import EntityTile from './components/EntityTile';
+import Camera from './widgets/Camera';
 
 const MAX_TILES = 6;
 const MAX_TILES_COMPACT = 4;
@@ -60,8 +61,9 @@ function Single({ instanceId, compact }: { instanceId: string; compact: boolean 
   );
 }
 
-export default function Widget({ instanceId, mode, compact = false }: WidgetProps) {
+export default function Widget({ instanceId, mode, variant, compact = false }: WidgetProps) {
   const { t } = useTranslation('mod:home-assistant');
+  if (instanceId && variant === 'camera') return <Camera instanceId={instanceId} />;
   // Le module ne déclare pas `supportsAggregate` : le cœur fournit toujours une instance unique.
   return mode === 'single' && instanceId ? <Single instanceId={instanceId} compact={compact} /> : <p className="p-3 text-sm text-hud-muted">{t('widget.aggregate')}</p>;
 }

@@ -57,6 +57,8 @@ For employee devices, informing people, justifying the collection and limiting i
 ### Widget
 Battery and storage of one phone, or the list of phones.
 
+Other widget model, **Device map** (pick it in the “Model” list, when adding or from the gear): the last position and zones of the chosen devices on one map. Only devices you manage that share their position appear; the others are counted below the map.
+
 ## Settings
 | Field | Purpose |
 | --- | --- |

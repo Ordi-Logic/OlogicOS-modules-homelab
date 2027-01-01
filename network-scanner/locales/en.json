@@ -1,4 +1,5 @@
 {
+  "widgetVariants": { "changes": "Network changes" },
   "title": "Network discovery",
   "empty": "No range configured. Add an instance (a segment to scan).",
   "loading": "Loading…",
@@ -84,6 +85,8 @@
     }
   },
   "widget": {
+    "loading": "Loading…",
+    "changesError": "Could not read the change log.",
     "online": "online",
     "ports": "open ports",
     "untrusted": "{{count}} untrusted",

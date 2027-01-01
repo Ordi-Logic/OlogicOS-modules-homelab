@@ -14,6 +14,8 @@ Ajoutez une instance par cible : type de test, hôte, et port pour un test TCP. 
 ### Widget
 État des cibles ; en vue agrégée, le nombre de cibles hors service.
 
+Autre modèle de widget, **Bandes de disponibilité** (à choisir dans la liste « Modèle », à l'ajout ou depuis l'engrenage) : une bande par cible, un segment par contrôle. Elle couvre les 120 derniers contrôles gardés en mémoire, remis à zéro au redémarrage du serveur : ce n'est pas une durée fixe.
+
 ## Configuration
 | Champ | Rôle |
 | --- | --- |

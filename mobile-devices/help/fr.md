@@ -57,6 +57,8 @@ Pour des appareils d'employés, informer les personnes, justifier la collecte et
 ### Widget
 Batterie et stockage d'un téléphone, ou liste des téléphones.
 
+Autre modèle de widget, **Carte des appareils** (à choisir dans la liste « Modèle », à l'ajout ou depuis l'engrenage) : la dernière position et les zones des appareils choisis sur une seule carte. Seuls les appareils que vous gérez et qui partagent leur position y figurent ; les autres sont comptés sous la carte.
+
 ## Configuration
 | Champ | Rôle |
 | --- | --- |

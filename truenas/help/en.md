@@ -24,6 +24,8 @@ Dismiss or restore system alerts.
 ### Widget
 Pool health, maximum temperature and alerts.
 
+Other widget model, **Pool trend** (pick it in the “Model” list, when adding or from the gear): each pool usage over 30 days and the fill date estimated from a linear trend. It cannot be estimated with less than 7 days of data, or if usage is not growing.
+
 ## Configuration
 | Field | Purpose |
 | --- | --- |

@@ -1,4 +1,5 @@
 {
+  "widgetVariants": { "timeline": "Certificate timeline" },
   "module": {
     "name": "Certificates",
     "description": "Let's Encrypt, internal CA and self-signed TLS certificates, stored in the vault and renewed automatically",
@@ -77,6 +78,12 @@
     "listening": "Listening on port {{port}}, certificate valid until {{date}}."
   },
   "widget": {
+    "noCerts": "No certificate.",
+    "loading": "Loading…",
+    "toCheck": "Needs attention",
+    "pending": "Pending",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
     "count_one": "{{count}} certificate",
     "count_other": "{{count}} certificates",
     "next": "{{name}} · {{days}} d",

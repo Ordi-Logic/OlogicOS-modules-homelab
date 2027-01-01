@@ -24,6 +24,8 @@ Acquitter ou restaurer les alertes du système.
 ### Widget
 Santé des pools, température maximale et alertes.
 
+Autre modèle de widget, **Tendance des pools** (à choisir dans la liste « Modèle », à l'ajout ou depuis l'engrenage) : le remplissage de chaque pool sur 30 jours et la date de saturation estimée par tendance linéaire. Elle n'est pas estimable avec moins de 7 jours de données, ou si le remplissage ne monte pas.
+
 ## Configuration
 | Champ | Rôle |
 | --- | --- |

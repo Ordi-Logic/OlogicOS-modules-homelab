@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Button, useInstances, useOpenWorkspace, type WidgetProps } from '@ologicos/sdk';
 import { daysClass, daysLeft, MODULE, useCerts } from './useCerts';
+import Timeline from './widgets/Timeline';
 
 function Issuer({ id, name }: { id: string; name: string }) {
   const { t } = useTranslation('mod:certificates');
@@ -22,7 +23,12 @@ function Issuer({ id, name }: { id: string; name: string }) {
   );
 }
 
-export default function Widget({ instanceId, instanceIds }: WidgetProps) {
+export default function Widget({ instanceId, instanceIds, variant }: WidgetProps) {
+  if (variant === 'timeline') return <Timeline ids={instanceId ? [instanceId] : instanceIds} />;
+  return <Issuers instanceId={instanceId} instanceIds={instanceIds} />;
+}
+
+function Issuers({ instanceId, instanceIds }: Pick<WidgetProps, 'instanceId' | 'instanceIds'>) {
   const { t } = useTranslation('mod:certificates');
   const { data = [] } = useInstances(MODULE);
   const list = data.filter((i) => i.enabled && (instanceId ? i.id === instanceId : !instanceIds || instanceIds.includes(i.id)));

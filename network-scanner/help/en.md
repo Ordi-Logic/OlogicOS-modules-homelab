@@ -31,6 +31,8 @@ One private target, with no instance created and nothing stored.
 ### Widget
 Online hosts, open ports and alerts.
 
+Other widget model, **Network changes** (pick it in the “Model” list, when adding or from the gear): the latest changes of one network (devices appearing or leaving, ports opening or closing), refreshed after each scan.
+
 ## Configuration
 | Field | Purpose |
 | --- | --- |

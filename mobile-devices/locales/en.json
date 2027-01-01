@@ -1,4 +1,6 @@
 {
+  "widgetVariants": { "map": "Device map" },
+  "widget": { "loading": "Loading…", "notShown_one": "{{count}} device without a shared position", "notShown_other": "{{count}} devices without a shared position" },
   "module": {
     "name": "Phones",
     "description": "Paired Android phones: presence, battery, storage, location and network",

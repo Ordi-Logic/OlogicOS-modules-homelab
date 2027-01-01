@@ -1,4 +1,5 @@
 {
+  "widgetVariants": { "trend": "Tendance des pools" },
   "module": {
     "name": "TrueNAS",
     "description": "Supervision et administration de serveurs TrueNAS Scale / Core : pools ZFS, datasets, disques, snapshots, services et alertes",
@@ -26,7 +27,7 @@
   "flavor": { "scale": "SCALE", "core": "CORE" },
   "badge": { "uptime": "Disponibilité : {{value}}", "ram": "RAM : {{used}} / {{total}}", "ramTotal": "RAM : {{total}}", "arc": "ARC : {{value}}", "alerts": "{{count}} alerte(s)" },
   "tabs": { "pools": "Pools & Datasets", "disks": "Disques & SMART", "snapshots": "Snapshots & Réplication", "services": "Partages & Services", "alerts": "Alertes" },
-  "widget": { "maxTemp": "Température max. : {{value}} °C", "alerts": "{{count}} alerte(s)", "noAlerts": "Aucune alerte", "noPools": "Aucun pool" },
+  "widget": { "trend": "Remplissage de {{pool}} sur {{days}} jours", "fullOn": "Plein vers le {{date}}", "noForecast": "Saturation non estimable", "trendError": "Historique indisponible.", "maxTemp": "Température max. : {{value}} °C", "alerts": "{{count}} alerte(s)", "noAlerts": "Aucune alerte", "noPools": "Aucun pool" },
   "pool": {
     "status": { "ONLINE": "En ligne", "DEGRADED": "Dégradé", "FAULTED": "En défaut", "OFFLINE": "Hors ligne", "UNAVAIL": "Indisponible", "REMOVED": "Retiré", "UNKNOWN": "Inconnu" },
     "capacity": "Capacité",

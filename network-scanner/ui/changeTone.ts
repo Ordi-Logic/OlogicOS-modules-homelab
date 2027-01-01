@@ -1,0 +1,1 @@
+export const CHANGE_TONE: Record<string, string> = { 'host-discovered': 'text-hud-warn', 'port-opened': 'text-hud-warn', 'host-offline': 'text-hud-danger', 'port-closed': 'text-hud-muted', 'host-recovered': 'text-hud-ok', 'service-changed': 'text-hud-warn' };

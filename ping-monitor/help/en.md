@@ -14,6 +14,8 @@ Add one instance per target: check type, host, and port for a TCP check. The fir
 ### Widget
 Target state; in aggregate view, the number of targets down.
 
+Other widget model, **Availability bands** (pick it in the “Model” list, when adding or from the gear): one band per target, one segment per check. It covers the last 120 checks kept in memory, reset when the server restarts: it is not a fixed duration.
+
 ## Configuration
 | Field | Purpose |
 | --- | --- |

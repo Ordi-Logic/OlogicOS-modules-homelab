@@ -1,4 +1,5 @@
 {
+  "widgetVariants": { "changes": "Nouveautés réseau" },
   "title": "Découverte réseau",
   "empty": "Aucune plage configurée. Ajoutez une instance (segment à scanner).",
   "loading": "Chargement…",
@@ -84,6 +85,8 @@
     }
   },
   "widget": {
+    "loading": "Chargement…",
+    "changesError": "Impossible de lire le journal.",
     "online": "en ligne",
     "ports": "ports ouverts",
     "untrusted": "{{count}} non approuvé(s)",
