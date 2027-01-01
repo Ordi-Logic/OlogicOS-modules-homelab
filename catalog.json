@@ -70,7 +70,7 @@
         "fr": "Gestion des zones et enregistrements DNS Cloudflare, DNS dynamique (DDNS), cache, sécurité de zone, tunnels et journal d'audit via l'API Cloudflare",
         "en": "Manage Cloudflare DNS zones and records, dynamic DNS (DDNS), cache, zone security, tunnels and the audit log through the Cloudflare API"
       },
-      "version": "1.1.3",
+      "version": "1.1.4",
       "category": "network",
       "minCoreVersion": "0.37.0",
       "singleton": false,

@@ -11,10 +11,11 @@ import { memoryRepos } from '../../../core/backend/src/test-helpers.js';
 import * as D from '../backend/dns.js';
 import * as Z from '../backend/zone.js';
 import { parseNames } from '../backend/ddns.js';
-import { mapError, setThrottle } from '../backend/client.js';
+import { mapError, setThrottle, setRetryDelays, createClient } from '../backend/client.js';
 import { loadLatest } from '../backend/state.js';
 
 setThrottle(0);
+setRetryDelays([0, 0]);
 const ROOT = 'root-key-0123456789-abcdefghij';
 const TOKEN = 'CF-very-secret-api-token-0123456789';
 const ZID = 'a'.repeat(32);
@@ -280,4 +281,23 @@ test('collecte en échec dès la première fois : instantané de forme complète
   // Instantané incomplet déjà persisté par une version antérieure : complété à la lecture.
   const ctx = { db: { forInstance: () => ({ collection: () => ({ findOne: async () => ({ value: { ts: s.ts, status: 'down' } }) }) }) } };
   assert.deepEqual((await loadLatest(ctx, 'ancienne')).zones, []);
+});
+
+test('client : réessaie les pannes passagères, jamais une création', async () => {
+  let calls = 0;
+  const ctx = (answers) => ({ connectors: { rest: { request: async () => {
+    const a = answers[Math.min(calls++, answers.length - 1)];
+    if (typeof a === 'string') throw Object.assign(new Error(a), { code: a });
+    return { status: a, body: { success: a < 400, result: [] } };
+  } } } });
+  const client = (answers) => { calls = 0; return createClient({ apiToken: 'tok' }, ctx(answers)); };
+
+  await client(['TIMEOUT', 522, 200]).call('GET', 'zones');
+  assert.equal(calls, 3);
+  await assert.rejects(client(['TIMEOUT']).call('GET', 'zones'), { code: 'TIMEOUT' });
+  assert.equal(calls, 3);
+  await assert.rejects(client(['TIMEOUT', 200]).call('POST', 'zones'), { code: 'TIMEOUT' });
+  assert.equal(calls, 1);
+  await assert.rejects(client([401, 200]).call('GET', 'zones'), { code: 'AUTH' });
+  assert.equal(calls, 1);
 });
