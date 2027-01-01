@@ -54,7 +54,7 @@ Occupation des stockages et tâches récentes avec leur statut.
 ### Widget
 Nœuds en ligne, machines actives, alertes et mises à jour.
 
-Modèles de widget : à l'ajout au bureau, la liste **Modèle** propose, en plus de **Standard** : **Top 10 CPU (VM/CT)**, **Top 10 mémoire (VM/CT)**, **Remplissage des stockages**. Le modèle se change ensuite depuis l'en-tête du widget. La vue « toutes les instances » n'existe qu'en Standard.
+Modèles de widget : à l'ajout au bureau, la liste **Modèle** propose, en plus de **Standard** : **Top 10 CPU (VM/CT)**, **Top 10 mémoire (VM/CT)**, **Remplissage des stockages**. Le modèle se change ensuite avec le bouton engrenage du widget (**Réglages du widget**). La vue « toutes les instances » n'existe qu'en Standard.
 
 ## Configuration
 | Champ | Rôle |

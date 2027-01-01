@@ -54,7 +54,7 @@ Storage usage and recent tasks with their status.
 ### Widget
 Online nodes, running machines, alerts and updates.
 
-Widget models: when adding to the desktop, the **Model** list offers, besides **Standard**: **Top 10 CPU (VM/CT)**, **Top 10 memory (VM/CT)**, **Storage usage**. The model can be changed later from the widget header. The “all instances” view only exists with Standard.
+Widget models: when adding to the desktop, the **Model** list offers, besides **Standard**: **Top 10 CPU (VM/CT)**, **Top 10 memory (VM/CT)**, **Storage usage**. The model can be changed later with the widget's gear button (**Widget settings**). The “all instances” view only exists with Standard.
 
 ## Configuration
 | Field | Purpose |
