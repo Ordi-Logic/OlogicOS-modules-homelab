@@ -259,9 +259,7 @@ test('dérive réelle : port ouvert après la baseline → alerte persistée et 
   assert.equal(repos.events._all.some((e) => e.type === 'network-scanner.host-discovered' || e.type === 'network-scanner.port-opened'), false);
   const late = net.createServer((c) => { c.on('error', () => {}); c.end('220 ready\r\n'); });
   await new Promise((r) => late.listen(lateP, '127.0.0.1', r)); cleanups.push(() => new Promise((r) => late.close(r)));
-  await call(inst, 'POST', '/scan');
-  for (let i = 0; i < 50 && (await call(inst, 'GET', '/scan')).json().scans.length < 2; i++) await new Promise((r) => setTimeout(r, 100));
-  await new Promise((r) => setTimeout(r, 100));
+  await call(inst, 'POST', '/scan'); await waitScan(inst);
   const ev = repos.events._all.filter((e) => e.type === 'network-scanner.port-opened');
   assert.equal(ev.length, 1); assert.equal(ev[0].payload.port, lateP); assert.equal(ev[0].severity, 'warning');
   const ch = (await call(inst, 'GET', '/changes')).json().changes;
