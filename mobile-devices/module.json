@@ -1,12 +1,12 @@
 {
   "id": "mobile-devices",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "apiVersion": 1,
   "name": "module.name",
   "description": "module.description",
   "icon": "smartphone",
   "category": "system",
-  "minCoreVersion": "0.42.1",
+  "minCoreVersion": "0.56.0",
   "permissions": ["instances:manage", "users:resolve", "notifications:deliver", "storage:access"],
   "connectors": ["rest"],
   "instanceQuota": { "communityLimit": 3 },
@@ -80,7 +80,7 @@
       }
     ]
   },
-  "ui": { "widget": { "supportsAggregate": true }, "workspace": {} },
+  "ui": { "widget": { "variants": [{ "id": "map", "defaultSize": { "w": 6, "h": 5 }, "minStackedHeight": 5, "supportsAggregate": true }], "supportsAggregate": true }, "workspace": {} },
   "copilot": {
     "recipes": [
       { "id": "phone-check", "description": "Check a paired phone: online state, battery, free storage", "triggers": ["batterie du téléphone", "espace libre du téléphone", "le téléphone est-il en ligne", "phone battery", "phone storage", "is the phone online"], "tools": ["mobile_devices_get_status"], "steps": ["Call `ologicos_list_instances` for mobile-devices to find the phone.", "`mobile_devices_get_status`: online state, last contact, battery and free storage.", "Report the figures with the time of the last contact; if the phone is offline, say the data may be old."] },

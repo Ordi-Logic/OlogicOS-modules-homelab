@@ -31,6 +31,8 @@ Une cible privée, sans créer d'instance ni enregistrer le résultat.
 ### Widget
 Hôtes en ligne, ports ouverts et alertes.
 
+Autre modèle de widget, **Nouveautés réseau** (à choisir dans la liste « Modèle », à l'ajout ou depuis l'engrenage) : les derniers changements d'un réseau (appareils apparus ou disparus, ports ouverts ou fermés), actualisés à chaque fin de scan.
+
 ## Configuration
 | Champ | Rôle |
 | --- | --- |

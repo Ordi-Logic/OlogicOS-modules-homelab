@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { apiFetch, inputClass, useModuleEvents } from '@ologicos/sdk';
+import { CHANGE_TONE } from '../changeTone';
 import { base, MODULE, type Change } from '../useScanner';
 
 const TYPES = ['host-discovered', 'host-offline', 'host-recovered', 'port-opened', 'port-closed', 'service-changed'];
-const tone: Record<string, string> = { 'host-discovered': 'text-hud-warn', 'port-opened': 'text-hud-warn', 'host-offline': 'text-hud-danger', 'port-closed': 'text-hud-muted', 'host-recovered': 'text-hud-ok', 'service-changed': 'text-hud-warn' };
 
 export default function Changes({ ids, rangeNames }: { ids: string[]; rangeNames: Record<string, string> }) {
   const { t, i18n } = useTranslation('mod:network-scanner');
@@ -34,7 +34,7 @@ export default function Changes({ ids, rangeNames }: { ids: string[]; rangeNames
           {shown.map((c, i) => (
             <li key={`${c.at}-${c.ip}-${c.type}-${i}`} className="flex flex-wrap items-baseline gap-3 border-t border-hud-border/50 py-1 text-sm first:border-0" data-testid="change-row">
               <time className="text-xs tabular-nums text-hud-muted" dateTime={c.at}>{new Date(c.at).toLocaleString(i18n.language)}</time>
-              <span className={tone[c.type] ?? ''}>{t(`changes.${c.type}`, { defaultValue: c.type })}</span>
+              <span className={CHANGE_TONE[c.type] ?? ''}>{t(`changes.${c.type}`, { defaultValue: c.type })}</span>
               <span className="tabular-nums">{c.ip}{c.port ? `:${c.port}` : ''}</span>
               {multi && c.instanceId && <span className="text-xs text-hud-muted">{rangeNames[c.instanceId]}</span>}
             </li>

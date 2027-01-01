@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Icon, StatusDot, useAuthRole, useInstances, useOpenWorkspace, type WidgetProps } from '@ologicos/sdk';
 import { isRisky, MODULE, startScans, useInventory, useScanProgress, useServices } from './useScanner';
+import Changes from './widgets/Changes';
 
 function Summary({ ids, compact = false }: { ids: string[]; compact?: boolean }) {
   const { t } = useTranslation('mod:network-scanner');
@@ -62,6 +63,7 @@ function Aggregate({ ids }: { ids?: string[] }) {
   );
 }
 
-export default function Widget({ instanceId, instanceIds, mode }: WidgetProps) {
+export default function Widget({ instanceId, instanceIds, mode, variant, compact }: WidgetProps) {
+  if (instanceId && variant === 'changes') return <Changes instanceId={instanceId} compact={compact} />;
   return mode === 'single' && instanceId ? <Single instanceId={instanceId} /> : <Aggregate ids={instanceIds} />;
 }

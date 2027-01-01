@@ -1,7 +1,7 @@
 {
   "id": "network-scanner",
-  "version": "1.2.3",
-  "minCoreVersion": "0.46.0",
+  "version": "1.3.0",
+  "minCoreVersion": "0.54.0",
   "apiVersion": 1,
   "name": "module.name",
   "description": "module.description",
@@ -288,7 +288,7 @@
     ]
   },
   "ui": {
-    "widget": {
+    "widget": { "variants": [{ "id": "changes", "defaultSize": { "w": 4, "h": 5 }, "minStackedHeight": 5 }],
       "supportsAggregate": true
     },
     "workspace": {},

@@ -1,12 +1,12 @@
 {
   "id": "certificates",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "apiVersion": 1,
   "name": "module.name",
   "description": "module.description",
   "icon": "lock",
   "category": "network",
-  "minCoreVersion": "0.36.0",
+  "minCoreVersion": "0.56.0",
   "connectors": [
     "rest"
   ],
@@ -282,7 +282,7 @@
     ]
   },
   "ui": {
-    "widget": {
+    "widget": { "variants": [{ "id": "timeline", "defaultSize": { "w": 5, "h": 6 }, "minStackedHeight": 6, "supportsAggregate": true }],
       "supportsAggregate": true,
       "defaultMultiInstanceMode": "auto",
       "minStackedHeight": 3

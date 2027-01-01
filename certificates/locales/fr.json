@@ -1,4 +1,5 @@
 {
+  "widgetVariants": { "timeline": "Échéancier des certificats" },
   "module": {
     "name": "Certificats",
     "description": "Certificats TLS Let's Encrypt, autorité interne et auto-signés, rangés dans le coffre-fort et renouvelés automatiquement",
@@ -77,6 +78,12 @@
     "listening": "En écoute sur le port {{port}}, certificat valide jusqu'au {{date}}."
   },
   "widget": {
+    "noCerts": "Aucun certificat.",
+    "loading": "Chargement…",
+    "toCheck": "À vérifier",
+    "pending": "En cours",
+    "days_one": "{{count}} jour",
+    "days_other": "{{count}} jours",
     "count_one": "{{count}} certificat",
     "count_other": "{{count}} certificats",
     "next": "{{name}} · {{days}} j",

@@ -1,6 +1,7 @@
 {
   "id": "ping-monitor",
-  "version": "1.0.1",
+  "version": "1.1.0",
+  "minCoreVersion": "0.56.0",
   "apiVersion": 1,
   "name": "module.name",
   "description": "module.description",
@@ -68,7 +69,7 @@
       }
     ]
   },
-  "ui": { "widget": { "supportsAggregate": true }, "workspace": {}, "settings": {} },
+  "ui": { "widget": { "variants": [{ "id": "bands", "defaultSize": { "w": 5, "h": 4 }, "minStackedHeight": 4, "supportsAggregate": true }], "supportsAggregate": true }, "workspace": {}, "settings": {} },
   "copilot": {
     "recipes": [
       {"id": "target-check", "description": "Check a monitored target: status, availability, latency history, and an immediate probe", "triggers": ["la cible répond", "est-ce que le serveur répond", "is the host up", "is it reachable", "latence de la cible", "ping la cible", "disponibilité de"], "tools": ["ping_monitor_get_status", "ping_monitor_get_history", "ping_monitor_check_now", "ping_monitor_probe"], "steps": ["If the host is not a configured ping-monitor instance, call `ping_monitor_probe` with the host (no instanceId) and skip the next steps.", "`ping_monitor_get_status`: last result, availability and average/p95 latency.", "`ping_monitor_get_history`: recent samples to see whether it is a blip or a trend.", "If the data is old or the user wants certainty, `ping_monitor_check_now` (records the result and may raise an alert).", "Conclude: up, degraded or down, since when."]}

@@ -23,6 +23,8 @@ Your pinned entities, power, temperature and updates.
 
 With the viewer role, devices cannot be controlled.
 
+Other widget model, **Camera** (pick it in the “Model” list, when adding or from the gear): one camera picture, refreshed every 10 s (paused while the tab is hidden). Pinned cameras are offered; with no pin, all of them. The choice is remembered on this device.
+
 ## Configuration
 | Field | Purpose |
 | --- | --- |

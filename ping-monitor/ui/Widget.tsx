@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Sparkline, StatusDot, useInstances, type WidgetProps } from '@ologicos/sdk';
 import { statusText, useTarget } from './useTarget';
+import Bands from './widgets/Bands';
 
 function Single({ instanceId }: { instanceId: string }) {
   const { t } = useTranslation('mod:ping-monitor');
@@ -49,6 +50,7 @@ function Aggregate({ ids }: { ids?: string[] }) {
   );
 }
 
-export default function Widget({ instanceId, instanceIds, mode }: WidgetProps) {
+export default function Widget({ instanceId, instanceIds, mode, variant }: WidgetProps) {
+  if (variant === 'bands') return <Bands ids={instanceId ? [instanceId] : instanceIds} />;
   return mode === 'single' && instanceId ? <Single instanceId={instanceId} /> : <Aggregate ids={instanceIds} />;
 }

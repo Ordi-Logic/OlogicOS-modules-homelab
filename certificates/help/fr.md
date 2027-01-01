@@ -31,6 +31,8 @@ Activez « Utiliser les certificats OlogicOS » dans l'instance Traefik : les ce
 ### Widget
 Nombre de certificats par émetteur, prochaine échéance et points à vérifier.
 
+Autre modèle de widget, **Échéancier des certificats** (à choisir dans la liste « Modèle », à l'ajout ou depuis l'engrenage) : tous les certificats des émetteurs choisis, triés par jours restants. Les échecs et validations manuelles sont en tête, signalés « À vérifier ».
+
 ## Configuration
 | Champ | Rôle |
 | --- | --- |

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Meter, StatusDot, useInstances, type WidgetProps } from '@ologicos/sdk';
 import { gib, usedPct, useDevice } from './useDevice';
+import FleetMap from './widgets/FleetMap';
 
 function Single({ instanceId }: { instanceId: string }) {
   const { t } = useTranslation('mod:mobile-devices');
@@ -39,6 +40,7 @@ function Aggregate({ ids }: { ids?: string[] }) {
   return <ul className="hud-instance-list h-full overflow-auto p-3">{list.map((i) => <Row key={i.id} id={i.id} name={i.name} />)}</ul>;
 }
 
-export default function Widget({ instanceId, instanceIds, mode }: WidgetProps) {
+export default function Widget({ instanceId, instanceIds, mode, variant }: WidgetProps) {
+  if (variant === 'map') return <FleetMap ids={instanceId ? [instanceId] : instanceIds} />;
   return mode === 'single' && instanceId ? <Single instanceId={instanceId} /> : <Aggregate ids={instanceIds} />;
 }

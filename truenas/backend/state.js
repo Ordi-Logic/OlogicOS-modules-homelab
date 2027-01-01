@@ -71,12 +71,20 @@ export async function loadHistory(ctx, id, limit = 60) {
   return [];
 }
 
-/** Historique d'occupation d'un pool sur `days` jours (≤ 90), ≤ 600 points. */
+const HISTORY_POINTS = 600;
+
+/** Au plus `max` éléments régulièrement espacés, le dernier toujours compris. */
+function thin(rows, max) {
+  const step = Math.ceil(rows.length / max);
+  return step <= 1 ? rows : rows.filter((_, i) => (rows.length - 1 - i) % step === 0);
+}
+
+/** Historique d'occupation d'un pool sur `days` jours (≤ 90), ramené à ≤ 600 points sur toute la période. */
 export async function loadPoolHistory(ctx, id, pool, days = 7) {
   try {
     const since = new Date(Date.now() - days * DAY);
-    const rows = await col(ctx, id, 'pool_usage')?.find({ pool, ts: { $gte: since } }, { sort: { ts: -1 }, limit: 600 }).toArray();
-    return (rows ?? []).reverse().map((r) => ({ ts: new Date(r.ts).toISOString(), pct: r.pct, allocated: r.allocated, size: r.size, status: r.status }));
+    const rows = await col(ctx, id, 'pool_usage')?.find({ pool, ts: { $gte: since } }, { sort: { ts: -1 }, limit: days * (DAY / POOL_USAGE_EVERY_MS) }).toArray();
+    return thin((rows ?? []).reverse(), HISTORY_POINTS).map((r) => ({ ts: new Date(r.ts).toISOString(), pct: r.pct, allocated: r.allocated, size: r.size, status: r.status }));
   } catch { return []; }
 }
 

@@ -31,6 +31,8 @@ Enable "Use OlogicOS certificates" in the Traefik instance: shared certificates 
 ### Widget
 Certificate count per issuer, next expiry and items to check.
 
+Other widget model, **Certificate timeline** (pick it in the “Model” list, when adding or from the gear): every certificate of the chosen issuers, sorted by days left. Failures and manual validations come first, marked “Needs attention”.
+
 ## Configuration
 | Field | Role |
 | --- | --- |

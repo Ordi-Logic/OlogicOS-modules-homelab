@@ -11,6 +11,7 @@ import { hashPassword } from '../../../core/backend/src/auth/password.js';
 import { memoryRepos } from '../../../core/backend/src/test-helpers.js';
 import { shutdownSystem } from '../backend/actions.js';
 import * as V from '../backend/validate.js';
+import { loadPoolHistory } from '../backend/state.js';
 import * as C from '../backend/collectors.js';
 import { baseUrlOf, enc } from '../backend/client.js';
 
@@ -348,4 +349,14 @@ test('extinction : motif exigé par les versions récentes, refusé par les anci
   await shutdownSystem(api(false));
   await shutdownSystem(api(true));
   assert.deepEqual(calls, [['system/shutdown', { reason: 'OlogicOS' }], ['system/shutdown', { reason: 'OlogicOS' }], ['system/shutdown', {}]]);
+});
+
+test('historique des pools : toute la période est couverte, ramenée à 600 points au plus', async () => {
+  const total = 30 * 288;
+  const rows = Array.from({ length: total }, (_, i) => ({ ts: new Date(Date.now() - (total - i) * 300_000), pct: i }));
+  const ctx = { db: { forInstance: () => ({ collection: () => ({ find: (_q, { limit }) => ({ toArray: async () => rows.slice(-limit).reverse() }) }) }) } };
+  const points = await loadPoolHistory(ctx, 'i1', 'tank', 30);
+  assert.ok(points.length > 500 && points.length <= 600);
+  assert.ok(points[0].pct < 50, 'le début de la période est conservé');
+  assert.equal(points.at(-1).pct, total - 1);
 });

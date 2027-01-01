@@ -1,4 +1,5 @@
 {
+  "widgetVariants": { "bands": "Bandes de disponibilité" },
   "module": {
     "name": "Surveillance réseau",
     "description": "Disponibilité et latence de cibles HTTP(S), TCP et ICMP",
@@ -41,6 +42,9 @@
     "up": "Joignable"
   },
   "widget": {
+    "noData": "En attente",
+    "band_one": "{{uptime}} % sur {{count}} contrôle",
+    "band_other": "{{uptime}} % sur les {{count}} derniers contrôles",
     "summary_one": "{{count}} cible · {{down}} hors service",
     "summary_other": "{{count}} cibles · {{down}} hors service"
   },

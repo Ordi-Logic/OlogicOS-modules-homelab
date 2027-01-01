@@ -1,4 +1,5 @@
 {
+  "widgetVariants": { "camera": "Camera" },
   "module": {
     "name": "Home Assistant",
     "description": "Real-time home automation, energy and environment: sensors, smart plugs, thermostats, covers, cameras, scenes and scripts from Home Assistant instances over a persistent WebSocket (no polling)",
@@ -36,6 +37,7 @@
     "idle": "Waiting"
   },
   "widget": {
+    "camera": "Camera shown",
     "title": "Home Assistant",
     "aggregate": "Aggregate",
     "power": "Power",
