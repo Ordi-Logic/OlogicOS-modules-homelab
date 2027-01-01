@@ -57,8 +57,11 @@ async function setup(sourcesSpec, { users } = {}) {
   const rt = createRuntime(); rt.init(ctx);
   cleanups.push(async () => { await listeners.closeAll(); });
   const instance = async (config, id = 'ftp1') => {
-    const pmin = await freePort();
-    return { id, name: id, satelliteId: null, config: { bindAddress: '127.0.0.1', port: await freePort(), passiveMinPort: Math.max(1024, pmin), passiveMaxPort: Math.max(1024, pmin) + 20, ...config } };
+    const pmin = Math.max(1024, await freePort());
+    // Le port de contrôle tiré au hasard ne doit pas tomber dans la plage passive (configuration refusée : PASSIVE_RANGE).
+    let port = await freePort();
+    while (port >= pmin && port <= pmin + 20) port = await freePort();
+    return { id, name: id, satelliteId: null, config: { bindAddress: '127.0.0.1', port, passiveMinPort: pmin, passiveMaxPort: pmin + 20, ...config } };
   };
   return { rt, dirs, events, instance, listeners, ctx };
 }
