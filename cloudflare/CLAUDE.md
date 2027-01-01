@@ -4,7 +4,7 @@ Calqué sur `voip-ms` (API cloud à cible fixe, file sérielle par instance, ét
 
 - **Cible fixe** `https://api.cloudflare.com/client/v4/` (`client.js#API_BASE`, non configurable : pas de SSRF).
 - **Auth** : jeton Bearer `apiToken` (secret ; slot coffre `api`, type `api_token`), portée limitée. `accountId` (32 hex, facultatif) active tunnels, audit, vérification du jeton de compte.
-- **Erreurs** : `client.js#mapError` ne retient que des codes bornés (`AUTH`, `FORBIDDEN`, `NOT_FOUND`, `RATE_LIMIT`, `duplicate_record`, `cf_<code>`, `http_5xx`), jamais le texte distant. Espacement 120 ms entre appels (limite 1 200 req/5 min).
+- **Erreurs** : `client.js#mapError` ne retient que des codes bornés (`AUTH`, `FORBIDDEN`, `NOT_FOUND`, `RATE_LIMIT`, `duplicate_record`, `cf_<code>`, `http_5xx`), jamais le texte distant. Réessais (1 s puis 3 s) sur `TIMEOUT`/`CONNECT`/5xx passagers pour GET/PUT/PATCH, jamais POST/DELETE. Espacement 120 ms entre appels (limite 1 200 req/5 min).
 - **Validation avant appel** (`dns.js#buildBody`) : TTL `1` ou 60–86400 ; proxy seulement A/AAAA/CNAME (TTL forcé à 1) ; SRV/CAA en `data` (format à vérifier sur un compte réel) ; doublon identique refusé (409). Sorties en listes blanches de champs.
 - **Import BIND** : pas de dry-run API ; `previewBind` local, `apply: true` envoie le multipart. `cloudflare_import_dns_records` `destructive: true`.
 - **DDNS** (`ddns.js`) : IP lue sur `cdn-cgi/trace` (aucune donnée envoyée à un tiers) ; met à jour seulement les A/AAAA existants qui diffèrent, ne crée jamais ; sur satellite = IP du site. `ddns.failed` émis une fois par enregistrement jusqu'au rétablissement.

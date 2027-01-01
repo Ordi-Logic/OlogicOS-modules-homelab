@@ -33,6 +33,7 @@ Zones, enregistrements, tunnels et état du DDNS.
 | Mettre à jour les AAAA | Pour l'IPv6. |
 
 ## Dépannage
+- Délai dépassé (`TIMEOUT`) ou connexion impossible : les lectures et mises à jour sont retentées automatiquement deux fois ; une création ou une suppression ne l'est jamais (vérifiez le résultat avant de recommencer).
 - **Identifiant de compte manquant** : requis pour les tunnels et l'audit.
 - **Analytics indisponibles** : ajoutez `Zone → Analytics → Read` au jeton.
 - **Limite de requêtes atteinte** : augmentez l'intervalle de collecte.

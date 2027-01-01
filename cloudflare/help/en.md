@@ -33,6 +33,7 @@ Zones, records, tunnels and DDNS state.
 | Also update AAAA | For IPv6. |
 
 ## Troubleshooting
+- Timeout (`TIMEOUT`) or connection failure: reads and updates are retried twice automatically; creations and deletions never are (check the result before trying again).
 - **Missing account ID**: required for tunnels and audit.
 - **Analytics unavailable**: add `Zone → Analytics → Read` to the token.
 - **Request limit reached**: increase the polling interval.

@@ -33,6 +33,14 @@ export const setThrottle = (ms) => { GAP_MS = ms; };
 const queues = new Map();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Réessais des pannes passagères (paquet perdu, connexion lente, erreur 5xx de bordure). Jamais pour POST ni DELETE :
+// la première requête a pu aboutir sans que la réponse nous parvienne.
+const RETRYABLE_METHODS = new Set(['GET', 'PUT', 'PATCH']);
+const TRANSIENT_CODES = new Set(['TIMEOUT', 'CONNECT']);
+const TRANSIENT_STATUS = new Set([502, 503, 504, 520, 521, 522, 523, 524]);
+let RETRY_DELAYS_MS = [1000, 3000];
+export const setRetryDelays = (delays) => { RETRY_DELAYS_MS = delays; };
+
 function enqueue(key, fn, signal) {
   const q = queues.get(key) ?? { tail: Promise.resolve(), last: 0 };
   queues.set(key, q);
@@ -61,12 +69,20 @@ export function createClient(cfg, ctx, { key = 'default', timeoutMs = 15_000, si
 
   const send = async (method, path, { query, json, body, headers, responseType } = {}) => {
     if (path.includes('..') || path.startsWith('/') || path.includes('//')) throw new CfError('invalid_request');
-    try {
-      return await ctx.connectors.rest.request({
-        baseUrl: API_BASE, path, method, query, json, body, headers, timeoutMs, maxBytes: 8 * 1024 * 1024, responseType,
-        auth: { type: 'bearer', token },
-      });
-    } catch (e) { throw new CfError(e.code ?? 'CONNECT'); } // code du connecteur, jamais le message brut
+    for (let attempt = 0; ; attempt++) {
+      const retry = RETRYABLE_METHODS.has(method) && attempt < RETRY_DELAYS_MS.length;
+      try {
+        const res = await ctx.connectors.rest.request({
+          baseUrl: API_BASE, path, method, query, json, body, headers, timeoutMs, maxBytes: 8 * 1024 * 1024, responseType,
+          auth: { type: 'bearer', token },
+        });
+        if (!retry || !TRANSIENT_STATUS.has(res.status)) return res;
+      } catch (e) {
+        if (!retry || !TRANSIENT_CODES.has(e.code)) throw new CfError(e.code ?? 'CONNECT'); // code du connecteur, jamais le message brut
+      }
+      await sleep(RETRY_DELAYS_MS[attempt]);
+      if (signal?.aborted) throw new CfError('TIMEOUT');
+    }
   };
 
   const call = (method, path, opts = {}) => enqueue(key, async () => {
