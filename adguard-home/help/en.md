@@ -21,7 +21,7 @@ Enable, add, remove and refresh lists; custom rules (`||domain^` blocks, `@@||do
 ### Widget
 DNS activity and a 5-minute pause.
 
-Widget models: when adding to the desktop, the **Model** list offers, besides **Standard**: **Top 10 domains**, **Top 10 clients**, **Top 10 blocked domains**. The model can be changed later from the widget header. The “all instances” view only exists with Standard.
+Widget models: when adding to the desktop, the **Model** list offers, besides **Standard**: **Top 10 domains**, **Top 10 clients**, **Top 10 blocked domains**. The model can be changed later with the widget's gear button (**Widget settings**). The “all instances” view only exists with Standard.
 
 ## Configuration
 | Field | Purpose |

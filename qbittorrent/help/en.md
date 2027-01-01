@@ -21,7 +21,7 @@ Limits bandwidth in one click.
 ### Widget
 Speeds, Turtle mode, free space and torrents with errors.
 
-Widget models: when adding to the desktop, the **Model** list offers, besides **Standard**: **Active downloads**. The model can be changed later from the widget header. The “all instances” view only exists with Standard.
+Widget models: when adding to the desktop, the **Model** list offers, besides **Standard**: **Active downloads**. The model can be changed later with the widget's gear button (**Widget settings**). The “all instances” view only exists with Standard.
 
 ## Configuration
 | Field | Purpose |
