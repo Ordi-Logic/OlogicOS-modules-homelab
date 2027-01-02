@@ -36,8 +36,7 @@ export function useSnapshot(instanceId: string | undefined) {
   const { data, error: failure, reload } = useModuleSnapshot({ moduleId: 'opnsense', instanceId, fetch, events: 'opnsense.metrics', throttleMs: 0 });
   const refresh = useCallback(async () => {
     if (!instanceId) return;
-    await apiFetch(`${base(instanceId)}/refresh`, { method: 'POST' }).catch(() => undefined);
-    await reload();
+    try { await apiFetch(`${base(instanceId)}/refresh`, { method: 'POST' }); } finally { await reload(); }
   }, [instanceId, reload]);
   const snapshot = data?.snapshot ?? null;
   const samples = data?.samples ?? NO_SAMPLES;

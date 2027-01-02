@@ -118,7 +118,7 @@ function Printer({ instanceId }: { instanceId: string }) {
         {s.location && <span className="text-xs text-hud-muted">{s.location}</span>}
         <span className="rounded border border-hud-accent px-2 py-0.5 text-xs text-hud-primary" data-testid="pr-protocol">{s.protocolLabel ?? '—'}</span>
         <span className="text-xs text-hud-muted">{t('lastCollect', { time: new Date(s.ts).toLocaleString(i18n.language) })}</span>
-        <Button onClick={() => void reload(true)} disabled={!canAct}>{t('refresh')}</Button>
+        <Button onClick={() => reload(true)} disabled={!canAct}>{t('refresh')}</Button>
         <Button variant="primary" data-testid="pr-testpage" disabled={!canAct || busy || !s.printEnabled || s.status === 'down'} onClick={() => void testPage()}>{t('testPage.button')}</Button>
         {msg && <span role={msg.ok ? 'status' : 'alert'} className={`text-xs ${msg.ok ? 'text-hud-ok' : 'text-hud-danger'}`} data-testid="pr-msg">{msg.text}</span>}
       </div>

@@ -64,7 +64,7 @@ function NodeCard({ row, data, multi, canAct, reload }: { row: View['nodes'][num
   return (
     <HudPanel className="max-h-[max(22rem,100cqh)] [&>div]:flex [&>div]:flex-col" title={<>{multi ? `${row.instanceName} · ` : ''}{row.name}</>} actions={canAct && (
       <span className="flex gap-1">
-        <Button disabled={busy || running || row.status !== 'online'} onClick={() => void refresh()}>{t('updates.refresh')}</Button>
+        <Button disabled={busy || running || row.status !== 'online'} onClick={() => refresh()}>{t('updates.refresh')}</Button>
         <Button variant="primary" disabled={busy || running || !ssh || !packages.length || row.status !== 'online'} onClick={() => setConfirm(true)}>{t('updates.install')}</Button>
       </span>)}>
       <div className="flex min-h-0 flex-initial flex-col gap-2 p-3 text-sm [&>*]:shrink-0" data-testid="proxmox-updates-node">

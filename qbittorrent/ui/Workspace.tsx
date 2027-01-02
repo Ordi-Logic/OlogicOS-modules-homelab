@@ -50,7 +50,7 @@ function One({ instanceId }: { instanceId: string }) {
               onChange={(e) => void act('transfer/toggle-alt-speed', { enabled: e.target.checked })} />{t('topbar.turtle')}
           </label>
           {canAct && <Button variant="primary" onClick={() => setDialog('add')} disabled={!snapshot}>{t('topbar.add')}</Button>}
-          <Button onClick={() => void refresh()}>{t('refresh')}</Button>
+          <Button onClick={() => refresh()}>{t('refresh')}</Button>
         </span>
         {error && <p role="alert" className="w-full text-sm text-hud-danger">{t('loadError')}</p>}
         {actionError && <p role="alert" className="w-full text-sm text-hud-danger">{errText(t, actionError)}</p>}
