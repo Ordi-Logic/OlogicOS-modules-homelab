@@ -525,6 +525,7 @@
       },
       {
         "name": "seaweedfs_install",
+        "adminOnly": true,
         "description": "Installe SeaweedFS sur une ou plusieurs machines Linux déjà déclarées (SSH) en Docker ou en natif : mono-nœud (`server`) ou cluster (master/volume/filer/s3), puis crée l'instance. Un même rôle peut être placé sur plusieurs machines (plusieurs `components` de même `role`). Plusieurs filers exigent `filerStore` : une instance PostgreSQL ou MongoDB d'OlogicOS (identifiants résolus côté serveur, jamais exposés ; la base doit exister pour PostgreSQL). Sans instance existante : `noInstance`.",
         "handler": "install",
         "noInstance": true,
@@ -626,6 +627,7 @@
       },
       {
         "name": "seaweedfs_get_install_status",
+        "adminOnly": true,
         "description": "Suivi d'une installation : étape, avancement, journal sans secret.",
         "handler": "getInstallStatus",
         "noInstance": true,

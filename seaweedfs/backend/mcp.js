@@ -22,6 +22,7 @@ export async function deleteIdentity(a, ctx) { return runtime.ops.deleteIdentity
 export async function growVolumes(a, ctx) { return runtime.ops.grow(cfgOf(ctx), a ?? {}); }
 export async function vacuum(a, ctx) { return runtime.ops.vacuum(cfgOf(ctx), a?.garbageThreshold); }
 export async function setReplication(a, ctx) { return runtime.ops.setReplication(cfgOf(ctx), a ?? {}); }
-export async function createFileManagerSource(a, ctx) { return runtime.ops.provisionFileManager(cfgOf(ctx), a ?? {}, null); }
+/** La source créée appartient à l'utilisateur pour qui l'outil agit ; sans utilisateur (clé API) : administrateurs seuls. */
+export async function createFileManagerSource(a, ctx) { return runtime.ops.provisionFileManager(cfgOf(ctx), a ?? {}, ctx.principal?.userId ? { _id: ctx.principal.userId } : null); }
 export async function install(a) { return runtime.installer.start(a ?? {}, null); }
 export async function getInstallStatus(a) { return runtime.installer.get(a?.installId) ?? { status: 'unknown' }; }

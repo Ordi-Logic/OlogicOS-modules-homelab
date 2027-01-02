@@ -7,6 +7,9 @@ import { makeInstaller } from './installer.js';
 import { makeOps } from './ops.js';
 import { makeClient } from './client.js';
 import { weedShell } from './shell.js';
+import { readFileSync } from 'node:fs';
+import { runtime } from './state.js';
+import { createFileManagerSource } from './mcp.js';
 
 const key = { accessKey: 'AKTEST', secretKey: 'SKTEST-secret' };
 
@@ -168,4 +171,17 @@ test('installeur : magasin résolu côté serveur, secret masqué du journal, so
   assert.equal(view.status, 'failed');
   assert.ok(!JSON.stringify(view).includes('word') && !JSON.stringify(events).includes('word'));
   assert.ok(execs.length >= 1);
+});
+
+test('MCP : installation réservée aux admins ; la source du gestionnaire de fichiers appartient à l’appelant', async () => {
+  const { mcp } = JSON.parse(readFileSync(new URL('../module.json', import.meta.url), 'utf8'));
+  for (const name of ['seaweedfs_install', 'seaweedfs_get_install_status']) assert.equal(mcp.tools.find((t) => t.name === name).adminOnly, true, name);
+  const users = []; const previous = runtime.ops;
+  runtime.ops = { provisionFileManager: async (_cfg, _a, user) => { users.push(user); return {}; } };
+  try {
+    const instance = { id: 'i1', config: { masterUrl: 'http://10.0.0.1:9333' } };
+    await createFileManagerSource({ bucket: 'b' }, { instance, principal: { userId: 'u1', role: 'operator' } });
+    await createFileManagerSource({ bucket: 'b' }, { instance, principal: {} });
+  } finally { runtime.ops = previous; }
+  assert.deepEqual(users, [{ _id: 'u1' }, null]);
 });
