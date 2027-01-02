@@ -16,7 +16,7 @@ Créer un volume, compacter, voir réplication et lecture seule.
 Créer ou supprimer (la suppression d'un bucket efface tout son contenu). Une identité peut être limitée à un bucket ; notez ses clés, le secret n'est affiché qu'une fois. **Ajouter au gestionnaire de fichiers** crée la source correspondante (un administrateur ouvre ensuite les accès).
 
 ### Installation
-Mono-nœud ou cluster, natif (systemd) ou Docker. Placez les rôles : 1, 3 ou 5 maîtres, au moins un serveur de volumes, des filers et des passerelles S3. Plusieurs filers exigent une base PostgreSQL ou MongoDB déjà déclarée. Les binaires natifs sont téléchargés depuis GitHub sans vérification de somme.
+Réservée aux administrateurs, y compris par l’IA. Mono-nœud ou cluster, natif (systemd) ou Docker. Placez les rôles : 1, 3 ou 5 maîtres, au moins un serveur de volumes, des filers et des passerelles S3. Plusieurs filers exigent une base PostgreSQL ou MongoDB déjà déclarée. Les binaires natifs sont téléchargés depuis GitHub sans vérification de somme.
 
 ### Widget
 Santé du ou des clusters.

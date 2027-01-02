@@ -16,7 +16,7 @@ Create a volume, vacuum, view replication and read-only state.
 Create or delete (deleting a bucket erases all its content). An identity can be limited to one bucket; write down its keys, the secret is shown once. **Add to the file manager** creates the matching source (an administrator then grants access).
 
 ### Installation
-Single node or cluster, native (systemd) or Docker. Place the roles: 1, 3 or 5 masters, at least one volume server, filers and S3 gateways. Several filers require an already declared PostgreSQL or MongoDB database. Native binaries are downloaded from GitHub without checksum verification.
+Administrators only, including through the AI. Single node or cluster, native (systemd) or Docker. Place the roles: 1, 3 or 5 masters, at least one volume server, filers and S3 gateways. Several filers require an already declared PostgreSQL or MongoDB database. Native binaries are downloaded from GitHub without checksum verification.
 
 ### Widget
 Health of the cluster(s).
