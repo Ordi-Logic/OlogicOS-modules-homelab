@@ -28,7 +28,7 @@ function Detail({ instanceId }: { instanceId: string }) {
       <div className="flex flex-wrap items-center gap-3">
         <StatusDot status={status} />
         <span className="text-xs text-hud-muted" data-testid="opnsense-last">{snapshot ? t('lastCollect', { time: new Date(snapshot.ts).toLocaleString(i18n.language) }) : t('never')}</span>
-        <Button className="ml-auto" disabled={busy || !canAct} onClick={() => { setBusy(true); void refresh().finally(() => setBusy(false)); }}>{t('refresh')}</Button>
+        <Button className="ml-auto" disabled={busy || !canAct} onClick={() => { setBusy(true); return refresh().finally(() => setBusy(false)); }}>{t('refresh')}</Button>
       </div>
       <div role="tablist" aria-label={t('title')} className="flex gap-1 border-b border-hud-border">
         {TABS.map((k) => (
@@ -44,7 +44,7 @@ function Detail({ instanceId }: { instanceId: string }) {
           : tab === 'acme' ? <Acme instanceId={instanceId} canAct={canAct} onChanged={() => void reload()} />
           : tab === 'haproxy' ? <Haproxy instanceId={instanceId} canAct={canAct} hasAcme={!!caps?.acme} onChanged={() => void reload()} />
           : tab === 'nginx' ? <Nginx instanceId={instanceId} canAct={canAct} onChanged={() => void reload()} />
-          : <Services instanceId={instanceId} snapshot={snapshot} canAct={canAct} onChanged={() => void refresh()} />}
+          : <Services instanceId={instanceId} snapshot={snapshot} canAct={canAct} onChanged={() => void refresh().catch(() => {})} />}
       </div>
     </div>
   );

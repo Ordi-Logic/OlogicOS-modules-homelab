@@ -1,6 +1,6 @@
 {
   "id": "syslog-server",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "minCoreVersion": "0.53.0",
   "apiVersion": 1,
   "name": "module.name",

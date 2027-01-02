@@ -32,7 +32,7 @@ function One({ instanceId }: { instanceId: string }) {
         {mem?.arc != null && <span className={badge}>{t('badge.arc', { value: fmtBytes(mem.arc, i18n.language) })}</span>}
         {al && <span className={`${badge} ${al.critical ? 'border-hud-danger text-hud-danger' : al.total ? 'border-hud-warn text-hud-warn' : 'text-hud-muted'}`} data-testid="truenas-alert-count">{t('badge.alerts', { count: al.total })}</span>}
         <span className={`text-xs ${live ? 'text-hud-ok' : 'text-hud-muted'}`}>{live ? t('live.on') : t('live.off')}</span>
-        <span className="ml-auto"><Button onClick={() => void refresh()}>{t('refresh')}</Button></span>
+        <span className="ml-auto"><Button onClick={() => refresh()}>{t('refresh')}</Button></span>
         <span className="w-full text-xs text-hud-muted">{snapshot ? t('lastCollect', { time: new Date(snapshot.ts).toLocaleString(i18n.language) }) : t('never')}</span>
         {error && <p role="alert" className="w-full text-sm text-hud-danger">{t('loadError')}</p>}
         {snapshot?.error && <p role="alert" className="w-full text-sm text-hud-danger">{t(`errors.${snapshot.error}`, { defaultValue: snapshot.error })}</p>}

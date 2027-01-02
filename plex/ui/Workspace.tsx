@@ -39,7 +39,7 @@ function One({ instanceId, name }: { instanceId: string; name: string }) {
         <span className="text-sm tabular-nums" data-testid="plex-bandwidth"><span className="hud-label mr-1">{t('header.bandwidth')}</span>{fmtMbps(snapshot?.bandwidth?.totalMbps, i18n.language)}</span>
         <span className="ml-auto flex gap-2">
           {canAct && <Button disabled={busy} onClick={() => void scanAll()}>{t('header.scanAll')}</Button>}
-          <Button onClick={() => void refresh()}>{t('refresh')}</Button>
+          <Button onClick={() => refresh()}>{t('refresh')}</Button>
         </span>
         <span className="w-full text-xs text-hud-muted">{snapshot ? t('lastCollect', { time: new Date(snapshot.ts).toLocaleString(i18n.language) }) : t('never')}</span>
         {error && <p role="alert" className="w-full text-sm text-hud-danger">{t('loadError')}</p>}

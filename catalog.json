@@ -11,7 +11,7 @@
         "fr": "Supervision et administration d'instances AdGuard Home : DNS, journal des requêtes, réécritures locales, listes de filtrage",
         "en": "Monitoring and administration of AdGuard Home instances: DNS, query log, local rewrites, filter lists"
       },
-      "version": "1.1.0",
+      "version": "1.1.1",
       "category": "network",
       "minCoreVersion": "0.54.0",
       "singleton": false,
@@ -87,7 +87,7 @@
         "fr": "DNS, DNS dynamique et suivi d'expiration des domaines : Route 53, Azure, Google, GoDaddy, easyDNS, DNS Made Easy, Cloudflare, DynDNS et DuckDNS",
         "en": "DNS, dynamic DNS and domain expiry tracking: Route 53, Azure, Google, GoDaddy, easyDNS, DNS Made Easy, Cloudflare, DynDNS and DuckDNS"
       },
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "network",
       "minCoreVersion": "0.36.0",
       "singleton": false,
@@ -123,7 +123,7 @@
         "fr": "Domotique, énergie et environnement en temps réel : capteurs, prises connectées, thermostats, ouvrants, caméras, scènes et scripts d'instances Home Assistant via WebSocket persistant (sans polling)",
         "en": "Real-time home automation, energy and environment: sensors, smart plugs, thermostats, covers, cameras, scenes and scripts from Home Assistant instances over a persistent WebSocket (no polling)"
       },
-      "version": "1.1.1",
+      "version": "1.1.2",
       "category": "iot",
       "minCoreVersion": "0.60.0",
       "singleton": false,
@@ -191,7 +191,7 @@
         "fr": "Supervision des lectures en direct, du transcodage, des bibliothèques et des tâches planifiées de serveurs Jellyfin",
         "en": "Monitoring of live playback, transcoding, libraries and scheduled tasks on Jellyfin servers"
       },
-      "version": "1.0.4",
+      "version": "1.0.5",
       "category": "media",
       "minCoreVersion": "0.37.0",
       "singleton": false,
@@ -269,7 +269,7 @@
         "fr": "Supervision et configuration de pare-feux OPNsense via l'API REST",
         "en": "Monitoring and configuration of OPNsense firewalls through the REST API"
       },
-      "version": "1.3.0",
+      "version": "1.3.1",
       "category": "network",
       "minCoreVersion": "0.54.0",
       "singleton": false,
@@ -303,7 +303,7 @@
         "fr": "Supervision des lectures en direct, du transcodage, des bibliothèques et de la maintenance de serveurs Plex Media Server",
         "en": "Live playback, transcoding, library and maintenance monitoring for Plex Media Server instances"
       },
-      "version": "1.0.4",
+      "version": "1.0.5",
       "category": "media",
       "minCoreVersion": "0.37.0",
       "singleton": false,
@@ -328,7 +328,7 @@
         "fr": "Supervision et impression sur imprimantes réseau (SNMP Printer-MIB, IPP/IPPS, JetDirect) : consommables, bacs, compteurs, alertes et impression de rapports PDF",
         "en": "Network printer monitoring and printing (SNMP Printer-MIB, IPP/IPPS, JetDirect): supplies, trays, counters, alerts and PDF report printing"
       },
-      "version": "1.0.3",
+      "version": "1.0.4",
       "category": "network",
       "minCoreVersion": "0.60.0",
       "singleton": false,
@@ -362,7 +362,7 @@
         "fr": "Supervision et pilotage de clients qBittorrent (WebUI API v2) : débits, torrents, mode vitesse alternative, ajout et contrôle",
         "en": "Monitor and control qBittorrent clients (WebUI API v2): speeds, torrents, alternative speed mode, adding and managing downloads"
       },
-      "version": "1.1.0",
+      "version": "1.1.1",
       "category": "media",
       "minCoreVersion": "0.54.0",
       "singleton": false,
@@ -421,7 +421,7 @@
         "fr": "Reçoit et conserve les journaux des appareils (OPNsense, commutateurs, NAS…)",
         "en": "Receives and keeps device logs (OPNsense, switches, NAS…)"
       },
-      "version": "0.1.2",
+      "version": "0.1.3",
       "category": "server",
       "minCoreVersion": "0.53.0",
       "singleton": false,
@@ -438,7 +438,7 @@
         "fr": "Supervision et administration de serveurs TrueNAS Scale / Core : pools ZFS, datasets, disques, snapshots, services et alertes",
         "en": "Monitoring and administration of TrueNAS Scale / Core servers: ZFS pools, datasets, disks, snapshots, services and alerts"
       },
-      "version": "1.2.0",
+      "version": "1.2.1",
       "category": "storage",
       "minCoreVersion": "0.54.0",
       "singleton": false,
@@ -455,7 +455,7 @@
         "fr": "Téléphonie IP et passerelle SMS : solde, sous-comptes SIP, numéros DID, appels, messagerie vocale",
         "en": "IP telephony and SMS gateway: balance, SIP sub-accounts, DID numbers, calls, voicemail"
       },
-      "version": "1.0.4",
+      "version": "1.0.5",
       "category": "telephony",
       "minCoreVersion": "0.37.0",
       "singleton": false,
@@ -500,7 +500,7 @@
         "fr": "Gérez et surveillez des sites WordPress via leur API REST native : articles, brouillons, commentaires, extensions, santé et latence.",
         "en": "Manage and monitor WordPress sites through their native REST API: posts, drafts, comments, plugins, health and latency."
       },
-      "version": "1.0.4",
+      "version": "1.0.5",
       "category": "operations",
       "minCoreVersion": "0.60.0",
       "singleton": false,

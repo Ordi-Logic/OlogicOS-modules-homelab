@@ -37,7 +37,7 @@ function One({ instanceId }: { instanceId: string }) {
         {c && <span className="text-xs text-hud-muted" data-testid="ha-count">{t('header.entities', { count: c.entities })}</span>}
         {!!c?.truncated && <span className="text-xs text-hud-warn">{t('header.truncated', { count: c.truncated })}</span>}
         <input type="search" className={`${inputClass} ml-auto w-64`} aria-label={t('search')} placeholder={t('search')} value={input} onChange={(e) => onSearch(e.target.value)} />
-        <Button onClick={() => void ha.reload()}>{t('refresh')}</Button>
+        <Button onClick={() => ha.reload()}>{t('refresh')}</Button>
         {c?.error && !live && <p role="alert" className="w-full text-sm text-hud-danger">{errText(t, c.error)}</p>}
         {ha.error && <p role="alert" className="w-full text-sm text-hud-danger">{t('loadError')}</p>}
         {!ha.canAct && <p className="w-full text-xs text-hud-muted">{t('readOnlyHint')}</p>}

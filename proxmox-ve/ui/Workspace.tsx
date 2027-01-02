@@ -47,7 +47,7 @@ function One({ instanceId, name }: { instanceId: string; name: string }) {
       <StatusDot status={status} />
       <span className={`text-xs ${live ? 'text-hud-ok' : 'text-hud-muted'}`} data-testid="proxmox-live">{live ? t('live.on') : t('live.off')}</span>
       <span className="text-xs text-hud-muted" data-testid="proxmox-last">{snapshot ? t('lastCollect', { time: new Date(snapshot.ts).toLocaleString(i18n.language) }) : t('never')}</span>
-      <Button className="ml-auto" disabled={busy || !canAct} onClick={() => { setBusy(true); void refresh().finally(() => setBusy(false)); }}>{t('refresh')}</Button>
+      <Button className="ml-auto" disabled={busy || !canAct} onClick={() => { setBusy(true); return refresh().finally(() => setBusy(false)); }}>{t('refresh')}</Button>
       {error && <p role="alert" className="w-full text-sm text-hud-danger">{t('loadError')}</p>}
     </div>
   );

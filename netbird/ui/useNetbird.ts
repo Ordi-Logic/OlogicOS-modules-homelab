@@ -22,8 +22,7 @@ export function useSnapshot(instanceId: string) {
   const { data, reload } = useModuleSnapshot({ moduleId: MODULE, instanceId, fetch });
   const refresh = useCallback(async () => {
     if (!instanceId) return;
-    await apiFetch(`${base(instanceId)}/refresh`, { method: 'POST', json: {} }).catch(() => undefined);
-    await reload();
+    try { await apiFetch(`${base(instanceId)}/refresh`, { method: 'POST', json: {} }); } finally { await reload(); }
   }, [instanceId, reload]);
   const snapshot = data?.snapshot ?? null;
   return { snapshot, refresh, status: (snapshot?.status ?? 'unknown') as InstanceStatus };
