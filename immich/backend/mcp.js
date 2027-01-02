@@ -5,6 +5,11 @@ import { stateOf, loadLatest, audit } from './state.js';
 import * as A from './actions.js';
 import { SAFE_COMMANDS } from './validate.js';
 
+/** Liste bornée pour l'IA : `total` et `truncated` signalent la coupure. */
+const page = (key, items, limit) => {
+  const n = Math.min(Math.max(Number(limit) || 200, 1), 2000);
+  return { [key]: items.slice(0, n), total: items.length, truncated: items.length > n };
+};
 const api = (ctx) => createClient(ctx.instance.config, ctx, { signal: ctx.signal });
 const guard = async (fn) => { try { return await fn(); } catch (e) { throw new Error(e.code ?? 'error'); } };
 
@@ -28,11 +33,11 @@ export const getStatus = (_args, ctx) => guard(async () => {
 });
 export const getStatistics = (_args, ctx) => guard(async () => ({ ...base(ctx), ...(await A.statistics(api(ctx))) }));
 export const listJobs = (_args, ctx) => guard(async () => ({ ...base(ctx), jobs: await A.jobs(api(ctx)) }));
-export const listAlbums = (_args, ctx) => guard(async () => ({ ...base(ctx), albums: await A.albums(api(ctx)) }));
+export const listAlbums = (args, ctx) => guard(async () => ({ ...base(ctx), ...page('albums', await A.albums(api(ctx)), args.limit) }));
 export const getAlbum = (args, ctx) => guard(async () => ({ ...base(ctx), album: await A.album(api(ctx), args.albumId) }));
 export const searchAssets = (args, ctx) => guard(async () => ({ ...base(ctx), assets: await A.search(api(ctx), args) }));
-export const listUsers = (_args, ctx) => guard(async () => ({ ...base(ctx), users: await A.users(api(ctx)) }));
-export const listLibraries = (_args, ctx) => guard(async () => ({ ...base(ctx), libraries: await A.libraries(api(ctx)) }));
+export const listUsers = (args, ctx) => guard(async () => ({ ...base(ctx), ...page('users', await A.users(api(ctx)), args.limit) }));
+export const listLibraries = (args, ctx) => guard(async () => ({ ...base(ctx), ...page('libraries', await A.libraries(api(ctx)), args.limit) }));
 
 // ── Actions non destructives ────────────────────────────────────────────────────────────────
 export const runJob = (args, ctx) => guard(() => audited(ctx, 'job', `${short(args.name)}:${short(args.command)}`, async () => {

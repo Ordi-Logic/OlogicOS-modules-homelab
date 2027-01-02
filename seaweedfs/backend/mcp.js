@@ -1,6 +1,11 @@
 import { runtime } from './state.js';
 import { volumeSummary } from './parse.js';
 
+/** Liste bornée pour l'IA : `total` et `truncated` signalent la coupure. */
+const page = (key, items, limit) => {
+  const n = Math.min(Math.max(Number(limit) || 200, 1), 2000);
+  return { [key]: items.slice(0, n), total: items.length, truncated: items.length > n };
+};
 const cfgOf = (ctx) => runtime.cfgOf(ctx.instance);
 const id = (ctx) => String(ctx.instance.id ?? ctx.instance._id);
 
@@ -12,8 +17,8 @@ export async function listVolumes(a, ctx) {
   const vols = await runtime.client.volumes(cfgOf(ctx));
   return { instanceId: id(ctx), summary: volumeSummary(vols), volumes: vols.slice(0, Math.min(Number(a?.limit) || 100, 500)) };
 }
-export async function listBuckets(_a, ctx) { return { instanceId: id(ctx), buckets: await runtime.client.buckets(cfgOf(ctx)) }; }
-export async function listIdentities(_a, ctx) { return { instanceId: id(ctx), identities: await runtime.ops.listIdentities(cfgOf(ctx)) }; }
+export async function listBuckets(a, ctx) { return { instanceId: id(ctx), ...page('buckets', await runtime.client.buckets(cfgOf(ctx)), a?.limit) }; }
+export async function listIdentities(a, ctx) { return { instanceId: id(ctx), ...page('identities', await runtime.ops.listIdentities(cfgOf(ctx)), a?.limit) }; }
 export async function createBucket(a, ctx) { return runtime.ops.createBucket(cfgOf(ctx), a?.name); }
 export async function deleteBucket(a, ctx) { return runtime.ops.deleteBucket(cfgOf(ctx), a?.name); }
 /** Les secrets ne sont jamais renvoyés à l'IA : seule la clé d'accès l'est. */

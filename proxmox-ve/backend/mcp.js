@@ -108,9 +108,10 @@ export const listUpdates = (args, ctx) => guard(async () => {
   const s = await fresh(ctx); // déclenche la première lecture des mises à jour si besoin
   const all = await U.loadUpdates(ctx, ctx.instance.id);
   const names = [...new Set([...(s?.nodes ?? []).map((n) => n.name), ...Object.keys(all)])].filter((n) => !args.node || n === args.node);
+  const max = Math.min(Math.max(Number(args.limit) || 500, 1), 2000); // paquets par nœud ; `count` reste le total
   return {
     instanceId: ctx.instance.id, installConfigured: G.sshConfigured(ctx.instance.config),
-    nodes: names.map((n) => ({ node: n, checkedAt: all[n]?.checkedAt ?? null, error: all[n]?.error ?? null, count: all[n]?.checkedAt ? all[n].packages.length : null, packages: all[n]?.packages ?? [] })),
+    nodes: names.map((n) => ({ node: n, checkedAt: all[n]?.checkedAt ?? null, error: all[n]?.error ?? null, count: all[n]?.checkedAt ? all[n].packages.length : null, packages: (all[n]?.packages ?? []).slice(0, max), truncated: (all[n]?.packages?.length ?? 0) > max })),
   };
 });
 

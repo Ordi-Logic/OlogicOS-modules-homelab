@@ -1,6 +1,6 @@
 {
   "id": "seaweedfs",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "minCoreVersion": "0.60.0",
   "apiVersion": 1,
   "name": "module.name",
@@ -315,7 +315,7 @@
         "readOnly": true,
         "inputSchema": {
           "type": "object",
-          "properties": {},
+          "properties": { "limit": { "type": "integer", "minimum": 1, "maximum": 2000, "description": "Nombre maximum d'éléments (défaut 200)" } },
           "additionalProperties": false
         }
       },
@@ -326,7 +326,7 @@
         "readOnly": true,
         "inputSchema": {
           "type": "object",
-          "properties": {},
+          "properties": { "limit": { "type": "integer", "minimum": 1, "maximum": 2000, "description": "Nombre maximum d'éléments (défaut 200)" } },
           "additionalProperties": false
         }
       },
