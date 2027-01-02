@@ -10,6 +10,11 @@ import { enroll } from './enroll.js';
 import { prepareMasterAccess, createSiteGateway } from './satellite.js';
 import * as Dep from './deploy.js';
 
+/** Liste bornée pour l'IA : `total` et `truncated` signalent la coupure. */
+const page = (key, items, limit) => {
+  const n = Math.min(Math.max(Number(limit) || 200, 1), 2000);
+  return { [key]: items.slice(0, n), total: items.length, truncated: items.length > n };
+};
 const guard = async (fn) => { try { return await fn(); } catch (e) { throw new Error(e instanceof NbError ? e.code : 'error'); } };
 const api = (ctx) => createClient(ctx.instance.config, ctx);
 const user = (ctx) => (ctx.principal?.id ? String(ctx.principal.id) : 'mcp');
@@ -27,7 +32,7 @@ export const getStatus = (_a, ctx) => guard(async () => {
 
 export const list = (a, ctx) => guard(async () => {
   const items = await operate(api(ctx), open(a.resource), 'list', { parent: a.parent });
-  return { instanceId: ctx.instance.id, resource: a.resource, items: a.resource === 'peers' ? items.map(pickPeer) : items };
+  return { instanceId: ctx.instance.id, resource: a.resource, ...page('items', a.resource === 'peers' ? items.map(pickPeer) : items, a.limit) };
 });
 
 export const save = (a, ctx) => guard(async () => {
@@ -43,7 +48,7 @@ export const remove = (a, ctx) => guard(async () => {
   return done(ctx, `${name}.remove`, a.id, { removed: true });
 });
 
-export const listUsers = (a, ctx) => guard(async () => ({ instanceId: ctx.instance.id, items: await operate(api(ctx), a.resource, 'list', { parent: a.parent }) }));
+export const listUsers = (a, ctx) => guard(async () => ({ instanceId: ctx.instance.id, ...page('items', await operate(api(ctx), a.resource, 'list', { parent: a.parent }), a.limit) }));
 
 export const saveUser = (a, ctx) => guard(async () => {
   const op = a.remove ? 'remove' : a.id ? 'update' : 'create';

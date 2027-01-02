@@ -300,6 +300,8 @@ test('MCP : lecture, écriture sans secret rendu, outils d\'administration refus
   assert.equal(status.counts.peers, 2);
   const listed = await run('netbird_list', { resource: 'peers' });
   assert.ok(listed.content[0].text.includes('laptop'), listed.content[0].text);
+  const cut = JSON.parse((await run('netbird_list', { resource: 'peers', limit: 1 })).content[0].text);
+  assert.deepEqual([cut.items.length, cut.total, cut.truncated], [1, 2, true]);
   const saved = await run('netbird_save', { resource: 'setup-keys', data: { name: 'k', type: 'one-off', expires_in: 86400, auto_groups: [], usage_limit: 1 } });
   assert.ok(!saved.isError, saved.content[0].text);
   noSecret(saved);

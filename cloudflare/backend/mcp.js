@@ -8,6 +8,11 @@ import { collect } from './collect.js';
 import { stateOf, loadLatest } from './state.js';
 import { runDdns } from './ddns.js';
 
+/** Liste bornée pour l'IA : `total` et `truncated` signalent la coupure. */
+const page = (key, items, limit) => {
+  const n = Math.min(Math.max(Number(limit) || 500, 1), 2000);
+  return { [key]: items.slice(0, n), total: items.length, truncated: items.length > n };
+};
 const guard = async (fn) => { try { return await fn(); } catch (e) { throw new Error(e.code ?? 'error'); } };
 const api = (ctx) => createClient(ctx.instance.config, ctx, { key: ctx.instance.id, signal: ctx.signal });
 const user = (ctx) => (ctx.principal?.id ? String(ctx.principal.id) : 'mcp');
@@ -28,7 +33,7 @@ export const getStatus = (_a, ctx) => guard(async () => {
   };
 });
 
-export const listZones = (a, ctx) => guard(async () => ({ instanceId: ctx.instance.id, zones: await D.listZones(api(ctx), a.search) }));
+export const listZones = (a, ctx) => guard(async () => ({ instanceId: ctx.instance.id, ...page('zones', await D.listZones(api(ctx), a.search), a.limit) }));
 
 export const listDnsRecords = (a, ctx) => guard(async () => {
   const c = api(ctx); const zone = await D.resolveZone(c, a.zone);
@@ -60,7 +65,7 @@ export const getDnsAnalytics = (a, ctx) => guard(async () => Z.dnsAnalytics(api(
 export const getZoneSettings = (a, ctx) => guard(async () => Z.getSettings(api(ctx), await zoneOf(ctx, a.zone)));
 export const setZoneSetting = (a, ctx) => guard(async () => ({ ok: true, ...(await A.setSetting(api(ctx), ctx, ctx.instance, user(ctx), a.zone, a.setting, a.value)) }));
 export const purgeCache = (a, ctx) => guard(async () => { const { zone, ...o } = a; return { ok: true, ...(await A.purgeCache(api(ctx), ctx, ctx.instance, user(ctx), zone, o)) }; });
-export const listTunnels = (_a, ctx) => guard(async () => ({ instanceId: ctx.instance.id, tunnels: await Sec.listTunnels(api(ctx), ctx.instance.config.accountId) }));
+export const listTunnels = (a, ctx) => guard(async () => ({ instanceId: ctx.instance.id, ...page('tunnels', await Sec.listTunnels(api(ctx), ctx.instance.config.accountId), a.limit) }));
 export const listFirewallRules = (a, ctx) => guard(async () => Sec.listFirewall(api(ctx), await zoneOf(ctx, a.zone)));
 export const getAuditLog = (a, ctx) => guard(async () => ({ entries: await Sec.auditLog(api(ctx), ctx.instance.config.accountId, a) }));
 
