@@ -6,7 +6,8 @@ function Single({ instanceId }: { instanceId: string }) {
   const { t, i18n } = useTranslation('mod:voip-ms');
   const { data = [] } = useInstances(MODULE);
   const inst = data.find((i) => i.id === instanceId);
-  const { snapshot: s, status } = useSnapshot(instanceId);
+  const { snapshot: raw, status } = useSnapshot(instanceId);
+  const s = raw?.counts ? raw : null;
   const open = useOpenWorkspace();
   const low = isLow(s, Number(inst?.config?.lowBalanceThreshold) || 10);
   const missing = s ? s.counts.sipTotal - s.counts.sipRegistered : 0;
@@ -50,7 +51,8 @@ function Single({ instanceId }: { instanceId: string }) {
 
 function Row({ id, name }: { id: string; name: string }) {
   const { i18n } = useTranslation('mod:voip-ms');
-  const { snapshot: s, status } = useSnapshot(id);
+  const { snapshot: raw, status } = useSnapshot(id);
+  const s = raw?.counts ? raw : null;
   return (
     <li className="flex items-center justify-between gap-2 border-t border-hud-border/50 py-1.5 first:border-0" data-testid="voipms-row">
       <span className="truncate text-sm">{name}</span>

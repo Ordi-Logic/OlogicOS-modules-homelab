@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { HudPanel } from '@ologicos/sdk';
+import { HudPanel, useConfirm } from '@ologicos/sdk';
 import { errText, nameOf, useEntities, type Entity, type HA } from '../useHomeAssistant';
 import EntityTile from '../components/EntityTile';
 
@@ -8,12 +8,13 @@ const match = (e: Entity, q: string) => !q || `${e.entityId} ${nameOf(e)}`.toLow
 
 /** Grille de lancement en un clic des scènes et scripts (confirmation avant un script). */
 export default function Scenes({ instanceId, ha, q }: { instanceId: string; ha: HA; q: string }) {
+  const { confirm, dialog } = useConfirm();
   const { t } = useTranslation('mod:home-assistant');
   const scenes = useEntities(instanceId, { domain: 'scene', limit: 200 }, ha.tick);
   const scripts = useEntities(instanceId, { domain: 'script', limit: 200 }, ha.tick);
   const [notice, setNotice] = useState<string | null>(null);
   const run = async (e: Entity, service: string) => {
-    if (e.domain === 'script' && !window.confirm(t('actions.confirmScript', { name: nameOf(e) }))) return;
+    if (e.domain === 'script' && !(await confirm({ message: t('actions.confirmScript', { name: nameOf(e) }) }))) return;
     setNotice(null);
     if (await ha.act(e, service)) setNotice(t('scenes.launched', { name: nameOf(e) }));
   };
@@ -37,6 +38,7 @@ export default function Scenes({ instanceId, ha, q }: { instanceId: string; ha: 
       {section(t('scenes.scripts'), scripts)}
       {notice && <p role="status" className="text-sm text-hud-ok">{notice}</p>}
       {ha.actionError && <p role="alert" className="text-sm text-hud-danger">{errText(t, ha.actionError)}</p>}
+      {dialog}
     </div>
   );
 }

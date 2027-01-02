@@ -32,7 +32,9 @@ export const findService = (args, ctx) => guard(async () => {
   // Par défaut : l'instance passée. `allInstances` = lecture seule inter-plages (collection du module, jamais d'autre module).
   let hosts;
   if (args.allInstances === true) {
+    const visible = ctx.principal?.visibleInstanceIds;
     try { hosts = (await ctx.db.collection('hosts').find({ status: 'online' }, { limit: 5000 }).toArray()); } catch { hosts = []; }
+    if (visible) hosts = hosts.filter((h) => visible.includes(String(h.instanceId)));
   } else hosts = await S.loadHosts(ctx, ctx.instance.id);
   const found = findByService(hosts, { port, service });
   return { query: { port: port ?? null, service: service ?? null, allInstances: args.allInstances === true }, count: found.length, hosts: found.slice(0, 200) };

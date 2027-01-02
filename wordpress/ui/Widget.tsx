@@ -6,7 +6,8 @@ function Single({ instanceId }: { instanceId: string }) {
   const { t } = useTranslation('mod:wordpress');
   const { data = [] } = useInstances(MODULE);
   const inst = data.find((i) => i.id === instanceId);
-  const { snapshot: s, status } = useSnapshot(instanceId);
+  const { snapshot: raw, status } = useSnapshot(instanceId);
+  const s = raw?.counts ? raw : null;
   const open = useOpenWorkspace();
   return (
     <div className="flex h-full flex-col gap-2 p-3" data-testid="wp-widget">
@@ -27,7 +28,8 @@ function Single({ instanceId }: { instanceId: string }) {
 }
 
 function Row({ id, name }: { id: string; name: string }) {
-  const { snapshot: s, status } = useSnapshot(id);
+  const { snapshot: raw, status } = useSnapshot(id);
+  const s = raw?.counts ? raw : null;
   return (
     <li className="flex items-center justify-between gap-2 border-t border-hud-border/50 py-1.5 first:border-0" data-testid="wp-row">
       <span className="truncate text-sm">{name}</span>

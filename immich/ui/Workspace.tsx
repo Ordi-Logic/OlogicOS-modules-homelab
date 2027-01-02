@@ -20,7 +20,7 @@ function One({ instanceId }: { instanceId: string }) {
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
         <StatusDot status={status} />
-        {snapshot?.server.version && <span className="rounded border border-hud-border px-1.5 py-0.5 text-xs text-hud-muted" data-testid="immich-version">{snapshot.server.version}</span>}
+        {snapshot?.server?.version && <span className="rounded border border-hud-border px-1.5 py-0.5 text-xs text-hud-muted" data-testid="immich-version">{snapshot.server.version}</span>}
         <span className="ml-auto"><Button onClick={() => void refresh()}>{t('refresh')}</Button></span>
         <span className="w-full text-xs text-hud-muted">{snapshot ? t('lastCollect', { time: new Date(snapshot.ts).toLocaleString(i18n.language) }) : t('never')}</span>
         {error && <p role="alert" className="w-full text-sm text-hud-danger">{t('loadError')}</p>}

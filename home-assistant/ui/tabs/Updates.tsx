@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, HudPanel } from '@ologicos/sdk';
+import { Button, HudPanel, useConfirm } from '@ologicos/sdk';
 import { base, errText, post, type HA, type UpdateItem, type Updates } from '../useHomeAssistant';
 
 /** Mises à jour disponibles (Core, OS, add-ons, HACS…) : installation avec sauvegarde préalable, ou ignorance de la version. */
 export default function UpdatesTab({ instanceId, ha, updates }: { instanceId: string; ha: HA; updates: Updates }) {
+  const { confirm, dialog } = useConfirm();
   const { t } = useTranslation('mod:home-assistant');
   const [backup, setBackup] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState<string | null>(null);
@@ -12,7 +13,7 @@ export default function UpdatesTab({ instanceId, ha, updates }: { instanceId: st
   const [error, setError] = useState<string | null>(null);
 
   const run = async (u: UpdateItem, kind: 'install' | 'skip') => {
-    if (kind === 'install' && !window.confirm(t('updates.confirmInstall', { name: u.title, from: u.installed ?? '?', to: u.latest ?? '?' }))) return;
+    if (kind === 'install' && !(await confirm({ message: t('updates.confirmInstall', { name: u.title, from: u.installed ?? '?', to: u.latest ?? '?' }) }))) return;
     setBusy(u.entityId); setError(null); setNotice(null);
     try {
       await post(`${base(instanceId)}/updates/${u.entityId}/${kind}`, kind === 'install' && u.supportsBackup ? { backup: backup[u.entityId] ?? true } : {});
@@ -46,6 +47,7 @@ export default function UpdatesTab({ instanceId, ha, updates }: { instanceId: st
         </HudPanel>))}
       {notice && <p role="status" className="text-sm text-hud-ok">{notice}</p>}
       {error && <p role="alert" className="text-sm text-hud-danger">{errText(t, error)}</p>}
+      {dialog}
     </div>
   );
 }

@@ -7,7 +7,8 @@ export interface WidgetProps { instanceId?: string; instanceIds?: string[]; mode
 function Single({ instanceId, compact }: { instanceId: string; compact: boolean }) {
   const { t, i18n } = useTranslation('mod:immich');
   const { data: instances = [] } = useInstances(MODULE);
-  const { snapshot, status } = useSnapshot(instanceId);
+  const { snapshot: raw, status } = useSnapshot(instanceId);
+  const snapshot = raw?.server ? raw : null;
   const instance = instances.find((i) => i.id === instanceId);
   const pct = snapshot?.storage?.usagePct ?? null;
   return (

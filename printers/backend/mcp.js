@@ -22,7 +22,8 @@ async function all(ctx) {
   const by = await loadAllLatest(ctx);
   const own = await snapshotOf(ctx.instance, ctx, { maxAgeMs: 120_000 }).catch(() => null);
   if (own) by.set(String(ctx.instance.id), own);
-  return [...by.entries()].filter(([, s]) => s.enabled !== false).map(([id, s]) => ({ id, s }));
+  const visible = ctx.principal?.visibleInstanceIds;
+  return [...by.entries()].filter(([id, s]) => s.enabled !== false && (!visible || visible.includes(String(id)))).map(([id, s]) => ({ id, s }));
 }
 
 export const getStatus = (_a, ctx) => guard(async () => {

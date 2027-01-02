@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { apiFetch, Button, InstancePicker, StatusDot, inputClass, useAuthRole, useInstances, useOpenInstanceCreator, StaleBadge, useAction, type RunOptions } from '@ologicos/sdk';
+import { apiFetch, Button, InstancePicker, StatusDot, inputClass, useAuthRole, useInstances, useOpenInstanceCreator, StaleBadge, useAction, type RunOptions, useConfirm } from '@ologicos/sdk';
 import { base, errCode, fmtBytes, usePolled, type DatabaseSource, type Identity, type Install, type Snapshot, type SshTarget, type Volume } from './api';
 
 type Tab = 'status' | 'volumes' | 'buckets' | 'identities' | 'install';
@@ -71,6 +71,7 @@ function Volumes({ id, canEdit }: { id: string; canEdit: boolean }) {
 }
 
 function Buckets({ id, canEdit }: { id: string; canEdit: boolean }) {
+  const { confirm, dialog } = useConfirm();
   const { t } = useTranslation('mod:seaweedfs');
   const { data, error, reload } = usePolled<{ buckets: string[] }>(`${base}/buckets?${q(id)}`, 20_000);
   const { err, busy, run } = useReloadingAction(reload);
@@ -85,14 +86,16 @@ function Buckets({ id, canEdit }: { id: string; canEdit: boolean }) {
       <ul className="text-sm">{(data?.buckets ?? []).map((b) => (
         <li key={b} className="flex items-center justify-between gap-2 border-t border-hud-border/50 py-1 first:border-0"><span className="font-mono">{b}</span>
           {canEdit && <span className="flex gap-2"><Button disabled={busy} onClick={() => toFm(b)}>{t('buckets.toFileManager')}</Button>
-            <Button disabled={busy} onClick={() => { if (window.confirm(t('buckets.confirmDelete', { bucket: b }))) void run(() => apiFetch(`${base}/buckets/${encodeURIComponent(b)}?${q(id)}`, { method: 'DELETE' }), { success: true }); }}>{t('actions.delete')}</Button></span>}
+            <Button disabled={busy} onClick={() => void confirm({ message: t('buckets.confirmDelete', { bucket: b }), confirmLabel: t('actions.delete'), danger: true }).then((ok) => { if (ok) void run(() => apiFetch(`${base}/buckets/${encodeURIComponent(b)}?${q(id)}`, { method: 'DELETE' }), { success: true }); })}>{t('actions.delete')}</Button></span>}
         </li>
       ))}</ul>
+      {dialog}
     </div>
   );
 }
 
 function Identities({ id }: { id: string }) {
+  const { confirm, dialog } = useConfirm();
   const { t } = useTranslation('mod:seaweedfs');
   const { data, error, reload } = usePolled<{ identities: Identity[] }>(`${base}/identities?${q(id)}`, 30_000);
   const { err, busy, run } = useReloadingAction(reload);
@@ -113,8 +116,9 @@ function Identities({ id }: { id: string }) {
       {created && <div className="rounded-md border border-hud-warn p-2 text-sm" role="status"><p className="text-hud-warn">{t('identities.showOnce')}</p><code className="block break-all">{created.accessKey}</code><code className="block break-all">{created.secretKey}</code><Button onClick={() => setCreated(null)}>{t('actions.close')}</Button></div>}
       <ul className="text-sm">{(data?.identities ?? []).map((i) => (
         <li key={i.name} className="flex items-center justify-between gap-2 border-t border-hud-border/50 py-1 first:border-0"><span><span className="font-mono">{i.name}</span> <span className="text-hud-muted">{i.actions.join(', ')} · {i.keys} {t('identities.keys')}</span></span>
-          <Button disabled={busy} onClick={() => { if (window.confirm(t('identities.confirmDelete', { name: i.name }))) void run(() => apiFetch(`${base}/identities/${encodeURIComponent(i.name)}?${q(id)}`, { method: 'DELETE' }), { success: true }); }}>{t('actions.delete')}</Button></li>
+          <Button disabled={busy} onClick={() => void confirm({ message: t('identities.confirmDelete', { name: i.name }), confirmLabel: t('actions.delete'), danger: true }).then((ok) => { if (ok) void run(() => apiFetch(`${base}/identities/${encodeURIComponent(i.name)}?${q(id)}`, { method: 'DELETE' }), { success: true }); })}>{t('actions.delete')}</Button></li>
       ))}</ul>
+      {dialog}
     </div>
   );
 }
