@@ -404,7 +404,7 @@
         "fr": "Stockage objet distribué : supervision, identités S3, buckets, volumes et installation Docker ou native.",
         "en": "Distributed object storage: monitoring, S3 identities, buckets, volumes and Docker or native install."
       },
-      "version": "0.1.3",
+      "version": "0.1.4",
       "category": "storage",
       "minCoreVersion": "0.60.0",
       "singleton": false,
