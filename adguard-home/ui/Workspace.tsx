@@ -33,8 +33,8 @@ function One({ instanceId }: { instanceId: string }) {
         <span className={`text-xs ${live ? 'text-hud-ok' : 'text-hud-muted'}`}>{live ? t('live.on') : t('live.off')}</span>
         <ProtectionControl instanceId={instanceId} snapshot={snapshot} canAct={canAct} onSnapshot={setSnapshot} />
         <span className="ml-auto flex gap-2">
-          {canAct && <Button disabled={busy} onClick={() => void refreshFilters()}>{t('filters.refresh')}</Button>}
-          <Button onClick={() => void refresh()}>{t('refresh')}</Button>
+          {canAct && <Button disabled={busy} onClick={() => refreshFilters()}>{t('filters.refresh')}</Button>}
+          <Button onClick={() => refresh()}>{t('refresh')}</Button>
         </span>
         <span className="w-full text-xs text-hud-muted">{snapshot ? t('lastCollect', { time: new Date(snapshot.ts).toLocaleString(i18n.language) }) : t('never')}</span>
         {error && <p role="alert" className="w-full text-sm text-hud-danger">{t('loadError')}</p>}

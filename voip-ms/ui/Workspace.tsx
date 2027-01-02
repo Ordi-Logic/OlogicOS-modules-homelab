@@ -26,7 +26,7 @@ function One({ instanceId, threshold, composeNonce }: { instanceId: string; thre
         <span className={`rounded border px-1.5 py-0.5 text-sm tabular-nums ${low ? 'border-hud-warn text-hud-warn' : 'border-hud-accent text-hud-ok'}`} data-testid="voipms-h-balance">{t('header.balance')} {fmtMoney(snapshot?.balance?.current, i18n.language)}</span>
         <span className="text-sm" data-testid="voipms-h-sip">{t('header.sip')} {snapshot?.counts ? `${snapshot.counts.sipRegistered}/${snapshot.counts.sipTotal}` : '—'}</span>
         <span className="text-sm" data-testid="voipms-h-dids">{t('header.dids')} {snapshot?.counts?.dids ?? '—'}</span>
-        <Button className="ml-auto" onClick={() => void refresh()}>{t('refresh')}</Button>
+        <Button className="ml-auto" onClick={() => refresh()}>{t('refresh')}</Button>
         <span className="w-full text-xs text-hud-muted">{snapshot ? t('lastCollect', { time: new Date(snapshot.ts).toLocaleString(i18n.language) }) : t('never')}</span>
         {error && <p role="alert" className="w-full text-sm text-hud-danger">{t('loadError')}</p>}
         {snapshot?.error && <p role="alert" className="w-full text-sm text-hud-danger">{errText(t, snapshot.error)}</p>}

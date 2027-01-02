@@ -33,8 +33,7 @@ export function useSnapshot(instanceId: string | undefined) {
   const setSnapshot = useCallback((next: Snapshot | null) => mutate((cur) => ({ ...cur, snapshot: next })), [mutate]);
   const refresh = useCallback(async () => {
     if (!instanceId) return;
-    await apiFetch(`${base(instanceId)}/refresh`, { method: 'POST', json: {} }).catch(() => undefined);
-    await reload();
+    try { await apiFetch(`${base(instanceId)}/refresh`, { method: 'POST', json: {} }); } finally { await reload(); }
   }, [instanceId, reload]);
   const snapshot = data?.snapshot ?? null;
   const error = failure !== null;

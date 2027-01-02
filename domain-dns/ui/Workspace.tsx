@@ -22,7 +22,7 @@ function One({ instanceId }: { instanceId: string }) {
       <div className="flex flex-wrap items-center gap-3">
         <StatusDot status={status} />
         {provider && <span className="text-sm">{t(`providers.${provider.id}`)}</span>}
-        <Button className="ml-auto" onClick={() => void refresh()}>{t('refresh')}</Button>
+        <Button className="ml-auto" onClick={() => refresh()}>{t('refresh')}</Button>
         <span className="w-full text-xs text-hud-muted">{snapshot ? t('lastCollect', { time: new Date(snapshot.ts).toLocaleString(i18n.language) }) : t('never')}</span>
         {error && <p role="alert" className="w-full text-sm text-hud-danger">{t('loadError')}</p>}
         {snapshot?.error && <p role="alert" className="w-full text-sm text-hud-danger">{errText(t, snapshot.error)}</p>}

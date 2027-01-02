@@ -66,7 +66,7 @@ export default function QueryLog({ instanceId, canAct }: { instanceId: string; c
         </div>
         <input className={`${inputClass} max-w-xs`} value={text} onChange={(e) => setText(e.target.value)} placeholder={t('querylog.search')} aria-label={t('querylog.search')} />
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={live} onChange={(e) => setLive(e.target.checked)} />{t('querylog.live')}</label>
-        <Button onClick={() => void load()}>{t('refresh')}</Button>
+        <Button onClick={() => load()}>{t('refresh')}</Button>
       </div>
       {(failed || error) && <p role="alert" className="text-sm text-hud-danger">{errText(t, failed ?? error)}</p>}
       {notice && <p role="status" className="text-sm text-hud-ok">{notice}</p>}

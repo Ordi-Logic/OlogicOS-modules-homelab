@@ -9,7 +9,7 @@ export default function CameraThumb({ instanceId, e, every }: { instanceId: stri
   const [src, setSrc] = useState<string | null>(null);
   const [error, setError] = useState(false);
   const load = useCallback(() => {
-    apiFetch<{ dataUrl: string }>(`${base(instanceId)}/camera/${encodeURIComponent(e.entityId)}/snapshot`).then((r) => { setSrc(r.dataUrl); setError(false); }).catch(() => setError(true));
+    return apiFetch<{ dataUrl: string }>(`${base(instanceId)}/camera/${encodeURIComponent(e.entityId)}/snapshot`).then((r) => { setSrc(r.dataUrl); setError(false); }).catch(() => setError(true));
   }, [instanceId, e.entityId]);
   useEffect(() => {
     load();

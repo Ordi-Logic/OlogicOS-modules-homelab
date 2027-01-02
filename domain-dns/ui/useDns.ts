@@ -31,8 +31,7 @@ export function useLatest(instanceId: string) {
   useEffect(() => { alive.current = true; void load(); return () => { alive.current = false; }; }, [load]);
   useModuleEvents(MODULE, instanceId, () => { if (Date.now() - last.current >= 2000) void load(); });
   const refresh = useCallback(async () => {
-    await apiFetch(`${base(instanceId)}/refresh`, { method: 'POST', json: {} }).catch(() => undefined);
-    await load();
+    try { await apiFetch(`${base(instanceId)}/refresh`, { method: 'POST', json: {} }); } finally { await load(); }
   }, [instanceId, load]);
   return { ...data, error, refresh, status: (data.snapshot?.status ?? 'unknown') as InstanceStatus };
 }

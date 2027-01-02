@@ -32,7 +32,7 @@ function One({ instanceId }: { instanceId: string }) {
       <div className="flex flex-wrap items-center gap-3">
         <StatusDot status={status} />
         {snapshot?.counts && <span className="text-sm">{t('header.peers', snapshot.counts)}</span>}
-        <Button className="ml-auto" onClick={() => { void refresh(); groups.reload(); peers.reload(); }}>{t('refresh')}</Button>
+        <Button className="ml-auto" onClick={() => Promise.all([refresh(), groups.reload(), peers.reload()])}>{t('refresh')}</Button>
         <span className="w-full text-xs text-hud-muted">{snapshot ? t('lastCollect', { time: new Date(snapshot.ts).toLocaleString(i18n.language) }) : t('never')}</span>
         {snapshot?.error && <p role="alert" className="w-full text-sm text-hud-danger">{errText(t, snapshot.error)}</p>}
         {snapshot?.openPolicy && <p className="w-full text-sm text-hud-warn">{t('openPolicy')}</p>}

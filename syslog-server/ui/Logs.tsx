@@ -71,7 +71,7 @@ export function Logs({ id }: { id: string }) {
         <input className={`${field} w-44`} inputMode="numeric" placeholder={t('logs.dport')} aria-label={t('logs.dport')} value={filter.dport} onChange={(e) => set('dport', e.target.value)} />
         <input className={`${field} w-36`} placeholder={t('logs.source')} aria-label={t('logs.source')} value={filter.source} onChange={(e) => set('source', e.target.value.trim())} />
         <input className={`${field} min-w-48 flex-1`} placeholder={t('logs.search')} aria-label={t('logs.search')} value={filter.q} onChange={(e) => set('q', e.target.value)} data-testid="syslog-search" />
-        <Button onClick={() => { setOlder(null); void reload(); }}>{t('logs.refresh')}</Button>
+        <Button onClick={() => { setOlder(null); return reload(); }}>{t('logs.refresh')}</Button>
         {canLive && <Button onClick={() => (live ? stop() : void start())} data-testid="syslog-live">{live ? t('logs.stopLive') : t('logs.live')}</Button>}
       </div>
       {notice && <p className="text-sm text-hud-warn" role="status">{notice}</p>}
