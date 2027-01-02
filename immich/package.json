@@ -1,6 +1,6 @@
 {
   "name": "@ologicos/module-immich",
-  "version": "0.1.1",
+  "version": "1.0.4",
   "private": true,
   "type": "module",
   "author": "Ordi-Logic"

@@ -1,12 +1,12 @@
 {
   "id": "certificates",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "apiVersion": 1,
   "name": "module.name",
   "description": "module.description",
   "icon": "lock",
   "category": "network",
-  "minCoreVersion": "0.56.0",
+  "minCoreVersion": "0.60.0",
   "connectors": [
     "rest"
   ],
