@@ -237,17 +237,16 @@ describe('Workspace', () => {
 
   it('scènes & scripts : lancement d\'une scène, confirmation avant un script', async () => {
     const { default: Workspace } = await import('./Workspace');
-    const confirm = vi.spyOn(window, 'confirm');
     render(<Workspace initialInstanceId="a" />);
     fireEvent.click(await screen.findByRole('tab', { name: 'Scènes & Scripts' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Lancer Soirée' }));
     await waitFor(() => expect(apiFetch).toHaveBeenCalledWith('/api/modules/home-assistant/instances/a/services/scene/turn_on', { method: 'POST', json: { entityId: 'scene.soiree' } }));
     expect(await screen.findByText('« Soirée » lancé.')).toBeInTheDocument();
-    confirm.mockReturnValueOnce(false);
     fireEvent.click(screen.getByRole('button', { name: 'Lancer Sauvegarde' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Annuler' }));
     expect(apiFetch.mock.calls.some((c) => String(c[0]).includes('/script/turn_on'))).toBe(false);
-    confirm.mockReturnValueOnce(true);
     fireEvent.click(screen.getByRole('button', { name: 'Lancer Sauvegarde' }));
+    fireEvent.click(await screen.findByTestId('confirm-ok'));
     await waitFor(() => expect(apiFetch).toHaveBeenCalledWith('/api/modules/home-assistant/instances/a/services/script/turn_on', { method: 'POST', json: { entityId: 'script.backup' } }));
   });
 
@@ -334,14 +333,13 @@ describe('Mises à jour et système', () => {
   it('badge d\'onglet, versions, installation avec sauvegarde après confirmation', async () => {
     updatesResp = { updates: [upd], count: 1 };
     const { default: Workspace } = await import('./Workspace');
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
     render(<Workspace initialInstanceId="a" />);
     expect(await screen.findByTestId('ha-updates-badge')).toHaveTextContent('1');
     fireEvent.click(screen.getByRole('tab', { name: /Mises à jour/ }));
     expect(await screen.findByTestId('ha-update-versions')).toHaveTextContent('2026.1.0');
     fireEvent.click(screen.getByRole('button', { name: 'Installer' }));
+    fireEvent.click(await screen.findByTestId('confirm-ok'));
     await waitFor(() => expect(apiFetch).toHaveBeenCalledWith('/api/modules/home-assistant/instances/a/updates/update.home_assistant_core_update/install', { method: 'POST', json: { backup: true } }));
-    confirm.mockRestore();
   });
 
   it('à jour : message ; lecture seule : boutons désactivés', async () => {

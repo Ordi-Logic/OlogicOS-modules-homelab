@@ -12,7 +12,8 @@ function Single({ instanceId }: { instanceId: string }) {
   const { t, i18n } = useTranslation('mod:plex');
   const { data = [] } = useInstances('plex');
   const inst = data.find((i) => i.id === instanceId);
-  const { snapshot, status } = useSnapshot(instanceId);
+  const { snapshot: raw, status } = useSnapshot(instanceId);
+  const snapshot = raw?.server ? raw : null;
   const sessions = snapshot?.sessions ?? [];
   return (
     <div className="flex h-full flex-col gap-2 p-3" data-testid="plex-widget">
@@ -40,7 +41,8 @@ function Single({ instanceId }: { instanceId: string }) {
 
 function Row({ id, name }: { id: string; name: string }) {
   const { t } = useTranslation('mod:plex');
-  const { snapshot: s, status } = useSnapshot(id);
+  const { snapshot: raw, status } = useSnapshot(id);
+  const s = raw?.server ? raw : null;
   return (
     <li className="flex items-center justify-between gap-2 border-t border-hud-border/50 py-1.5 first:border-0" data-testid="plex-row">
       <span className="truncate text-sm">{name}</span>

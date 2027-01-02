@@ -27,15 +27,15 @@ function One({ instanceId }: { instanceId: string }) {
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
         <StatusDot status={status} />
-        {snapshot?.server.version && (
+        {snapshot?.server?.version && (
           <span className="inline-flex items-center gap-1 rounded border border-hud-border px-1.5 py-0.5 text-xs text-hud-muted" data-testid="jellyfin-version" title={upd?.available ? t('header.updateAvailable') : t('header.upToDate')}>
             {snapshot.server.version}
             {upd?.available && <span role="img" aria-label={t('header.updateAvailable')} className="inline-block h-2 w-2 rounded-full bg-hud-warn" data-testid="jellyfin-update-dot" />}
           </span>
         )}
         <span className={`text-xs ${live ? 'text-hud-ok' : 'text-hud-muted'}`}>{live ? t('live.on') : t('live.off')}</span>
-        <span className="text-sm tabular-nums" data-testid="jellyfin-streams"><span className="hud-label mr-1">{t('header.streams')}</span>{snapshot?.counts.total ?? '—'}</span>
-        <span className="text-sm tabular-nums" data-testid="jellyfin-bandwidth"><span className="hud-label mr-1">{t('header.bandwidth')}</span>{fmtMbps(snapshot?.bandwidth.totalMbps, i18n.language)}</span>
+        <span className="text-sm tabular-nums" data-testid="jellyfin-streams"><span className="hud-label mr-1">{t('header.streams')}</span>{snapshot?.counts?.total ?? '—'}</span>
+        <span className="text-sm tabular-nums" data-testid="jellyfin-bandwidth"><span className="hud-label mr-1">{t('header.bandwidth')}</span>{fmtMbps(snapshot?.bandwidth?.totalMbps, i18n.language)}</span>
         <span className="ml-auto flex gap-2">
           {canAct && <Button disabled={busy} onClick={() => void scanAll()}>{t('header.scanAll')}</Button>}
           <Button onClick={() => void refresh()}>{t('refresh')}</Button>

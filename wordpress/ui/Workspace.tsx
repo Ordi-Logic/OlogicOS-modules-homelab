@@ -18,7 +18,7 @@ function One({ instanceId }: { instanceId: string }) {
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
         <StatusDot status={status} />
-        {snapshot && <span className="text-sm tabular-nums" data-testid="wp-h-latency">{t('header.latency')} {t('overview.ms', { ms: snapshot.latencyMs })}</span>}
+        {snapshot?.latencyMs != null && <span className="text-sm tabular-nums" data-testid="wp-h-latency">{t('header.latency')} {t('overview.ms', { ms: snapshot.latencyMs })}</span>}
         <Button className="ml-auto" onClick={() => void refresh()}>{t('refresh')}</Button>
         <span className="w-full text-xs text-hud-muted">{snapshot ? t('lastCollect', { time: new Date(snapshot.ts).toLocaleString(i18n.language) }) : t('never')}</span>
         {error && <p role="alert" className="w-full text-sm text-hud-danger">{t('loadError')}</p>}

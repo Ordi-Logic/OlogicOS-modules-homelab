@@ -28,15 +28,15 @@ function One({ instanceId, name }: { instanceId: string; name: string }) {
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
         <StatusDot status={status} />
-        {snapshot?.server.version && (
+        {snapshot?.server?.version && (
           <span className="inline-flex items-center gap-1 rounded border border-hud-border px-1.5 py-0.5 text-xs text-hud-muted" data-testid="plex-version" title={upd?.available ? t('header.updateAvailable', { version: upd.version ?? '' }) : t('header.upToDate')}>
             {snapshot.server.version.split('-')[0]}
             {upd?.available && <span role="img" aria-label={t('header.updateAvailable', { version: upd.version ?? '' })} className="inline-block h-2 w-2 rounded-full bg-hud-warn" data-testid="plex-update-dot" />}
           </span>
         )}
-        {snapshot?.server.plexPass && <span className="text-xs text-hud-accent">{t('header.plexPass')}</span>}
+        {snapshot?.server?.plexPass && <span className="text-xs text-hud-accent">{t('header.plexPass')}</span>}
         <span className={`text-xs ${live ? 'text-hud-ok' : 'text-hud-muted'}`}>{live ? t('live.on') : t('live.off')}</span>
-        <span className="text-sm tabular-nums" data-testid="plex-bandwidth"><span className="hud-label mr-1">{t('header.bandwidth')}</span>{fmtMbps(snapshot?.bandwidth.totalMbps, i18n.language)}</span>
+        <span className="text-sm tabular-nums" data-testid="plex-bandwidth"><span className="hud-label mr-1">{t('header.bandwidth')}</span>{fmtMbps(snapshot?.bandwidth?.totalMbps, i18n.language)}</span>
         <span className="ml-auto flex gap-2">
           {canAct && <Button disabled={busy} onClick={() => void scanAll()}>{t('header.scanAll')}</Button>}
           <Button onClick={() => void refresh()}>{t('refresh')}</Button>

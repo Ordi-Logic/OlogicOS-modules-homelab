@@ -22,19 +22,22 @@ export default function Overview({ instanceId, snapshot: s, canAct }: Props) {
   if (!s) return <p className="text-sm text-hud-muted">{t('loading')}</p>;
   return (
     <div className="flex flex-col gap-4">
-      {s.site && (
-        <div>
-          <h3 className="text-hud-primary">{s.site.title || s.site.url}</h3>
-          {s.site.description && <p className="text-sm text-hud-muted">{s.site.description}</p>}
-        </div>)}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Tile id="posts" label={t('overview.posts')} value={s.counts.posts} />
-        <Tile id="drafts" label={t('overview.drafts')} value={s.counts.drafts} />
-        <Tile id="pending" label={t('overview.pendingComments')} value={s.counts.pendingComments} tone={s.counts.pendingComments ? 'text-hud-warn' : undefined} />
-        <Tile id="plugins" label={t('overview.activePlugins')} value={s.counts.activePlugins} />
-      </div>
-      <p className="text-sm text-hud-muted">{t('overview.user')} : {s.me.user} · {t('overview.roles')} : {s.me.roles.join(', ') || '—'} · {t('overview.pages')} : {s.counts.pages ?? '—'}</p>
-      {s.unavailable.length > 0 && <p className="text-sm text-hud-warn">{t('overview.unavailable', { sections: s.unavailable.map((u) => u.section).join(', ') })}</p>}
+      {/* Site injoignable : pas de mesures, mais le test de connexion reste disponible. */}
+      {s.counts && (<>
+        {s.site && (
+          <div>
+            <h3 className="text-hud-primary">{s.site.title || s.site.url}</h3>
+            {s.site.description && <p className="text-sm text-hud-muted">{s.site.description}</p>}
+          </div>)}
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <Tile id="posts" label={t('overview.posts')} value={s.counts.posts} />
+          <Tile id="drafts" label={t('overview.drafts')} value={s.counts.drafts} />
+          <Tile id="pending" label={t('overview.pendingComments')} value={s.counts.pendingComments} tone={s.counts.pendingComments ? 'text-hud-warn' : undefined} />
+          <Tile id="plugins" label={t('overview.activePlugins')} value={s.counts.activePlugins} />
+        </div>
+        <p className="text-sm text-hud-muted">{t('overview.user')} : {s.me.user} · {t('overview.roles')} : {s.me.roles.join(', ') || '—'} · {t('overview.pages')} : {s.counts.pages ?? '—'}</p>
+        {s.unavailable.length > 0 && <p className="text-sm text-hud-warn">{t('overview.unavailable', { sections: s.unavailable.map((u) => u.section).join(', ') })}</p>}
+      </>)}
       <div className="flex flex-wrap items-center gap-3">
         <Button disabled={busy || !canAct} onClick={() => void test()}>{busy ? t('overview.testing') : t('overview.test')}</Button>
         <span role="status" className={`text-sm ${result?.ok ? 'text-hud-ok' : 'text-hud-danger'}`} data-testid="wp-test-result">

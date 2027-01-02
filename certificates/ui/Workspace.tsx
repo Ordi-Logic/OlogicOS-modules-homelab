@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { apiFetch, Button, InstancePicker, useAuthRole, useInstances, useWorkspaceHandoff, type WorkspaceProps } from '@ologicos/sdk';
+import { apiFetch, Button, InstancePicker, useAuthRole, useInstances, useWorkspaceHandoff, type WorkspaceProps, useConfirm } from '@ologicos/sdk';
 import { base, daysClass, daysLeft, MODULE, useAction, useCerts, type Cert } from './useCerts';
 import NewCertificate from './NewCertificate';
 import Https from './Https';
 
 function Row({ instanceId, cert, canAct, reload }: { instanceId: string; cert: Cert; canAct: boolean; reload: () => void }) {
+  const { confirm, dialog } = useConfirm();
   const { t, i18n } = useTranslation('mod:certificates');
   const { run, busy, error } = useAction();
   const url = `${base(instanceId)}/certificates/${cert.certId}`;
@@ -24,7 +25,7 @@ function Row({ instanceId, cert, canAct, reload }: { instanceId: string; cert: C
               <input type="checkbox" checked={cert.autoRenew} disabled={busy} onChange={(e) => void act(() => apiFetch(url, { method: 'PUT', json: { autoRenew: e.target.checked } }))} />{t('autoRenew')}
             </label>
             <Button disabled={busy || cert.busy} onClick={() => void act(() => apiFetch(`${url}/renew`, { method: 'POST', json: {} }))}>{t('renew')}</Button>
-            <Button variant="danger" disabled={busy || cert.busy} onClick={() => { if (window.confirm(t('confirmDelete', { name: cert.names[0] }))) void act(() => apiFetch(url, { method: 'DELETE' })); }}>{t('delete')}</Button>
+            <Button variant="danger" disabled={busy || cert.busy} onClick={() => void confirm({ message: t('confirmDelete', { name: cert.names[0] }), confirmLabel: t('delete'), danger: true }).then((ok) => { if (ok) void act(() => apiFetch(url, { method: 'DELETE' })); })}>{t('delete')}</Button>
           </span>)}
       </div>
       {code && <p role="alert" className="text-xs text-hud-danger">{t(`errors.${code}`, { defaultValue: code })}</p>}
@@ -34,6 +35,7 @@ function Row({ instanceId, cert, canAct, reload }: { instanceId: string; cert: C
           <ul>{cert.manualRecords.map((r) => <li key={r.value} className="break-all font-mono">{r.name} TXT &quot;{r.value}&quot;</li>)}</ul>
           {canAct && <Button className="mt-2" disabled={busy} onClick={() => void act(() => apiFetch(`${url}/validate`, { method: 'POST', json: {} }))}>{t('manual.validate')}</Button>}
         </div>)}
+      {dialog}
     </li>
   );
 }

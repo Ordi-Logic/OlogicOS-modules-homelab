@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, inputClass } from '@ologicos/sdk';
+import { Button, inputClass, useConfirm } from '@ologicos/sdk';
 import { base, del, errText, POST_STATUSES, post, put, useAction, useResource, type Comment, type Paged, type Post } from '../useWordpress';
 
 interface Props { instanceId: string; canAct: boolean; onChanged: () => void }
 
 export default function Content({ instanceId, canAct, onChanged }: Props) {
+  const { confirm, dialog } = useConfirm();
   const { t, i18n } = useTranslation('mod:wordpress');
   const [status, setStatus] = useState<string>('any');
   const [search, setSearch] = useState('');
@@ -26,7 +27,7 @@ export default function Content({ instanceId, canAct, onChanged }: Props) {
     if (p) { setNotice(t('content.created', { title: p.title || t('content.untitled') })); setTitle(''); setContent(''); posts.reload(); onChanged(); }
   };
   const trash = async (p: Post) => {
-    if (!window.confirm(t('content.confirmTrash', { title: p.title || t('content.untitled') }))) return;
+    if (!(await confirm({ message: t('content.confirmTrash', { title: p.title || t('content.untitled') }), danger: true }))) return;
     if (await run(() => del(`${base(instanceId)}/posts/${p.id}`), { success: true })) { posts.reload(); onChanged(); }
   };
   const moderate = async (c: Comment, next: 'approve' | 'trash') => {
@@ -97,6 +98,7 @@ export default function Content({ instanceId, canAct, onChanged }: Props) {
                 </li>))}
             </ul>)}
       </section>
+      {dialog}
     </div>
   );
 }
