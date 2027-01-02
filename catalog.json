@@ -70,7 +70,7 @@
         "fr": "Gestion des zones et enregistrements DNS Cloudflare, DNS dynamique (DDNS), cache, sécurité de zone, tunnels et journal d'audit via l'API Cloudflare",
         "en": "Manage Cloudflare DNS zones and records, dynamic DNS (DDNS), cache, zone security, tunnels and the audit log through the Cloudflare API"
       },
-      "version": "1.1.4",
+      "version": "1.1.6",
       "category": "network",
       "minCoreVersion": "0.37.0",
       "singleton": false,
@@ -140,7 +140,7 @@
         "fr": "Photothèque Immich : supervision, albums, utilisateurs, bibliothèques externes et files de traitement.",
         "en": "Immich photo library: monitoring, albums, users, external libraries and processing queues."
       },
-      "version": "1.0.4",
+      "version": "1.0.6",
       "category": "media",
       "minCoreVersion": "0.37.0",
       "singleton": false,
@@ -235,7 +235,7 @@
         "fr": "VPN maillé WireGuard : déploiement, configuration, surveillance et satellites",
         "en": "WireGuard mesh VPN: deployment, configuration, monitoring and satellites"
       },
-      "version": "1.0.3",
+      "version": "1.0.5",
       "category": "network",
       "minCoreVersion": "0.37.0",
       "singleton": false,
@@ -345,7 +345,7 @@
         "fr": "Supervision et administration de serveurs et clusters Proxmox VE via l'API REST",
         "en": "Monitoring and administration of Proxmox VE servers and clusters through the REST API"
       },
-      "version": "1.7.0",
+      "version": "1.7.2",
       "category": "virtualization",
       "minCoreVersion": "0.54.0",
       "singleton": false,
@@ -404,7 +404,7 @@
         "fr": "Stockage objet distribué : supervision, identités S3, buckets, volumes et installation Docker ou native.",
         "en": "Distributed object storage: monitoring, S3 identities, buckets, volumes and Docker or native install."
       },
-      "version": "0.1.4",
+      "version": "0.1.5",
       "category": "storage",
       "minCoreVersion": "0.60.0",
       "singleton": false,
